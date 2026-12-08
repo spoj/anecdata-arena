@@ -1,113 +1,80 @@
 # Anecdata Arena
 
-**Weighted Bradley-Terry preference rankings built from organic, hands-on developer comparisons — not sponsored hype or synthetic benchmarks.**
+**Bradley-Terry preference rankings from verbatim Hacker News practitioner comparisons.**
 
-Anecdata Arena aggregates verbatim head-to-head comparisons from organic developer communities (Hacker News, Reddit, and official developer forums), discounts high-reach influencer/media commentary (`0.20×`), caps prolific authors at one net vote per model pair, and fits exact Bradley-Terry linear ratings with author-clustered bootstrap confidence intervals — plus a **Two-Step 3-Factor Random Utility Model** that decomposes observed preference into **untimed pure capability**, **effective task cost/quota friction**, and **wall-clock serving latency**.
+Anecdata Arena harvests hands-on head-to-head comparisons strictly from organic Hacker News comments (`news.ycombinator.com/item?id=...`), caps every author at 1 net vote per contender pair, verifies 100% verbatim quote provenance against archived Algolia JSONL evidence, and fits domain-appropriate econometric models for each product category.
 
-- **Live Interactive Explorer (GitHub Pages):** **[https://spoj.github.io/anecdata-arena/](https://spoj.github.io/anecdata-arena/)** (also available at **[https://spoj.github.io/anecdata-arena/llm/](https://spoj.github.io/anecdata-arena/llm/)**)
-- **Full LLM Arena Technical Report:** [llm/README.md](llm/README.md)
-
-The repository is structured by domain category, starting with **`llm/`** (December 2026 10-model frontier & fast-tier LLM leaderboard) and ready to host future arenas as sibling directories.
-
----
-
-## LLM Arena Snapshot (Dec 2026 · 10 Models · 1,318 Verified Comparisons)
-
-Corpus window: **2026-09-22 → 2026-12-08** · **1,318** verbatim pairwise quotes (**562** HN · **569** Reddit · **187** Web/Forums/Indie/Media) · **1,291** net author-pair votes · **793** unique authors · **89.5%** organic forum share · **43 / 45** unordered pairs covered · strongly connected directed win graph (exact unpenalized $\lambda=0$ MLE finite with $\|\nabla \mathcal{L}_0\|_\infty = 1.8 \times 10^{-14}$).
-
-| Rank | Model | Arena Elo (95% CI) | Log-Odds $\beta$ | $P(\#1)$ | HN-Only Elo | Pure Untimed $\alpha$ Elo | Eff. Cost ($p \cdot v$) | Latency ($1000 v/\text{tps}$) |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| **#1** | **Gemini 4 Neon** | **1674.5** `[1632.7, 1721.2]` | `+1.004` | **97.1%** | 1785.0 (`#1`) | 1686.6 (`#2`) | $15.75/M | 9.7s |
-| **#2** | **Gemini 4 Carbon** | **1588.4** `[1536.0, 1645.3]` | `+0.509` | 0.6% | 1639.7 (`#2`) | **1696.9** (`#1`) | $34.00/M* | 44.7s |
-| **#3** | **Claude Opus 5.5** | **1586.2** `[1558.5, 1617.0]` | `+0.496` | 0.0% | 1568.3 (`#4`) | 1615.9 (`#4`) | $24.00/M | 14.5s |
-| **#4** | **Gemini 4 Hydrogen** | **1580.0** `[1504.7, 1663.4]` | `+0.461` | 2.3% | 1629.9 (`#3`) | 1588.7 (`#5`) | $6.75/M | 6.0s |
-| **#5** | **Claude Fable 5.2** | **1550.0** `[1511.2, 1593.1]` | `+0.288` | 0.0% | 1521.3 (`#5`) | 1650.9 (`#3`) | $74.00/M | 19.5s |
-| **#6** | **DeepSeek-V4.1-Flash (1017)** | **1430.8** `[1364.4, 1489.5]` | `-0.399` | 0.0% | 1370.3 (`#9`) | 1275.9 (`#9`) | $1.20/M | 7.3s |
-| **#7** | **GPT-6.2 Astra** | **1421.2** `[1369.8, 1472.3]` | `-0.453` | 0.0% | 1445.7 (`#6`) | 1489.3 (`#6`) | $62.00/M | 35.2s |
-| **#8** | **GPT-6.2 Sol** | **1417.0** `[1359.9, 1470.0]` | `-0.478` | 0.0% | 1395.5 (`#7`) | 1360.6 (`#8`) | $11.50/M | 19.2s |
-| **#9** | **Claude Sonnet 5.5** | **1414.0** `[1360.3, 1464.3]` | `-0.495` | 0.0% | 1373.7 (`#8`) | 1385.7 (`#7`) | $10.00/M | 9.3s |
-| **#10** | **GPT-6 Luna** | **1337.9** `[1259.5, 1404.3]` | `-0.933` | 0.0% | 1270.5 (`#10`) | 1249.6 (`#10`) | $0.48/M | 10.3s |
-
-\* *Gemini 4 Carbon ran at an introductory `$2/$10` promo (`$17.00` effective) before `2026-12-01` and `$4/$20` (`$34.00` effective) after; Step 2 date-matches each quote (`n = 151` promo-window rows).*
+- **Live Explorer (GitHub Pages):** **[https://spoj.github.io/anecdata-arena/](https://spoj.github.io/anecdata-arena/)**
+  - [LLMs](https://spoj.github.io/anecdata-arena/llm/) · [Agent Harnesses](https://spoj.github.io/anecdata-arena/harness/) · [Programming Languages](https://spoj.github.io/anecdata-arena/lang/)
+- **Category Reports:** [llm/README.md](llm/README.md) · [harness/README.md](harness/README.md) · [lang/README.md](lang/README.md)
 
 ---
 
-## Key Highlights
+## 1. LLMs (`llm/` · 562 HN Comparisons · 333 Authors · Sep–Dec 2026)
 
-1. **Two-Step Uncontaminated 3-Factor Quality / Cost / Latency Decomposition:**
-   - **Step 1 (`n = 668` pure untimed quality quotes, $\lambda = 0.05$):** Removing cost/quota and latency complaints restores **100% strict within-lab monotonicity across all 3 frontier labs**:
-     - Google: **Carbon (`1696.9`) > Neon (`1686.6`) > Hydrogen (`1588.7`)**
-     - Anthropic: **Fable 5.2 (`1650.9`) > Opus 5.5 (`1615.9`) > Sonnet 5.5 (`1385.7`)**
-     - OpenAI: **Astra (`1489.3`) > Sol (`1360.6`) > Luna (`1249.6`)**
-   - **Step 2 (`n = 650` friction-salient quotes, holding $\alpha^{\text{pure}}$ fixed):** Developers penalize **effective per-task cost** (`p · v`) by **$\gamma_{\text{cost}} = +0.452$** (`95% CI [+0.265, +0.686]`, **−54.4 Elo per 2× task cost**, $p = 6.1 \times 10^{-15}$) and **wall-clock latency** (`1000 · v / tps`) by **$\gamma_{\text{lat}} = +0.634$** (`95% CI [+0.130, +1.176]`, **−76.3 Elo per 2× wait time**, $p = 2.4 \times 10^{-4}$), with joint likelihood-ratio **$\chi^2(2) = 94.15$ ($p = 3.60 \times 10^{-21}$)**.
-   - Why Neon beats Carbon (`+86` observed Elo) and Opus beats Fable (`+36` observed Elo): Neon combines near-flagship raw quality (`1686.6`) with fast `9.7s` latency and `$15.75` effective task cost, whereas Carbon (`44.7s` at `38 tok/s`) and Fable (`$74.00` effective task cost at `$40/M × 1.85×` thinking verbosity) pay steep everyday friction penalties.
+Decomposed strictly along **3 axes: Quality, Speed, and Cost** (Two-Step Random Utility Model; no quality sub-axes). Removing cost/quota and latency complaints isolates pure untimed quality (`n = 261`), while friction-salient quotes (`n = 301`) estimate effective task-cost elasticity ($\gamma_{\text{cost}} = +0.314$, $p = 1.8 \times 10^{-4}$) and wall-clock latency elasticity ($\gamma_{\text{lat}} = +1.001$, $p = 4.5 \times 10^{-5}$).
 
-2. **Hacker News–Only Signal Retention & Cross-Platform Generalization:**
-   - Using **Hacker News alone (`n = 562`, `333` authors)** retains **$r = 0.973$** (`Spearman ρ = 0.915`) with the full multi-platform primary rating and **$r = 0.975$** with Strict Organic, at the cost of **`1.65×` wider median 95% CIs** (`175.9` vs `106.6` Elo).
-   - **Out-of-sample cross-platform prediction:** Parameters fitted strictly on **HN** predict decisive **Reddit** pairs at **`62.4%` accuracy (`Brier = 0.2215`)** — within **`0.8` percentage points** of Reddit's own in-sample fit (`63.2%`, `Brier = 0.2051`). Conversely, Reddit predicts HN at **`67.6%` (`Brier = 0.1926`)** vs HN in-sample `71.3%` (`Brier = 0.1798`).
-
-3. **Zero-CDN Self-Contained Interactive Explorer:**
-   - Re-fits the exact Bradley-Terry Newton-Raphson MLE live in vanilla JavaScript (verified against Python to `< 1e-15` in `--self-test`), includes 1-click platform presets (`All Default`, `HN-Only`, `Reddit-Only`, `Pure Organic`, `Organic + Indie`, `Unweighted All-Web`), a 10×10 head-to-head matrix, a live 3-factor pricing & serving-speed counterfactual calculator, and a searchable verbatim evidence table with source links.
-
----
-
-## Repository Layout
-
-```text
-anecdata-arena/
-├── README.md                              # Project overview (this file)
-├── LICENSE                                # MIT License
-├── docs/
-│   ├── .nojekyll                          # GitHub Pages static marker
-│   ├── index.html                         # Live interactive LLM Arena explorer (root page)
-│   └── llm/
-│       └── index.html                     # Identical explorer served at /llm/
-└── llm/
-    ├── README.md                          # Full LLM Arena statistical report & methodology
-    ├── data/
-    │   ├── pairs_hn.jsonl                 # 562 verified Hacker News pairwise comparisons
-    │   ├── pairs_reddit.jsonl             # 569 verified Reddit pairwise comparisons
-    │   ├── pairs_web.jsonl                # 187 verified dev forum, indie blog & media/influencer pairs
-    │   └── pairs_merged_deduped.jsonl     # 1,318 merged, tagged & driver-classified rows
-    ├── evidence/
-    │   ├── hn_raw.jsonl                   # Raw Algolia HN API source archive
-    │   ├── reddit_raw.jsonl               # Raw Arctic Shift Reddit archive
-    │   └── web_raw.jsonl                  # Raw web, forum, indie & influencer archive
-    ├── outputs/
-    │   ├── arena_results.json             # Complete structured BT fits, bootstraps, OOS & 3-factor RUM
-    │   ├── arena_leaderboard.csv          # Flat 10-model leaderboard across regimes, domains & RUM
-    │   └── audit_report.json              # Independent verifier audit report
-    └── scripts/
-        ├── fit_bradley_terry.py           # BT fitting pipeline, 3-factor RUM & HTML generator
-        ├── harvest_hn.py                  # Hacker News Algolia harvester
-        ├── harvest_reddit.py              # Reddit Arctic Shift harvester & validator
-        ├── harvest_web.py                 # Web/forum/indie/influencer harvester & validator
-        └── verify_arena.py                # Independent statistical, provenance & parity auditor
-```
+| Rank | Model | Observed HN Elo (95% CI) | Pure Quality Elo | Task Cost · Wait | Quotes |
+|---:|---|---:|---:|---:|---:|
+| 01 | **Gemini 4 Neon** | **1785.0** `[1705.8, 1883.5]` | 1788.9 | $15.8 · 9.7s | 117 |
+| 02 | **Gemini 4 Carbon** | **1639.7** `[1559.1, 1741.2]` | 1775.9 | $34.0 · 44.7s | 74 |
+| 03 | **Gemini 4 Hydrogen** | **1629.9** `[1461.6, 1785.9]` | 1531.4 | $6.8 · 6.0s | 27 |
+| 04 | **Claude Opus 5.5** | **1568.3** `[1525.6, 1616.8]` | 1605.2 | $24.0 · 14.5s | 319 |
+| 05 | **Claude Fable 5.2** | **1521.3** `[1467.2, 1583.5]` | 1589.8 | $74.0 · 19.5s | 170 |
+| 06 | **GPT-6.2 Astra** | **1445.7** `[1361.2, 1528.5]` | 1498.6 | $62.0 · 35.2s | 109 |
+| 07 | **GPT-6.2 Sol** | **1395.5** `[1288.3, 1490.5]` | 1356.7 | $11.5 · 19.2s | 79 |
+| 08 | **Claude Sonnet 5.5** | **1373.7** `[1279.2, 1450.8]` | 1358.1 | $10.0 · 9.3s | 94 |
+| 09 | **DeepSeek-V4.1-Flash** | **1370.3** `[1286.8, 1447.1]` | 1252.8 | $1.2 · 7.3s | 87 |
+| 10 | **GPT-6 Luna** | **1270.5** `[1129.6, 1376.1]` | 1242.7 | $0.5 · 10.3s | 48 |
 
 ---
 
-## Reproducing Locally
+## 2. Agent Harnesses (`harness/` · 549 HN Comparisons · 339 Authors · Feb 2025–Dec 2026)
 
-All scripts use portable repo-relative paths and run cleanly via [`uv`](https://docs.astral.sh/uv/) (Python 3.11+ with `numpy` and `scipy`; optional `node` for JS syntax and Python-vs-JS numerical parity checks):
+No artificial feature sub-axes. Combines **exponential recency decay** ($w(\Delta t) = 2^{-\Delta t / \tau_{1/2}}$, default $\tau_{1/2} = 180\text{d}$) with a **14-parameter Joint Conditional Logit** separating pure harness preference $\beta$ from bundled 1P model halo $\theta$ via multi-model bridge quotes (`74` same-model, `269` pure harness-UX, `206` bundled).
+
+| Rank | Harness | Model-Adj 180d Elo (95% CI) | Raw 180d | Model Δ | Same-Model/UX 180d | 90d → All | Quotes |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 01 | **Pi** | **1774.9** `[1691.4, 1877.2]` | 1749.5 | +25.4 | 1791.5 | 1800.8 / 1772.2 | 85 |
+| 02 | **OpenCode** | **1669.7** `[1570.5, 1785.2]` | 1643.6 | +26.1 | 1677.6 | 1705.0 / 1660.0 | 80 |
+| 03 | **Claude Code** | **1613.3** `[1546.9, 1683.0]` | 1596.3 | +17.0 | 1617.9 | 1662.3 / 1582.3 | 276 |
+| 04 | **Codex** | **1526.3** `[1415.5, 1637.8]` | 1533.1 | -6.8 | 1518.6 | 1525.5 / 1561.7 | 134 |
+| 05 | **Cline** | **1524.8** `[1419.0, 1628.1]` | 1504.7 | +20.1 | 1506.5 | 1541.7 / 1515.1 | 75 |
+| 06 | **Cursor** | **1506.5** `[1415.8, 1584.7]` | 1466.4 | +40.1 | 1540.8 | 1546.8 / 1465.5 | 172 |
+| 07 | **Aider** | **1470.9** `[1362.8, 1584.8]` | 1461.1 | +9.8 | 1496.6 | 1390.5 / 1515.5 | 51 |
+| 08 | **Windsurf** | **1346.2** `[1223.3, 1455.9]` | 1297.2 | +49.0 | 1376.1 | 1222.5 / 1390.8 | 60 |
+| 09 | **GitHub Copilot** | **1335.2** `[1226.3, 1418.2]` | 1309.7 | +25.5 | 1341.4 | 1316.5 / 1327.1 | 104 |
+| 10 | **Antigravity** | **1232.1** `[1119.2, 1348.5]` | 1438.3 | -206.1 | 1133.0 | 1288.4 / 1209.7 | 61 |
+
+---
+
+## 3. Programming Languages (`lang/` · 491 HN Comparisons · 292 Authors · Jan 2024–Dec 2026)
+
+Hands-on HN language comparisons sliced by practitioner criterion: **Velocity & Ergonomics** (`n = 132`), **Safety & Maintainability** (`n = 105`), **Performance & Control** (`n = 28`), and **Overall** (`n = 226`).
+
+| Rank | Language | All-Criteria Elo (95% CI) | Velocity | Performance | Safety | 1y Decay | Quotes |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 01 | **Rust** | **1595.0** `[1542.5, 1654.9]` | 1380.6 | 2042.6 | 1903.8 | 1578.7 | 239 |
+| 02 | **Go** | **1593.5** `[1531.6, 1657.4]` | 1700.3 | 1464.2 | 1604.4 | 1596.5 | 150 |
+| 03 | **Zig** | **1581.9** `[1488.0, 1674.8]` | 1644.3 | 1102.5 | 1470.9 | 1576.0 | 65 |
+| 04 | **TypeScript** | **1554.5** `[1426.6, 1689.2]` | 1856.2 | — | 1491.5 | 1571.2 | 38 |
+| 05 | **C#** | **1518.4** `[1425.2, 1608.8]` | 1387.3 | 1645.6 | 1696.4 | 1504.1 | 63 |
+| 06 | **Kotlin** | **1504.2** `[1382.7, 1618.3]` | 1459.6 | — | 1795.9 | 1494.3 | 51 |
+| 07 | **C** | **1485.7** `[1374.3, 1583.1]` | 1420.4 | 1661.1 | 900.0 | 1490.0 | 74 |
+| 08 | **Java** | **1440.9** `[1355.0, 1515.9]` | 1393.4 | 1362.4 | 1491.6 | 1476.2 | 110 |
+| 09 | **C++** | **1373.5** `[1286.6, 1450.1]` | 1227.5 | 1747.9 | 1363.4 | 1349.4 | 107 |
+| 10 | **Python** | **1352.5** `[1256.8, 1429.4]` | 1530.2 | 973.7 | 1282.0 | 1363.6 | 85 |
+
+---
+
+## Reproducing & Verifying
 
 ```bash
-# 1. Run unit tests, finite-difference gradient/Hessian checks & Python-vs-JS parity (no writes)
-uv run --with numpy --with scipy python llm/scripts/fit_bradley_terry.py --self-test
+# Fit all 3 HN-only arenas and rebuild docs/ HTML
+uv run --with numpy --with scipy python scripts/build_arena.py
 
-# 2. Re-fit all regimes, 2,000x author-clustered bootstraps, 3-factor RUM & rebuild docs HTML
-uv run --with numpy --with scipy python llm/scripts/fit_bradley_terry.py
-
-# 3. Validate individual harvester datasets against raw evidence archives
-uv run python llm/scripts/harvest_reddit.py --validate
-uv run --with requests --with beautifulsoup4 python llm/scripts/harvest_web.py validate
-
-# 4. Run full independent verification audit
-uv run --with numpy --with scipy python llm/scripts/verify_arena.py
+# Independent SciPy + provenance + Node.js numerical parity verification
+uv run --with numpy --with scipy python scripts/verify_all.py
 ```
-
----
-
-## License
 
 MIT License — see [LICENSE](LICENSE).
