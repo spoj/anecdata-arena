@@ -180,24 +180,13 @@ LANG_META: dict[str, dict[str, Any]] = {
     "kotlin": {"label": "Kotlin", "short": "Kotlin", "sub": "JVM/Multiplatform · Static · GC"},
 }
 
-# LLM 3-axis driver keywords (Quality / Speed / Cost — zero quality subaxes!)
-COST_KW = [
-    "price", "cost", "$", "cheap", "expensive", "quota", "bill", "worth",
-    "afford", "budget", "limit", "burn", "pricing", "rate limit", "pricey",
-    "free", "usage", "subscription", "max plan", "pro plan", "ultra",
-    "credits", "waste", "overkill", "value", "economical", "bang for",
-    "pay", "paid", "dollar", "cent",
-]
-SPEED_KW = [
-    "fast", "faster", "fastest", "slow", "slower", "slowest", "speed",
-    "latency", "quick", "snappy", "wait", "waiting", "minutes", "seconds",
-    "sluggish", "tok/s", "tps", "throughput", "forever", "stall", "stalls",
-    "stalling", "hangs", "unusable", "horrible to use",
-]
-DAILY_KW = [
-    "daily", "driver", "default", "switched to", "moved to", "main model",
-    "go-to", "everyday", "workhorse",
-]
+# Curated LLM axis -> (cost_w, lat_w, is_pure_quality)
+LLM_AXIS_WEIGHTS: dict[str, tuple[float, float, bool]] = {
+    "quality": (0.0, 0.0, True),
+    "cost": (1.0, 0.0, False),
+    "speed": (0.0, 1.0, False),
+    "speed_and_cost": (1.0, 1.0, False),
+}
 
 # ---------------------------------------------------------------------------
 # Helpers & General Bradley-Terry Math
@@ -414,7 +403,7 @@ def fit_bt_newton(W: np.ndarray, lam: float = PRIMARY_LAMBDA, tol: float = 1e-12
             if lam == 0.0:
                 cand -= np.mean(cand)
             ll_new, _, _ = bt_eval(cand, W, lam)
-            if ll_new >= ll + 1e-4 * alpha * slope - 1e-15:
+            if ll_new >= ll + 1e-4 * alpha * slope - 1e-12 * (1.0 + abs(ll)):
                 beta = cand
                 break
             alpha *= 0.5
@@ -622,24 +611,15 @@ def serialize_bt_fit(
 # ---------------------------------------------------------------------------
 
 
-def classify_llm_axis(rec: dict[str, Any]) -> tuple[float, float, bool, str]:
-    txt = f"{rec.get('quote', '')} {rec.get('notes', '')}".lower()
-    has_c = any(k in txt for k in COST_KW)
-    has_s = any(k in txt for k in SPEED_KW)
-    has_d = any(k in txt for k in DAILY_KW)
-    c_w = 1.0 if has_c else (0.35 if (has_d and not has_s) else 0.0)
-    l_w = 1.0 if has_s else (0.35 if (has_d and not has_c) else 0.0)
-    is_pure = (c_w == 0.0 and l_w == 0.0)
-    if is_pure:
-        axis = "quality"
-    elif c_w >= 1.0 and l_w >= 1.0:
-        axis = "speed_and_cost"
-    elif c_w >= 1.0:
-        axis = "cost"
-    elif l_w >= 1.0:
-        axis = "speed"
-    else:
-        axis = "daily_driver"
+def resolve_llm_axis(rec: dict[str, Any]) -> tuple[float, float, bool, str]:
+    axis = rec.get("axis")
+    if not isinstance(axis, str) or axis not in LLM_AXIS_WEIGHTS:
+        pid = rec.get("pair_id", "<unknown>")
+        raise ValueError(
+            f"LLM pair {pid!r} has missing or invalid curated axis {axis!r}; "
+            f"expected one of {sorted(LLM_AXIS_WEIGHTS)}"
+        )
+    c_w, l_w, is_pure = LLM_AXIS_WEIGHTS[axis]
     return c_w, l_w, is_pure, axis
 
 
@@ -685,7 +665,7 @@ def fit_step2_newton(alpha: np.ndarray, ia: np.ndarray, ib: np.ndarray, y: np.nd
         while a > 1e-12:
             cand = g + a * step
             ll_new, _, _ = step2_eval(cand, alpha, ia, ib, y, w, Xc, Xl)
-            if ll_new >= ll + 1e-4 * a * slope - 1e-15:
+            if ll_new >= ll + 1e-4 * a * slope - 1e-12 * (1.0 + abs(ll)):
                 g = cand
                 break
             a *= 0.5
@@ -733,7 +713,7 @@ def run_llm_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str, 
         per_row_w = 1.0 / len(rows)
         for r in rows:
             r["effective_vote_weight"] = per_row_w
-            c_w, l_w, is_pure, axis = classify_llm_axis(r)
+            c_w, l_w, is_pure, axis = resolve_llm_axis(r)
             r["cost_w"] = c_w
             r["lat_w"] = l_w
             r["is_pure_quality"] = is_pure
@@ -999,7 +979,7 @@ def fit_joint_harness_newton(
         while a > 1e-12:
             cand = phi + a * step
             ll_new, _, _ = joint_harness_eval(cand, ia, ib, y, w, X, lam_b, lam_t)
-            if ll_new >= ll + 1e-4 * a * slope - 1e-15:
+            if ll_new >= ll + 1e-4 * a * slope - 1e-12 * (1.0 + abs(ll)):
                 phi = cand
                 break
             a *= 0.5
@@ -1352,6 +1332,7 @@ def _lean_pair_llm(r: dict[str, Any]) -> dict[str, Any]:
         "a": r["model_a"], "b": r["model_b"], "y": r["outcome"],
         "sp": r["sorted_pair"], "cy": r["canonical_outcome"],
         "au": r["author"], "d": str(r["created_at"])[:10], "u": r["url"],
+        "st": str(r.get("story_title") or "").strip(),
         "tag": r["axis"], "q": r["quote"], "gid": r["dedup_group_id"], "age": r["age_days"],
     }
 
@@ -1361,6 +1342,7 @@ def _lean_pair_harness(r: dict[str, Any]) -> dict[str, Any]:
         "a": r["model_a"], "b": r["model_b"], "y": r["outcome"],
         "sp": r["sorted_pair"], "cy": r["canonical_outcome"],
         "au": r["author"], "d": str(r["created_at"])[:10], "u": r["url"],
+        "st": str(r.get("story_title") or "").strip(),
         "tag": r.get("comparison_scope", "bundled"),
         "la": r.get("llm_a", "agnostic"), "lb": r.get("llm_b", "agnostic"),
         "q": r["quote"], "gid": r["dedup_group_id"], "age": r["age_days"],
@@ -1372,6 +1354,7 @@ def _lean_pair_lang(r: dict[str, Any]) -> dict[str, Any]:
         "a": r["model_a"], "b": r["model_b"], "y": r["outcome"],
         "sp": r["sorted_pair"], "cy": r["canonical_outcome"],
         "au": r["author"], "d": str(r["created_at"])[:10], "u": r["url"],
+        "st": str(r.get("story_title") or "").strip(),
         "tag": r.get("criterion", "overall"),
         "q": r["quote"], "gid": r["dedup_group_id"], "age": r["age_days"],
     }
@@ -1864,6 +1847,8 @@ def render_editorial_html(
     color: var(--ink);
     line-height: 1.3;
   }}
+  .ev-verdict + .ev-verdict {{ margin-top: 3px; }}
+  .ev-verdict-pair + .ev-verdict-pair {{ margin-top: 7px; }}
   .ev-verdict .loser {{ font-weight: 400; color: var(--muted); }}
   .ev-tag {{
     font-size: 11.5px;
@@ -1877,6 +1862,11 @@ def render_editorial_html(
     color: var(--ink);
     max-width: 68ch;
     margin: 0;
+  }}
+  .ev-quote + .ev-quote {{
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--rule);
   }}
   .ev-byline {{
     font-size: 12px;
@@ -2155,7 +2145,7 @@ def render_editorial_html(
       let a = 1.0;
       while (a > 1e-12) {{
         const cand = beta.map((b, i) => b + a * step[i]);
-        if (ev(cand).ll >= ll + 1e-4 * a * slope - 1e-15) {{ beta = cand; break; }}
+        if (ev(cand).ll >= ll + 1e-4 * a * slope - 1e-12 * (1.0 + Math.abs(ll))) {{ beta = cand; break; }}
         a *= 0.5;
       }}
     }}
@@ -2235,7 +2225,7 @@ def render_editorial_html(
       let a = 1.0;
       while (a > 1e-12) {{
         const cand = phi.map((v, i) => v + a * step[i]);
-        if (ev(cand).ll >= ll + 1e-4 * a * slope - 1e-15) {{ phi = cand; break; }}
+        if (ev(cand).ll >= ll + 1e-4 * a * slope - 1e-12 * (1.0 + Math.abs(ll))) {{ phi = cand; break; }}
         a *= 0.5;
       }}
     }}
@@ -2279,9 +2269,14 @@ def render_editorial_html(
     const s = String(u || "").trim();
     return (s.startsWith("https://") || s.startsWith("http://")) ? s : "#";
   }}
+  function truncText(s, maxLen) {{
+    const t = String(s || "").trim();
+    if (t.length <= maxLen) return t;
+    return t.slice(0, maxLen - 1).trimEnd() + "…";
+  }}
 
   const TAG_LABELS = {{
-    llm: {{ quality: "Quality", speed: "Speed", cost: "Cost", speed_and_cost: "Speed + Cost", daily_driver: "Daily Driver" }},
+    llm: {{ quality: "Pure Quality", speed: "Speed", cost: "Cost", speed_and_cost: "Speed + Cost" }},
     harness: {{ same_model: "Same-model", harness_ux: "Harness UX", bundled: "Bundled" }},
     lang: {{ overall: "Overall", velocity: "Velocity", performance: "Performance", safety: "Safety" }},
   }};
@@ -2769,7 +2764,7 @@ def render_editorial_html(
       : "";
 
     bar.innerHTML = `
-      <input type="text" id="ev-q" placeholder="Search quotes or HN authors…" value="${{esc(state.filterSearch)}}" />
+      <input type="text" id="ev-q" placeholder="Search quotes, threads, or HN authors…" value="${{esc(state.filterSearch)}}" />
       <select id="ev-ent">${{entOpts}}</select>
       <select id="ev-tag">${{tagOpts}}</select>
       ${{pairChip}}
@@ -2798,20 +2793,39 @@ def render_editorial_html(
       if (state.filterEntity !== "all" && r.a !== state.filterEntity && r.b !== state.filterEntity) return false;
       if (state.filterTag !== "all" && r.tag !== state.filterTag) return false;
       if (q) {{
-        const hay = `${{r.q}} ${{r.au}} ${{meta[r.a].label}} ${{meta[r.b].label}}`.toLowerCase();
+        const hay = `${{r.q}} ${{r.au}} ${{r.st || ""}} ${{meta[r.a].label}} ${{meta[r.b].label}}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }}
       return true;
     }}).sort((a, b) => b.d.localeCompare(a.d));
 
-    const total = filtered.length;
-    const pages = Math.max(1, Math.ceil(total / state.evPageSize));
+    // Group matching rows by HN comment URL (r.u) so every HN comment collapses to 1 card
+    const groups = [];
+    const urlMap = new Map();
+    for (const r of filtered) {{
+      const uKey = String(r.u || "").trim() || Symbol();
+      let grp = urlMap.get(uKey);
+      if (!grp) {{
+        grp = {{ first: r, rows: [] }};
+        urlMap.set(uKey, grp);
+        groups.push(grp);
+      }}
+      grp.rows.push(r);
+    }}
+
+    const totalComments = groups.length;
+    const totalVotes = filtered.length;
+    const pages = Math.max(1, Math.ceil(totalComments / state.evPageSize));
     if (state.evPage > pages) state.evPage = pages;
     const start = (state.evPage - 1) * state.evPageSize;
-    const slice = filtered.slice(start, start + state.evPageSize);
+    const slice = groups.slice(start, start + state.evPageSize);
 
-    document.getElementById("ev-count").textContent = `${{total}} of ${{d.pairs.length}} HN quotes`;
-    document.getElementById("ev-page-info").textContent = total ? `${{start + 1}}–${{Math.min(start + state.evPageSize, total)}} of ${{total}}` : "No matching quotes";
+    const cWord = totalComments === 1 ? "comment" : "comments";
+    const vWord = totalVotes === 1 ? "pairwise vote" : "pairwise votes";
+    document.getElementById("ev-count").textContent = `Showing ${{totalComments}} ${{cWord}} (${{totalVotes}} ${{vWord}}) of ${{d.pairs.length}}`;
+    document.getElementById("ev-page-info").textContent = totalComments
+      ? `${{start + 1}}–${{Math.min(start + state.evPageSize, totalComments)}} of ${{totalComments}} ${{cWord}}`
+      : "No matching quotes";
     document.getElementById("ev-prev").disabled = state.evPage <= 1;
     document.getElementById("ev-next").disabled = state.evPage >= pages;
 
@@ -2820,25 +2834,50 @@ def render_editorial_html(
       list.innerHTML = `<div style="padding:20px 4px;color:var(--muted);">No quotes match the current filters.</div>`;
       return;
     }}
-    list.innerHTML = slice.map(r => {{
-      let verd;
+    const fmtVerdict = r => {{
       if (Math.abs(r.y - 0.5) < 1e-6) {{
-        verd = `${{esc(meta[r.a].short)}} = ${{esc(meta[r.b].short)}}`;
-      }} else {{
-        const w = r.y > 0.5 ? r.a : r.b;
-        const l = r.y > 0.5 ? r.b : r.a;
-        verd = `${{esc(meta[w].short)}} <span class="loser">› ${{esc(meta[l].short)}}</span>`;
+        return `${{esc(meta[r.a].short)}} = ${{esc(meta[r.b].short)}}`;
       }}
+      const w = r.y > 0.5 ? r.a : r.b;
+      const l = r.y > 0.5 ? r.b : r.a;
+      return `${{esc(meta[w].short)}} <span class="loser">› ${{esc(meta[l].short)}}</span>`;
+    }};
+    const fmtTag = r => {{
       const extra = (state.arena === "harness" && r.tag === "bundled" && (r.la !== "agnostic" || r.lb !== "agnostic"))
         ? ` · ${{r.la}} vs ${{r.lb}}` : "";
+      return `${{tagMap[r.tag] || r.tag}}${{extra}}`;
+    }};
+    list.innerHTML = slice.map(grp => {{
+      const first = grp.first;
+      const tags = grp.rows.map(fmtTag);
+      const sameTag = tags.every(t => t === tags[0]);
+      let leftHtml;
+      if (sameTag) {{
+        const verdictsHtml = grp.rows.map(r => `<div class="ev-verdict">${{fmtVerdict(r)}}</div>`).join("");
+        leftHtml = `${{verdictsHtml}}<div class="ev-tag">${{esc(tags[0])}}</div>`;
+      }} else {{
+        leftHtml = grp.rows.map((r, idx) => `<div class="ev-verdict-pair"><div class="ev-verdict">${{fmtVerdict(r)}}</div><div class="ev-tag">${{esc(tags[idx])}}</div></div>`).join("");
+      }}
+      const rawQuotes = [];
+      for (const r of grp.rows) {{
+        const qt = String(r.q || "").trim();
+        if (qt && !rawQuotes.includes(qt)) rawQuotes.push(qt);
+      }}
+      const quotes = rawQuotes.filter((qt, idx) =>
+        !rawQuotes.some((other, j) => j !== idx && other.length > qt.length && other.includes(qt))
+      );
+      const quotesHtml = (quotes.length ? quotes : [first.q])
+        .map(qt => `<blockquote class="ev-quote">“${{esc(qt)}}”</blockquote>`)
+        .join("");
+      const stRaw = String(grp.rows.find(x => (x.st || "").trim())?.st || "").trim();
+      const stPart = stRaw
+        ? ` · <span class="ev-thread" title="${{esc(stRaw)}}">on “${{esc(truncText(stRaw, 68))}}”</span>`
+        : "";
       return `<div class="ev-item">
+        <div>${{leftHtml}}</div>
         <div>
-          <div class="ev-verdict">${{verd}}</div>
-          <div class="ev-tag">${{esc(tagMap[r.tag] || r.tag)}}${{esc(extra)}}</div>
-        </div>
-        <div>
-          <blockquote class="ev-quote">“${{esc(r.q)}}”</blockquote>
-          <div class="ev-byline">— ${{esc(r.au)}} · ${{esc(r.d)}} · <a href="${{esc(safeUrl(r.u))}}" target="_blank" rel="noopener noreferrer">HN item ↗</a></div>
+          ${{quotesHtml}}
+          <div class="ev-byline">— ${{esc(first.au)}} · ${{esc(first.d)}}${{stPart}} · <a href="${{esc(safeUrl(first.u))}}" target="_blank" rel="noopener noreferrer">HN ↗</a></div>
         </div>
       </div>`;
     }}).join("");
@@ -2850,9 +2889,13 @@ def render_editorial_html(
     if (state.arena === "llm") {{
       const rum = DATA.llm.rum_3factor;
       const obs = DATA.llm.observed;
+      const gcSign = rum.gamma_cost >= 0 ? "+" : "−";
+      const glSign = rum.gamma_lat >= 0 ? "+" : "−";
+      const ecSign = rum.elo_per_2x_cost >= 0 ? "−" : "+";
+      const elSign = rum.elo_per_2x_lat >= 0 ? "−" : "+";
       el.innerHTML = `
         <p><strong>Corpus &amp; Deduplication:</strong> Strictly organic Hacker News practitioner comparisons (<code>n=${{obs.sample_counts.raw_quotes}}</code> quotes across <code>${{obs.sample_counts.unique_authors}}</code> authors, <code>${{DATA.llm.window[0]}} → ${{DATA.llm.window[1]}}</code>). Each author is capped at 1 net vote per unordered model pair (<code>${{obs.sample_counts.net_votes}}</code> net votes) and 95% confidence intervals come from <code>B=2,000</code> author-clustered bootstrap resamples.</p>
-        <p><strong>3-Axis Decomposition (Quality · Speed · Cost):</strong> Step 1 fits pure untimed quality <code>α_i</code> strictly on the <code>${{rum.pure_quality_n}}</code> quotes with zero price/quota or speed/latency complaints (<code>λ=${{rum.step1_lambda}}</code>). Step 2 holds <code>α_i</code> fixed on the remaining <code>${{rum.friction_n}}</code> speed/cost-salient quotes (with Gemini 4 Carbon's pre-Dec-1 <code>$10/M</code> promo date-matched) to estimate effective task-cost elasticity <code>γ_cost = +${{rum.gamma_cost.toFixed(3)}}</code> (<code>−${{Math.abs(rum.elo_per_2x_cost).toFixed(1)}} Elo</code> per 2× task cost, <code>p=${{rum.lr_cost_p.toExponential(1)}}</code>) and wall-clock latency elasticity <code>γ_lat = +${{rum.gamma_lat.toFixed(3)}}</code> (<code>−${{Math.abs(rum.elo_per_2x_lat).toFixed(1)}} Elo</code> per 2× wait time, <code>p=${{rum.lr_lat_p.toExponential(1)}}</code>; joint LR <code>χ²(2)=${{rum.lr_joint_chi2.toFixed(1)}}</code>).</p>
+        <p><strong>3-Axis Decomposition (Quality · Speed · Cost):</strong> Step 1 fits pure untimed quality <code>α_i</code> strictly on the <code>${{rum.pure_quality_n}}</code> curated pure-quality quotes (<code>axis="quality"</code>, <code>λ=${{rum.step1_lambda}}</code>). Step 2 holds <code>α_i</code> fixed on the remaining <code>${{rum.friction_n}}</code> speed/cost-driven quotes (with Gemini 4 Carbon's pre-Dec-1 <code>$10/M</code> promo date-matched) to estimate effective task-cost elasticity <code>γ_cost = ${{gcSign}}${{Math.abs(rum.gamma_cost).toFixed(3)}}</code> (<code>${{ecSign}}${{Math.abs(rum.elo_per_2x_cost).toFixed(1)}} Elo</code> per 2× task cost, <code>p=${{rum.lr_cost_p.toExponential(1)}}</code>) and wall-clock latency elasticity <code>γ_lat = ${{glSign}}${{Math.abs(rum.gamma_lat).toFixed(3)}}</code> (<code>${{elSign}}${{Math.abs(rum.elo_per_2x_lat).toFixed(1)}} Elo</code> per 2× wait time, <code>p=${{rum.lr_lat_p.toExponential(1)}}</code>; joint LR <code>χ²(2)=${{rum.lr_joint_chi2.toFixed(1)}}</code>).</p>
       `;
     }} else if (state.arena === "harness") {{
       const d = DATA.harness;

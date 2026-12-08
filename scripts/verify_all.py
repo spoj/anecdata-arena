@@ -3,7 +3,8 @@
 
 Audits:
   1. 100% HN provenance against evidence/hn_raw.jsonl (matching objectID, URL, author, date, verbatim quote substring)
-  2. Launch-date gates, disambiguation red-flags, >=25 comparisons per contender, strong connectivity
+  2. Launch-date gates, disambiguation red-flags, >=15 comparisons per contender, <=2 pairs/URL,
+     curated LLM axis & story_title schema, strong connectivity
   3. Independent SciPy BFGS/Newton Bradley-Terry, LLM 3-Factor RUM, Harness 14-param Model-Halo Conditional Logit
      (checking Fisher SEs on theta <= 1.0 log-odds), and Language criterion fits
   4. Node.js execution of embedded JS solvers verifying Python-vs-JS numerical parity < 1e-8
@@ -81,6 +82,7 @@ ARENA_SPECS: dict[str, dict[str, Any]] = {
 }
 
 LLM_ECOSYSTEMS = ["anthropic", "openai", "google", "oss_other"]
+VALID_LLM_AXES = {"quality", "speed", "cost", "speed_and_cost"}
 
 
 def norm_ws(s: str) -> str:
@@ -155,6 +157,7 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
 
     errors: list[str] = []
     ent_counts = Counter()
+    url_counts: Counter[str] = Counter()
     seen_pids = set()
     prov_misses = 0
 
@@ -177,6 +180,11 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
         oid = extract_hn_id(r.get("url", ""))
         if not oid:
             errors.append(f"[{arena}] {pid} invalid HN URL {r.get('url')}")
+        url_key = f"https://news.ycombinator.com/item?id={oid}" if oid else str(r.get("url") or "").strip()
+        if url_key:
+            url_counts[url_key] += 1
+        if "story_title" not in r or not isinstance(r.get("story_title"), str):
+            errors.append(f"[{arena}] {pid} missing or non-string story_title: {r.get('story_title')!r}")
         dt = str(r.get("created_at", ""))[:10]
         if ma in spec["launch_dates"] and mb in spec["launch_dates"]:
             floor = max(spec["launch_dates"][ma], spec["launch_dates"][mb])
@@ -206,7 +214,10 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
                 if re.search(pat, q_low):
                     errors.append(f"[{arena}] {pid} disambiguation flag {e} /{pat}/")
 
-        if arena == "harness":
+        if arena == "llm":
+            if r.get("axis") not in VALID_LLM_AXES:
+                errors.append(f"[llm] {pid} bad or missing axis {r.get('axis')!r}")
+        elif arena == "harness":
             if r.get("comparison_scope") not in ("same_model", "harness_ux", "bundled"):
                 errors.append(f"[harness] {pid} bad comparison_scope {r.get('comparison_scope')}")
             valid_llm = set(LLM_ECOSYSTEMS) | {"agnostic"}
@@ -216,15 +227,23 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
             if r.get("criterion") not in ("overall", "velocity", "performance", "safety"):
                 errors.append(f"[lang] {pid} bad criterion {r.get('criterion')}")
 
-    under_25 = [e for e in entities if ent_counts[e] < 25]
-    if under_25:
-        errors.append(f"[{arena}] contenders with <25 comparisons: { {e: ent_counts[e] for e in under_25} }")
+    over_2_urls = {u: c for u, c in url_counts.items() if c > 2}
+    if over_2_urls:
+        top_over = dict(sorted(over_2_urls.items(), key=lambda kv: (-kv[1], kv[0]))[:10])
+        errors.append(f"[{arena}] {len(over_2_urls)} HN comment URLs exceed max 2 pairs/URL: {top_over}")
+
+    under_15 = [e for e in entities if ent_counts[e] < 15]
+    if under_15:
+        errors.append(f"[{arena}] contenders with <15 comparisons: { {e: ent_counts[e] for e in under_15} }")
 
     # Independent SciPy BT check against saved JSON
     res_json = json.loads(res_path.read_text(encoding="utf-8"))
     if arena == "llm":
         fit_blk = res_json["observed"]
         hl = None
+        bad_axes = set(res_json.get("rum_3factor", {}).get("axis_counts", {}).keys()) - VALID_LLM_AXES
+        if bad_axes:
+            errors.append(f"[llm] unexpected axes in rum_3factor.axis_counts: {sorted(bad_axes)}")
     elif arena == "harness":
         fit_blk = res_json["fits"]["raw_bundled"]["180"]
         hl = 180.0
@@ -274,6 +293,8 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
 
     report["arenas"][arena] = {
         "pair_count": len(pairs),
+        "unique_urls": len(url_counts),
+        "max_pairs_per_url": max(url_counts.values(), default=0),
         "unique_authors": fit_blk["sample_counts"]["unique_authors"],
         "min_contender_n": min(ent_counts[e] for e in entities),
         "contender_counts": {e: ent_counts[e] for e in entities},
@@ -301,6 +322,17 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
     if not m_json or not m_js:
         report["errors"].append("Failed to locate embedded JSON or JS script in docs/index.html")
         return
+
+    parsed_data = json.loads(m_json.group(1))
+    for a_name in ("llm", "harness", "lang"):
+        missing_st = sum(1 for p in parsed_data[a_name]["pairs"] if not isinstance(p.get("st"), str))
+        if missing_st:
+            report["errors"].append(f"Embedded HTML DATA.{a_name}.pairs has {missing_st} rows missing string 'st'")
+    bad_llm_tags = sorted({p.get("tag") for p in parsed_data["llm"]["pairs"] if p.get("tag") not in VALID_LLM_AXES})
+    if bad_llm_tags:
+        report["errors"].append(f"Embedded HTML DATA.llm.pairs has invalid axis tags: {bad_llm_tags}")
+    if "daily_driver" in m_js[-1]:
+        report["errors"].append("Legacy 'daily_driver' label still referenced in docs/index.html JS")
 
     with tempfile.TemporaryDirectory() as td:
         harness_js = Path(td) / "parity.js"

@@ -10,60 +10,60 @@ Anecdata Arena harvests hands-on head-to-head comparisons strictly from organic 
 
 ---
 
-## 1. LLMs (`llm/` · 562 HN Comparisons · 333 Authors · Sep–Dec 2026)
+## 1. LLMs (`llm/` · 384 HN Comparisons · 263 Authors · Sep–Dec 2026)
 
-Decomposed strictly along **3 axes: Quality, Speed, and Cost** (Two-Step Random Utility Model; no quality sub-axes). Removing cost/quota and latency complaints isolates pure untimed quality (`n = 261`), while friction-salient quotes (`n = 301`) estimate effective task-cost elasticity ($\gamma_{\text{cost}} = +0.314$, $p = 1.8 \times 10^{-4}$) and wall-clock latency elasticity ($\gamma_{\text{lat}} = +1.001$, $p = 4.5 \times 10^{-5}$).
+Decomposed strictly along **3 axes: Quality, Speed, and Cost** (Two-Step Random Utility Model; no quality sub-axes) using curated per-quote axis labels. Isolating pure untimed quality (`n = 283`) separates capability from speed/cost-driven quotes (`n = 101`: `52` cost, `24` speed, `25` speed + cost), yielding effective task-cost elasticity ($\gamma_{\text{cost}} = +0.852$, $p = 4.9 \times 10^{-9}$) and wall-clock latency elasticity ($\gamma_{\text{lat}} = +3.128$, $p = 9.9 \times 10^{-9}$).
 
 | Rank | Model | Observed HN Elo (95% CI) | Pure Quality Elo | Task Cost · Wait | Quotes |
 |---:|---|---:|---:|---:|---:|
-| 01 | **Gemini 4 Neon** | **1785.0** `[1705.8, 1883.5]` | 1788.9 | $15.8 · 9.7s | 117 |
-| 02 | **Gemini 4 Carbon** | **1639.7** `[1559.1, 1741.2]` | 1775.9 | $34.0 · 44.7s | 74 |
-| 03 | **Gemini 4 Hydrogen** | **1629.9** `[1461.6, 1785.9]` | 1531.4 | $6.8 · 6.0s | 27 |
-| 04 | **Claude Opus 5.5** | **1568.3** `[1525.6, 1616.8]` | 1605.2 | $24.0 · 14.5s | 319 |
-| 05 | **Claude Fable 5.2** | **1521.3** `[1467.2, 1583.5]` | 1589.8 | $74.0 · 19.5s | 170 |
-| 06 | **GPT-6.2 Astra** | **1445.7** `[1361.2, 1528.5]` | 1498.6 | $62.0 · 35.2s | 109 |
-| 07 | **GPT-6.2 Sol** | **1395.5** `[1288.3, 1490.5]` | 1356.7 | $11.5 · 19.2s | 79 |
-| 08 | **Claude Sonnet 5.5** | **1373.7** `[1279.2, 1450.8]` | 1358.1 | $10.0 · 9.3s | 94 |
-| 09 | **DeepSeek-V4.1-Flash** | **1370.3** `[1286.8, 1447.1]` | 1252.8 | $1.2 · 7.3s | 87 |
-| 10 | **GPT-6 Luna** | **1270.5** `[1129.6, 1376.1]` | 1242.7 | $0.5 · 10.3s | 48 |
+| 01 | **Gemini 4 Neon** | **1771.8** `[1686.3, 1892.6]` | 1808.2 | $15.8 · 9.7s | 90 |
+| 02 | **Gemini 4 Hydrogen** | **1655.5** `[1466.5, 1845.9]` | 1620.9 | $6.8 · 6.0s | 21 |
+| 03 | **Gemini 4 Carbon** | **1585.3** `[1478.6, 1703.3]` | 1814.1 | $34.0 · 44.7s | 50 |
+| 04 | **Claude Opus 5.5** | **1563.6** `[1512.1, 1621.8]` | 1578.6 | $24.0 · 14.5s | 229 |
+| 05 | **Claude Fable 5.2** | **1459.8** `[1387.8, 1532.5]` | 1555.8 | $74.0 · 19.5s | 120 |
+| 06 | **Claude Sonnet 5.5** | **1431.6** `[1319.9, 1540.7]` | 1417.4 | $10.0 · 9.3s | 46 |
+| 07 | **DeepSeek-V4.1-Flash** | **1417.6** `[1312.2, 1517.2]` | 1276.7 | $1.2 · 7.3s | 55 |
+| 08 | **GPT-6.2 Astra** | **1407.0** `[1314.6, 1496.9]` | 1438.4 | $62.0 · 35.2s | 75 |
+| 09 | **GPT-6.2 Sol** | **1403.1** `[1274.8, 1514.9]` | 1375.9 | $11.5 · 19.2s | 52 |
+| 10 | **GPT-6 Luna** | **1304.7** `[1130.9, 1424.4]` | 1113.9 | $0.5 · 10.3s | 30 |
 
 ---
 
-## 2. Agent Harnesses (`harness/` · 549 HN Comparisons · 339 Authors · Feb 2025–Dec 2026)
+## 2. Agent Harnesses (`harness/` · 503 HN Comparisons · 328 Authors · Feb 2025–Dec 2026)
 
-No artificial feature sub-axes. Combines **exponential recency decay** ($w(\Delta t) = 2^{-\Delta t / \tau_{1/2}}$, default $\tau_{1/2} = 180\text{d}$) with a **14-parameter Joint Conditional Logit** separating pure harness preference $\beta$ from bundled 1P model halo $\theta$ via multi-model bridge quotes (`74` same-model, `269` pure harness-UX, `206` bundled).
+No artificial feature sub-axes. Combines **exponential recency decay** ($w(\Delta t) = 2^{-\Delta t / \tau_{1/2}}$, default $\tau_{1/2} = 180\text{d}$) with a **14-parameter Joint Conditional Logit** separating pure harness preference $\beta$ from bundled 1P model halo $\theta$ via multi-model bridge quotes (`59` same-model, `241` pure harness-UX, `203` bundled).
 
 | Rank | Harness | Model-Adj 180d Elo (95% CI) | Raw 180d | Model Δ | Same-Model/UX 180d | 90d → All | Quotes |
 |---:|---|---:|---:|---:|---:|---:|---:|
-| 01 | **Pi** | **1774.9** `[1691.4, 1877.2]` | 1749.5 | +25.4 | 1791.5 | 1800.8 / 1772.2 | 85 |
-| 02 | **OpenCode** | **1669.7** `[1570.5, 1785.2]` | 1643.6 | +26.1 | 1677.6 | 1705.0 / 1660.0 | 80 |
-| 03 | **Claude Code** | **1613.3** `[1546.9, 1683.0]` | 1596.3 | +17.0 | 1617.9 | 1662.3 / 1582.3 | 276 |
-| 04 | **Codex** | **1526.3** `[1415.5, 1637.8]` | 1533.1 | -6.8 | 1518.6 | 1525.5 / 1561.7 | 134 |
-| 05 | **Cline** | **1524.8** `[1419.0, 1628.1]` | 1504.7 | +20.1 | 1506.5 | 1541.7 / 1515.1 | 75 |
-| 06 | **Cursor** | **1506.5** `[1415.8, 1584.7]` | 1466.4 | +40.1 | 1540.8 | 1546.8 / 1465.5 | 172 |
-| 07 | **Aider** | **1470.9** `[1362.8, 1584.8]` | 1461.1 | +9.8 | 1496.6 | 1390.5 / 1515.5 | 51 |
-| 08 | **Windsurf** | **1346.2** `[1223.3, 1455.9]` | 1297.2 | +49.0 | 1376.1 | 1222.5 / 1390.8 | 60 |
-| 09 | **GitHub Copilot** | **1335.2** `[1226.3, 1418.2]` | 1309.7 | +25.5 | 1341.4 | 1316.5 / 1327.1 | 104 |
-| 10 | **Antigravity** | **1232.1** `[1119.2, 1348.5]` | 1438.3 | -206.1 | 1133.0 | 1288.4 / 1209.7 | 61 |
+| 01 | **Pi** | **1782.6** `[1701.5, 1892.6]` | 1770.0 | +12.6 | 1798.3 | 1802.7 / 1786.8 | 82 |
+| 02 | **OpenCode** | **1691.2** `[1583.9, 1810.1]` | 1673.5 | +17.7 | 1693.0 | 1719.8 / 1688.7 | 74 |
+| 03 | **Claude Code** | **1591.5** `[1511.0, 1675.8]` | 1604.3 | -12.8 | 1587.7 | 1637.4 / 1565.3 | 257 |
+| 04 | **Cline** | **1536.7** `[1426.4, 1657.4]` | 1513.4 | +23.3 | 1512.7 | 1542.9 / 1527.8 | 66 |
+| 05 | **Cursor** | **1499.5** `[1407.7, 1582.3]` | 1459.9 | +39.6 | 1519.0 | 1552.0 / 1453.1 | 152 |
+| 06 | **Codex** | **1494.4** `[1375.4, 1613.0]` | 1531.3 | -36.9 | 1493.8 | 1497.2 / 1526.1 | 125 |
+| 07 | **Aider** | **1441.2** `[1309.7, 1583.2]` | 1436.3 | +4.9 | 1454.2 | 1335.2 / 1498.2 | 41 |
+| 08 | **GitHub Copilot** | **1353.3** `[1238.1, 1444.5]` | 1321.2 | +32.2 | 1359.2 | 1342.2 / 1337.4 | 95 |
+| 09 | **Windsurf** | **1327.1** `[1190.0, 1443.0]` | 1280.9 | +46.2 | 1363.8 | 1211.0 / 1379.7 | 52 |
+| 10 | **Antigravity** | **1282.5** `[1106.3, 1450.1]` | 1409.2 | -126.8 | 1218.2 | 1359.6 / 1236.9 | 62 |
 
 ---
 
-## 3. Programming Languages (`lang/` · 491 HN Comparisons · 292 Authors · Jan 2024–Dec 2026)
+## 3. Programming Languages (`lang/` · 409 HN Comparisons · 266 Authors · Jan 2024–Dec 2026)
 
-Hands-on HN language comparisons sliced by practitioner criterion: **Velocity & Ergonomics** (`n = 132`), **Safety & Maintainability** (`n = 105`), **Performance & Control** (`n = 28`), and **Overall** (`n = 226`).
+Hands-on HN language comparisons sliced by practitioner criterion: **Velocity & Ergonomics** (`n = 107`), **Safety & Maintainability** (`n = 98`), **Performance & Control** (`n = 21`), and **Overall** (`n = 183`).
 
 | Rank | Language | All-Criteria Elo (95% CI) | Velocity | Performance | Safety | 1y Decay | Quotes |
 |---:|---|---:|---:|---:|---:|---:|---:|
-| 01 | **Rust** | **1595.0** `[1542.5, 1654.9]` | 1380.6 | 2042.6 | 1903.8 | 1578.7 | 239 |
-| 02 | **Go** | **1593.5** `[1531.6, 1657.4]` | 1700.3 | 1464.2 | 1604.4 | 1596.5 | 150 |
-| 03 | **Zig** | **1581.9** `[1488.0, 1674.8]` | 1644.3 | 1102.5 | 1470.9 | 1576.0 | 65 |
-| 04 | **TypeScript** | **1554.5** `[1426.6, 1689.2]` | 1856.2 | — | 1491.5 | 1571.2 | 38 |
-| 05 | **C#** | **1518.4** `[1425.2, 1608.8]` | 1387.3 | 1645.6 | 1696.4 | 1504.1 | 63 |
-| 06 | **Kotlin** | **1504.2** `[1382.7, 1618.3]` | 1459.6 | — | 1795.9 | 1494.3 | 51 |
-| 07 | **C** | **1485.7** `[1374.3, 1583.1]` | 1420.4 | 1661.1 | 900.0 | 1490.0 | 74 |
-| 08 | **Java** | **1440.9** `[1355.0, 1515.9]` | 1393.4 | 1362.4 | 1491.6 | 1476.2 | 110 |
-| 09 | **C++** | **1373.5** `[1286.6, 1450.1]` | 1227.5 | 1747.9 | 1363.4 | 1349.4 | 107 |
-| 10 | **Python** | **1352.5** `[1256.8, 1429.4]` | 1530.2 | 973.7 | 1282.0 | 1363.6 | 85 |
+| 01 | **Zig** | **1625.4** `[1518.5, 1735.2]` | 1674.7 | — | 1448.0 | 1627.0 | 49 |
+| 02 | **Rust** | **1612.2** `[1549.5, 1679.0]` | 1342.0 | 2082.2 | 1918.3 | 1603.2 | 187 |
+| 03 | **Go** | **1604.4** `[1531.4, 1683.6]` | 1699.9 | 1345.7 | 1606.1 | 1615.3 | 124 |
+| 04 | **TypeScript** | **1526.9** `[1396.1, 1674.2]` | 1860.5 | — | 1538.3 | 1526.0 | 35 |
+| 05 | **C** | **1508.9** `[1381.8, 1625.2]` | 1465.2 | 1623.8 | 922.1 | 1525.8 | 64 |
+| 06 | **C#** | **1500.1** `[1400.4, 1595.9]` | 1350.0 | 1609.2 | 1639.9 | 1484.2 | 58 |
+| 07 | **Kotlin** | **1476.9** `[1345.0, 1605.1]` | 1452.7 | — | 1802.5 | 1464.6 | 47 |
+| 08 | **C++** | **1410.0** `[1324.2, 1493.8]` | 1205.9 | 1891.6 | 1398.4 | 1403.0 | 91 |
+| 09 | **Java** | **1400.6** `[1314.0, 1481.9]` | 1368.7 | 1032.3 | 1491.7 | 1424.8 | 91 |
+| 10 | **Python** | **1334.3** `[1231.3, 1421.7]` | 1580.4 | 915.3 | 1234.8 | 1326.3 | 72 |
 
 ---
 
