@@ -1,0 +1,7183 @@
+{
+  "arena": "personal",
+  "title": "Personal Agents",
+  "window": [
+    "2026-01-26",
+    "2026-12-05"
+  ],
+  "t_ref": "2026-12-11T23:59:59Z",
+  "entities": [
+    "dots",
+    "duet",
+    "grokbot",
+    "muse",
+    "openclaw",
+    "hermes",
+    "claude-code"
+  ],
+  "deployments": {
+    "managed": [
+      "dots",
+      "duet",
+      "grokbot",
+      "muse"
+    ],
+    "self_hosted": [
+      "openclaw",
+      "hermes",
+      "claude-code"
+    ]
+  },
+  "deployment_counts": {
+    "managed_within": 27,
+    "self_hosted_within": 88,
+    "cross_tier": 34
+  },
+  "meta": {
+    "dots": {
+      "label": "OpenAI Dots",
+      "short": "Dots",
+      "sub": "OpenAI · Managed Cloud · Always-on VM",
+      "deployment": "managed",
+      "launch": "2026-09-29"
+    },
+    "duet": {
+      "label": "Claude Duet",
+      "short": "Duet",
+      "sub": "Anthropic · Managed Cloud · Proactive",
+      "deployment": "managed",
+      "launch": "2026-10-21"
+    },
+    "grokbot": {
+      "label": "Grok Bot",
+      "short": "Grok Bot",
+      "sub": "xAI · Managed Cloud · Multi-bot VM",
+      "deployment": "managed",
+      "launch": "2026-08-11"
+    },
+    "muse": {
+      "label": "Meta Muse",
+      "short": "Muse",
+      "sub": "Meta · Managed Cloud · Consumer VM",
+      "deployment": "managed",
+      "launch": "2026-09-08"
+    },
+    "openclaw": {
+      "label": "OpenClaw",
+      "short": "OpenClaw",
+      "sub": "OSS · Self-Hosted · BYOK (ex-Clawdbot)",
+      "deployment": "self_hosted",
+      "launch": "2026-01-25"
+    },
+    "hermes": {
+      "label": "Hermes Agent",
+      "short": "Hermes",
+      "sub": "Nous Research · Self-Hosted OSS · BYOK",
+      "deployment": "self_hosted",
+      "launch": "2026-02-25"
+    },
+    "claude-code": {
+      "label": "Claude Code (DIY)",
+      "short": "Claude Code",
+      "sub": "Anthropic · DIY CLI · Cron / MCP",
+      "deployment": "self_hosted",
+      "launch": "2026-01-01"
+    }
+  },
+  "criterion_counts": {
+    "capability": 24,
+    "overall": 66,
+    "polish": 41,
+    "trust": 18
+  },
+  "fits": {
+    "all_all_inf": {
+      "lambda": 0.02,
+      "half_life_days": null,
+      "sample_counts": {
+        "raw_quotes": 149,
+        "net_votes": 139,
+        "unique_authors": 116,
+        "effective_weight": 139.0
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": true,
+        "grad_inf_norm": 1.2871648191747909e-15,
+        "beta_sum": -2.498001805406602e-16,
+        "mcfadden_r2": 0.15865,
+        "unpenalized_finite": true,
+        "unpenalized_grad_inf": 2.6645352591003757e-15
+      },
+      "bootstrap_B": 2000,
+      "beta_by_id": {
+        "dots": 0.380053,
+        "duet": -0.607373,
+        "grokbot": 0.615094,
+        "muse": 0.019695,
+        "openclaw": -1.020736,
+        "hermes": 0.459325,
+        "claude-code": 0.153943
+      },
+      "elo_by_id": {
+        "dots": 1566.02,
+        "duet": 1394.49,
+        "grokbot": 1606.85,
+        "muse": 1503.42,
+        "openclaw": 1322.68,
+        "hermes": 1579.79,
+        "claude-code": 1526.74
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "grokbot",
+          "label": "Grok Bot",
+          "beta": 0.615094,
+          "elo": 1606.85,
+          "elo_ci_low": 1475.38,
+          "elo_ci_high": 1767.29,
+          "elo_se_fisher": 66.18,
+          "prob_rank_1": 0.4815,
+          "raw_n": 25,
+          "authors_n": 18,
+          "weighted_wins": 14.0,
+          "weighted_losses": 9.0,
+          "weighted_n": 23.0,
+          "win_rate": 0.6087
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "hermes",
+          "label": "Hermes Agent",
+          "beta": 0.459325,
+          "elo": 1579.79,
+          "elo_ci_low": 1490.57,
+          "elo_ci_high": 1682.19,
+          "elo_se_fisher": 51.6,
+          "prob_rank_1": 0.2035,
+          "raw_n": 51,
+          "authors_n": 46,
+          "weighted_wins": 33.5,
+          "weighted_losses": 16.5,
+          "weighted_n": 50.0,
+          "win_rate": 0.67
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "dots",
+          "label": "OpenAI Dots",
+          "beta": 0.380053,
+          "elo": 1566.02,
+          "elo_ci_low": 1440.37,
+          "elo_ci_high": 1733.94,
+          "elo_se_fisher": 68.45,
+          "prob_rank_1": 0.2145,
+          "raw_n": 26,
+          "authors_n": 19,
+          "weighted_wins": 14.25,
+          "weighted_losses": 8.75,
+          "weighted_n": 23.0,
+          "win_rate": 0.6196
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code (DIY)",
+          "beta": 0.153943,
+          "elo": 1526.74,
+          "elo_ci_low": 1415.84,
+          "elo_ci_high": 1642.64,
+          "elo_se_fisher": 52.16,
+          "prob_rank_1": 0.043,
+          "raw_n": 74,
+          "authors_n": 65,
+          "weighted_wins": 46.5,
+          "weighted_losses": 23.5,
+          "weighted_n": 70.0,
+          "win_rate": 0.6643
+        },
+        {
+          "rank": 5,
+          "observed": true,
+          "id": "muse",
+          "label": "Meta Muse",
+          "beta": 0.019695,
+          "elo": 1503.42,
+          "elo_ci_low": 1359.8,
+          "elo_ci_high": 1652.69,
+          "elo_se_fisher": 73.3,
+          "prob_rank_1": 0.0445,
+          "raw_n": 20,
+          "authors_n": 17,
+          "weighted_wins": 8.75,
+          "weighted_losses": 9.25,
+          "weighted_n": 18.0,
+          "win_rate": 0.4861
+        },
+        {
+          "rank": 6,
+          "observed": true,
+          "id": "duet",
+          "label": "Claude Duet",
+          "beta": -0.607373,
+          "elo": 1394.49,
+          "elo_ci_low": 1058.71,
+          "elo_ci_high": 1570.31,
+          "elo_se_fisher": 87.74,
+          "prob_rank_1": 0.013,
+          "raw_n": 17,
+          "authors_n": 14,
+          "weighted_wins": 4.5,
+          "weighted_losses": 10.5,
+          "weighted_n": 15.0,
+          "win_rate": 0.3
+        },
+        {
+          "rank": 7,
+          "observed": true,
+          "id": "openclaw",
+          "label": "OpenClaw",
+          "beta": -1.020736,
+          "elo": 1322.68,
+          "elo_ci_low": 1206.46,
+          "elo_ci_high": 1431.59,
+          "elo_se_fisher": 52.8,
+          "prob_rank_1": 0.0,
+          "raw_n": 85,
+          "authors_n": 76,
+          "weighted_wins": 17.5,
+          "weighted_losses": 61.5,
+          "weighted_n": 79.0,
+          "win_rate": 0.2215
+        }
+      ],
+      "h2h": {
+        "dots": {
+          "dots": null,
+          "duet": {
+            "w": 7,
+            "t": 0,
+            "l": 2,
+            "n": 9,
+            "emp": 0.7143,
+            "bt": 0.7286
+          },
+          "grokbot": {
+            "w": 3,
+            "t": 1,
+            "l": 3,
+            "n": 7,
+            "emp": 0.5417,
+            "bt": 0.4415
+          },
+          "muse": {
+            "w": 1,
+            "t": 2,
+            "l": 0,
+            "n": 3,
+            "emp": 0.6667,
+            "bt": 0.5891
+          },
+          "openclaw": {
+            "w": 2,
+            "t": 1,
+            "l": 1,
+            "n": 4,
+            "emp": 0.625,
+            "bt": 0.8023
+          },
+          "hermes": {
+            "w": 1,
+            "t": 1,
+            "l": 0,
+            "n": 2,
+            "emp": 0.75,
+            "bt": 0.4802
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.5563
+          }
+        },
+        "duet": {
+          "dots": {
+            "w": 2,
+            "t": 0,
+            "l": 7,
+            "n": 9,
+            "emp": 0.2857,
+            "bt": 0.2714
+          },
+          "duet": null,
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.2275
+          },
+          "muse": {
+            "w": 0,
+            "t": 1,
+            "l": 1,
+            "n": 2,
+            "emp": 0.25,
+            "bt": 0.3482
+          },
+          "openclaw": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.6019
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 3,
+            "n": 3,
+            "emp": 0.0,
+            "bt": 0.256
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.3184
+          }
+        },
+        "grokbot": {
+          "dots": {
+            "w": 3,
+            "t": 1,
+            "l": 3,
+            "n": 7,
+            "emp": 0.4583,
+            "bt": 0.5585
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.7725
+          },
+          "grokbot": null,
+          "muse": {
+            "w": 2,
+            "t": 2,
+            "l": 1,
+            "n": 5,
+            "emp": 0.5625,
+            "bt": 0.6446
+          },
+          "openclaw": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.837
+          },
+          "hermes": {
+            "w": 4,
+            "t": 2,
+            "l": 1,
+            "n": 7,
+            "emp": 0.7143,
+            "bt": 0.5389
+          },
+          "claude-code": {
+            "w": 2,
+            "t": 0,
+            "l": 1,
+            "n": 3,
+            "emp": 0.6667,
+            "bt": 0.6133
+          }
+        },
+        "muse": {
+          "dots": {
+            "w": 0,
+            "t": 2,
+            "l": 1,
+            "n": 3,
+            "emp": 0.3333,
+            "bt": 0.4109
+          },
+          "duet": {
+            "w": 1,
+            "t": 1,
+            "l": 0,
+            "n": 2,
+            "emp": 0.75,
+            "bt": 0.6518
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 2,
+            "l": 2,
+            "n": 5,
+            "emp": 0.4375,
+            "bt": 0.3554
+          },
+          "muse": null,
+          "openclaw": {
+            "w": 3,
+            "t": 0,
+            "l": 1,
+            "n": 4,
+            "emp": 0.6667,
+            "bt": 0.7389
+          },
+          "hermes": {
+            "w": 1,
+            "t": 0,
+            "l": 2,
+            "n": 3,
+            "emp": 0.3333,
+            "bt": 0.3918
+          },
+          "claude-code": {
+            "w": 1,
+            "t": 1,
+            "l": 1,
+            "n": 3,
+            "emp": 0.5,
+            "bt": 0.4665
+          }
+        },
+        "openclaw": {
+          "dots": {
+            "w": 1,
+            "t": 1,
+            "l": 2,
+            "n": 4,
+            "emp": 0.375,
+            "bt": 0.1977
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.3981
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.163
+          },
+          "muse": {
+            "w": 1,
+            "t": 0,
+            "l": 3,
+            "n": 4,
+            "emp": 0.3333,
+            "bt": 0.2611
+          },
+          "openclaw": null,
+          "hermes": {
+            "w": 0,
+            "t": 3,
+            "l": 19,
+            "n": 22,
+            "emp": 0.0714,
+            "bt": 0.1854
+          },
+          "claude-code": {
+            "w": 13,
+            "t": 4,
+            "l": 35,
+            "n": 52,
+            "emp": 0.2812,
+            "bt": 0.236
+          }
+        },
+        "hermes": {
+          "dots": {
+            "w": 0,
+            "t": 1,
+            "l": 1,
+            "n": 2,
+            "emp": 0.25,
+            "bt": 0.5198
+          },
+          "duet": {
+            "w": 3,
+            "t": 0,
+            "l": 0,
+            "n": 3,
+            "emp": 1.0,
+            "bt": 0.744
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 2,
+            "l": 4,
+            "n": 7,
+            "emp": 0.2857,
+            "bt": 0.4611
+          },
+          "muse": {
+            "w": 2,
+            "t": 0,
+            "l": 1,
+            "n": 3,
+            "emp": 0.6667,
+            "bt": 0.6082
+          },
+          "openclaw": {
+            "w": 19,
+            "t": 3,
+            "l": 0,
+            "n": 22,
+            "emp": 0.9286,
+            "bt": 0.8146
+          },
+          "hermes": null,
+          "claude-code": {
+            "w": 6,
+            "t": 1,
+            "l": 7,
+            "n": 14,
+            "emp": 0.4643,
+            "bt": 0.5758
+          }
+        },
+        "claude-code": {
+          "dots": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.4437
+          },
+          "duet": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.6816
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 2,
+            "n": 3,
+            "emp": 0.3333,
+            "bt": 0.3867
+          },
+          "muse": {
+            "w": 1,
+            "t": 1,
+            "l": 1,
+            "n": 3,
+            "emp": 0.5,
+            "bt": 0.5335
+          },
+          "openclaw": {
+            "w": 35,
+            "t": 4,
+            "l": 13,
+            "n": 52,
+            "emp": 0.7188,
+            "bt": 0.764
+          },
+          "hermes": {
+            "w": 7,
+            "t": 1,
+            "l": 6,
+            "n": 14,
+            "emp": 0.5357,
+            "bt": 0.4242
+          },
+          "claude-code": null
+        }
+      }
+    },
+    "all_all_90": {
+      "lambda": 0.02,
+      "half_life_days": 90.0,
+      "sample_counts": {
+        "raw_quotes": 149,
+        "net_votes": 139,
+        "unique_authors": 116,
+        "effective_weight": 64.3994
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": true,
+        "grad_inf_norm": 1.308848862624501e-15,
+        "beta_sum": 5.551115123125783e-17,
+        "mcfadden_r2": 0.13823,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "dots": 0.342194,
+        "duet": -0.570844,
+        "grokbot": 0.599176,
+        "muse": -0.008991,
+        "openclaw": -1.06831,
+        "hermes": 0.334494,
+        "claude-code": 0.37228
+      },
+      "elo_by_id": {
+        "dots": 1559.45,
+        "duet": 1400.83,
+        "grokbot": 1604.09,
+        "muse": 1498.44,
+        "openclaw": 1314.42,
+        "hermes": 1558.11,
+        "claude-code": 1564.67
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "grokbot",
+          "label": "Grok Bot",
+          "beta": 0.599176,
+          "elo": 1604.09,
+          "elo_ci_low": 1480.61,
+          "elo_ci_high": 1785.19,
+          "elo_se_fisher": 83.09,
+          "prob_rank_1": 0.453,
+          "raw_n": 25,
+          "authors_n": 18,
+          "weighted_wins": 8.7167,
+          "weighted_losses": 5.7096,
+          "weighted_n": 14.4263,
+          "win_rate": 0.6042
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code (DIY)",
+          "beta": 0.37228,
+          "elo": 1564.67,
+          "elo_ci_low": 1440.98,
+          "elo_ci_high": 1709.01,
+          "elo_se_fisher": 74.67,
+          "prob_rank_1": 0.201,
+          "raw_n": 74,
+          "authors_n": 65,
+          "weighted_wins": 15.4035,
+          "weighted_losses": 7.8112,
+          "weighted_n": 23.2148,
+          "win_rate": 0.6635
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "dots",
+          "label": "OpenAI Dots",
+          "beta": 0.342194,
+          "elo": 1559.45,
+          "elo_ci_low": 1426.38,
+          "elo_ci_high": 1732.41,
+          "elo_se_fisher": 79.57,
+          "prob_rank_1": 0.188,
+          "raw_n": 26,
+          "authors_n": 19,
+          "weighted_wins": 10.5075,
+          "weighted_losses": 6.5882,
+          "weighted_n": 17.0957,
+          "win_rate": 0.6146
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "hermes",
+          "label": "Hermes Agent",
+          "beta": 0.334494,
+          "elo": 1558.11,
+          "elo_ci_low": 1462.18,
+          "elo_ci_high": 1667.34,
+          "elo_se_fisher": 68.33,
+          "prob_rank_1": 0.115,
+          "raw_n": 51,
+          "authors_n": 46,
+          "weighted_wins": 14.4393,
+          "weighted_losses": 9.3084,
+          "weighted_n": 23.7477,
+          "win_rate": 0.608
+        },
+        {
+          "rank": 5,
+          "observed": true,
+          "id": "muse",
+          "label": "Meta Muse",
+          "beta": -0.008991,
+          "elo": 1498.44,
+          "elo_ci_low": 1340.2,
+          "elo_ci_high": 1652.62,
+          "elo_se_fisher": 85.24,
+          "prob_rank_1": 0.031,
+          "raw_n": 20,
+          "authors_n": 17,
+          "weighted_wins": 6.5409,
+          "weighted_losses": 6.7713,
+          "weighted_n": 13.3121,
+          "win_rate": 0.4913
+        },
+        {
+          "rank": 6,
+          "observed": true,
+          "id": "duet",
+          "label": "Claude Duet",
+          "beta": -0.570844,
+          "elo": 1400.83,
+          "elo_ci_low": 994.86,
+          "elo_ci_high": 1560.14,
+          "elo_se_fisher": 100.09,
+          "prob_rank_1": 0.012,
+          "raw_n": 17,
+          "authors_n": 14,
+          "weighted_wins": 3.5727,
+          "weighted_losses": 7.7933,
+          "weighted_n": 11.3661,
+          "win_rate": 0.3143
+        },
+        {
+          "rank": 7,
+          "observed": true,
+          "id": "openclaw",
+          "label": "OpenClaw",
+          "beta": -1.06831,
+          "elo": 1314.42,
+          "elo_ci_low": 1181.79,
+          "elo_ci_high": 1439.87,
+          "elo_se_fisher": 78.46,
+          "prob_rank_1": 0.0,
+          "raw_n": 85,
+          "authors_n": 76,
+          "weighted_wins": 5.2187,
+          "weighted_losses": 20.4174,
+          "weighted_n": 25.6361,
+          "win_rate": 0.2036
+        }
+      ],
+      "h2h": {
+        "dots": {
+          "dots": null,
+          "duet": {
+            "w": 7,
+            "t": 0,
+            "l": 2,
+            "n": 9,
+            "emp": 0.6988,
+            "bt": 0.7136
+          },
+          "grokbot": {
+            "w": 3,
+            "t": 1,
+            "l": 3,
+            "n": 7,
+            "emp": 0.5084,
+            "bt": 0.4361
+          },
+          "muse": {
+            "w": 1,
+            "t": 2,
+            "l": 0,
+            "n": 3,
+            "emp": 0.6467,
+            "bt": 0.5869
+          },
+          "openclaw": {
+            "w": 2,
+            "t": 1,
+            "l": 1,
+            "n": 4,
+            "emp": 0.6612,
+            "bt": 0.8038
+          },
+          "hermes": {
+            "w": 1,
+            "t": 1,
+            "l": 0,
+            "n": 2,
+            "emp": 0.7491,
+            "bt": 0.5019
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.4925
+          }
+        },
+        "duet": {
+          "dots": {
+            "w": 2,
+            "t": 0,
+            "l": 7,
+            "n": 9,
+            "emp": 0.3012,
+            "bt": 0.2864
+          },
+          "duet": null,
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.2369
+          },
+          "muse": {
+            "w": 0,
+            "t": 1,
+            "l": 1,
+            "n": 2,
+            "emp": 0.2921,
+            "bt": 0.3631
+          },
+          "openclaw": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.6219
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 3,
+            "n": 3,
+            "emp": 0.0,
+            "bt": 0.288
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.2803
+          }
+        },
+        "grokbot": {
+          "dots": {
+            "w": 3,
+            "t": 1,
+            "l": 3,
+            "n": 7,
+            "emp": 0.4916,
+            "bt": 0.5639
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.7631
+          },
+          "grokbot": null,
+          "muse": {
+            "w": 2,
+            "t": 2,
+            "l": 1,
+            "n": 5,
+            "emp": 0.5859,
+            "bt": 0.6475
+          },
+          "openclaw": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.8412
+          },
+          "hermes": {
+            "w": 4,
+            "t": 2,
+            "l": 1,
+            "n": 7,
+            "emp": 0.7397,
+            "bt": 0.5658
+          },
+          "claude-code": {
+            "w": 2,
+            "t": 0,
+            "l": 1,
+            "n": 3,
+            "emp": 0.6347,
+            "bt": 0.5565
+          }
+        },
+        "muse": {
+          "dots": {
+            "w": 0,
+            "t": 2,
+            "l": 1,
+            "n": 3,
+            "emp": 0.3533,
+            "bt": 0.4131
+          },
+          "duet": {
+            "w": 1,
+            "t": 1,
+            "l": 0,
+            "n": 2,
+            "emp": 0.7079,
+            "bt": 0.6369
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 2,
+            "l": 2,
+            "n": 5,
+            "emp": 0.4141,
+            "bt": 0.3525
+          },
+          "muse": null,
+          "openclaw": {
+            "w": 3,
+            "t": 0,
+            "l": 1,
+            "n": 4,
+            "emp": 0.6685,
+            "bt": 0.7426
+          },
+          "hermes": {
+            "w": 1,
+            "t": 0,
+            "l": 2,
+            "n": 3,
+            "emp": 0.3578,
+            "bt": 0.415
+          },
+          "claude-code": {
+            "w": 1,
+            "t": 1,
+            "l": 1,
+            "n": 3,
+            "emp": 0.4832,
+            "bt": 0.4058
+          }
+        },
+        "openclaw": {
+          "dots": {
+            "w": 1,
+            "t": 1,
+            "l": 2,
+            "n": 4,
+            "emp": 0.3388,
+            "bt": 0.1962
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.3781
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.1588
+          },
+          "muse": {
+            "w": 1,
+            "t": 0,
+            "l": 3,
+            "n": 4,
+            "emp": 0.3315,
+            "bt": 0.2574
+          },
+          "openclaw": null,
+          "hermes": {
+            "w": 0,
+            "t": 3,
+            "l": 19,
+            "n": 22,
+            "emp": 0.0645,
+            "bt": 0.1974
+          },
+          "claude-code": {
+            "w": 13,
+            "t": 4,
+            "l": 35,
+            "n": 52,
+            "emp": 0.2621,
+            "bt": 0.1915
+          }
+        },
+        "hermes": {
+          "dots": {
+            "w": 0,
+            "t": 1,
+            "l": 1,
+            "n": 2,
+            "emp": 0.2509,
+            "bt": 0.4981
+          },
+          "duet": {
+            "w": 3,
+            "t": 0,
+            "l": 0,
+            "n": 3,
+            "emp": 1.0,
+            "bt": 0.712
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 2,
+            "l": 4,
+            "n": 7,
+            "emp": 0.2603,
+            "bt": 0.4342
+          },
+          "muse": {
+            "w": 2,
+            "t": 0,
+            "l": 1,
+            "n": 3,
+            "emp": 0.6422,
+            "bt": 0.585
+          },
+          "openclaw": {
+            "w": 19,
+            "t": 3,
+            "l": 0,
+            "n": 22,
+            "emp": 0.9355,
+            "bt": 0.8026
+          },
+          "hermes": null,
+          "claude-code": {
+            "w": 6,
+            "t": 1,
+            "l": 7,
+            "n": 14,
+            "emp": 0.3932,
+            "bt": 0.4906
+          }
+        },
+        "claude-code": {
+          "dots": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.5075
+          },
+          "duet": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.7197
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 2,
+            "n": 3,
+            "emp": 0.3653,
+            "bt": 0.4435
+          },
+          "muse": {
+            "w": 1,
+            "t": 1,
+            "l": 1,
+            "n": 3,
+            "emp": 0.5168,
+            "bt": 0.5942
+          },
+          "openclaw": {
+            "w": 35,
+            "t": 4,
+            "l": 13,
+            "n": 52,
+            "emp": 0.7379,
+            "bt": 0.8085
+          },
+          "hermes": {
+            "w": 7,
+            "t": 1,
+            "l": 6,
+            "n": 14,
+            "emp": 0.6068,
+            "bt": 0.5094
+          },
+          "claude-code": null
+        }
+      }
+    },
+    "all_capability_inf": {
+      "lambda": 0.08,
+      "half_life_days": null,
+      "sample_counts": {
+        "raw_quotes": 24,
+        "net_votes": 23,
+        "unique_authors": 20,
+        "effective_weight": 23.0
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": true,
+        "grad_inf_norm": 9.853229343548264e-15,
+        "beta_sum": 3.2612801348363973e-16,
+        "mcfadden_r2": 0.08043,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "dots": 0.092543,
+        "duet": -0.911117,
+        "grokbot": -0.417699,
+        "muse": 0.045282,
+        "openclaw": 0.560035,
+        "hermes": 0.665731,
+        "claude-code": -0.034775
+      },
+      "elo_by_id": {
+        "dots": 1516.08,
+        "duet": 1341.72,
+        "grokbot": 1427.44,
+        "muse": 1507.87,
+        "openclaw": 1597.29,
+        "hermes": 1615.65,
+        "claude-code": 1493.96
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "hermes",
+          "label": "Hermes Agent",
+          "beta": 0.665731,
+          "elo": 1615.65,
+          "elo_ci_low": 1285.04,
+          "elo_ci_high": 2109.82,
+          "elo_se_fisher": 147.77,
+          "prob_rank_1": 0.325,
+          "raw_n": 6,
+          "authors_n": 6,
+          "weighted_wins": 4.0,
+          "weighted_losses": 2.0,
+          "weighted_n": 6.0,
+          "win_rate": 0.6667
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "openclaw",
+          "label": "OpenClaw",
+          "beta": 0.560035,
+          "elo": 1597.29,
+          "elo_ci_low": 1268.46,
+          "elo_ci_high": 1987.79,
+          "elo_se_fisher": 131.25,
+          "prob_rank_1": 0.227,
+          "raw_n": 9,
+          "authors_n": 8,
+          "weighted_wins": 5.0,
+          "weighted_losses": 3.0,
+          "weighted_n": 8.0,
+          "win_rate": 0.625
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "dots",
+          "label": "OpenAI Dots",
+          "beta": 0.092543,
+          "elo": 1516.08,
+          "elo_ci_low": 1184.24,
+          "elo_ci_high": 1883.73,
+          "elo_se_fisher": 117.96,
+          "prob_rank_1": 0.121,
+          "raw_n": 9,
+          "authors_n": 7,
+          "weighted_wins": 5.5,
+          "weighted_losses": 3.5,
+          "weighted_n": 9.0,
+          "win_rate": 0.6111
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "muse",
+          "label": "Meta Muse",
+          "beta": 0.045282,
+          "elo": 1507.87,
+          "elo_ci_low": 1144.24,
+          "elo_ci_high": 1904.04,
+          "elo_se_fisher": 175.29,
+          "prob_rank_1": 0.119,
+          "raw_n": 3,
+          "authors_n": 3,
+          "weighted_wins": 1.5,
+          "weighted_losses": 1.5,
+          "weighted_n": 3.0,
+          "win_rate": 0.5
+        },
+        {
+          "rank": 5,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code (DIY)",
+          "beta": -0.034775,
+          "elo": 1493.96,
+          "elo_ci_low": 1146.25,
+          "elo_ci_high": 1770.08,
+          "elo_se_fisher": 106.73,
+          "prob_rank_1": 0.027,
+          "raw_n": 14,
+          "authors_n": 12,
+          "weighted_wins": 5.0,
+          "weighted_losses": 8.0,
+          "weighted_n": 13.0,
+          "win_rate": 0.3846
+        },
+        {
+          "rank": 6,
+          "observed": true,
+          "id": "grokbot",
+          "label": "Grok Bot",
+          "beta": -0.417699,
+          "elo": 1427.44,
+          "elo_ci_low": 1021.57,
+          "elo_ci_high": 2018.42,
+          "elo_se_fisher": 179.03,
+          "prob_rank_1": 0.15,
+          "raw_n": 3,
+          "authors_n": 3,
+          "weighted_wins": 1.0,
+          "weighted_losses": 2.0,
+          "weighted_n": 3.0,
+          "win_rate": 0.3333
+        },
+        {
+          "rank": 7,
+          "observed": true,
+          "id": "duet",
+          "label": "Claude Duet",
+          "beta": -0.911117,
+          "elo": 1341.72,
+          "elo_ci_low": 850.77,
+          "elo_ci_high": 1762.66,
+          "elo_se_fisher": 191.93,
+          "prob_rank_1": 0.031,
+          "raw_n": 4,
+          "authors_n": 4,
+          "weighted_wins": 1.0,
+          "weighted_losses": 3.0,
+          "weighted_n": 4.0,
+          "win_rate": 0.25
+        }
+      ],
+      "h2h": {
+        "dots": {
+          "dots": null,
+          "duet": {
+            "w": 3,
+            "t": 0,
+            "l": 1,
+            "n": 4,
+            "emp": 0.75,
+            "bt": 0.7318
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.6249
+          },
+          "muse": {
+            "w": 1,
+            "t": 1,
+            "l": 0,
+            "n": 2,
+            "emp": 0.75,
+            "bt": 0.5118
+          },
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.3852
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3605
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.5318
+          }
+        },
+        "duet": {
+          "dots": {
+            "w": 1,
+            "t": 0,
+            "l": 3,
+            "n": 4,
+            "emp": 0.25,
+            "bt": 0.2682
+          },
+          "duet": null,
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3791
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2776
+          },
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1868
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1712
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2939
+          }
+        },
+        "grokbot": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.3751
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6209
+          },
+          "grokbot": null,
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3863
+          },
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2733
+          },
+          "hermes": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.2529
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.4054
+          }
+        },
+        "muse": {
+          "dots": {
+            "w": 0,
+            "t": 1,
+            "l": 1,
+            "n": 2,
+            "emp": 0.25,
+            "bt": 0.4882
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7224
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6137
+          },
+          "muse": null,
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3741
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3497
+          },
+          "claude-code": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.52
+          }
+        },
+        "openclaw": {
+          "dots": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.6148
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8132
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7267
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6259
+          },
+          "openclaw": null,
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.4736
+          },
+          "claude-code": {
+            "w": 4,
+            "t": 0,
+            "l": 3,
+            "n": 7,
+            "emp": 0.6667,
+            "bt": 0.6445
+          }
+        },
+        "hermes": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6395
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8288
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.7471
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6503
+          },
+          "openclaw": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.5264
+          },
+          "hermes": null,
+          "claude-code": {
+            "w": 3,
+            "t": 0,
+            "l": 1,
+            "n": 4,
+            "emp": 0.75,
+            "bt": 0.6683
+          }
+        },
+        "claude-code": {
+          "dots": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.4682
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7061
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.5946
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.48
+          },
+          "openclaw": {
+            "w": 3,
+            "t": 0,
+            "l": 4,
+            "n": 7,
+            "emp": 0.3333,
+            "bt": 0.3555
+          },
+          "hermes": {
+            "w": 1,
+            "t": 0,
+            "l": 3,
+            "n": 4,
+            "emp": 0.25,
+            "bt": 0.3317
+          },
+          "claude-code": null
+        }
+      }
+    },
+    "all_capability_90": {
+      "lambda": 0.08,
+      "half_life_days": 90.0,
+      "sample_counts": {
+        "raw_quotes": 24,
+        "net_votes": 23,
+        "unique_authors": 20,
+        "effective_weight": 11.3546
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": true,
+        "grad_inf_norm": 4.6976311729451936e-14,
+        "beta_sum": 1.8041124150158794e-16,
+        "mcfadden_r2": 0.13324,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "dots": 0.096665,
+        "duet": -0.744033,
+        "grokbot": -0.919789,
+        "muse": 0.024162,
+        "openclaw": 0.939818,
+        "hermes": 0.712938,
+        "claude-code": -0.109761
+      },
+      "elo_by_id": {
+        "dots": 1516.79,
+        "duet": 1370.75,
+        "grokbot": 1340.22,
+        "muse": 1504.2,
+        "openclaw": 1663.26,
+        "hermes": 1623.85,
+        "claude-code": 1480.93
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "openclaw",
+          "label": "OpenClaw",
+          "beta": 0.939818,
+          "elo": 1663.26,
+          "elo_ci_low": 1335.14,
+          "elo_ci_high": 1890.31,
+          "elo_se_fisher": 219.65,
+          "prob_rank_1": 0.316,
+          "raw_n": 9,
+          "authors_n": 8,
+          "weighted_wins": 1.6121,
+          "weighted_losses": 0.5544,
+          "weighted_n": 2.1665,
+          "win_rate": 0.7441
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "hermes",
+          "label": "Hermes Agent",
+          "beta": 0.712938,
+          "elo": 1623.85,
+          "elo_ci_low": 1264.88,
+          "elo_ci_high": 1951.04,
+          "elo_se_fisher": 234.36,
+          "prob_rank_1": 0.283,
+          "raw_n": 6,
+          "authors_n": 6,
+          "weighted_wins": 1.443,
+          "weighted_losses": 0.5587,
+          "weighted_n": 2.0017,
+          "win_rate": 0.7209
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "dots",
+          "label": "OpenAI Dots",
+          "beta": 0.096665,
+          "elo": 1516.79,
+          "elo_ci_low": 1242.45,
+          "elo_ci_high": 1824.47,
+          "elo_se_fisher": 147.62,
+          "prob_rank_1": 0.122,
+          "raw_n": 9,
+          "authors_n": 7,
+          "weighted_wins": 4.0762,
+          "weighted_losses": 2.5284,
+          "weighted_n": 6.6045,
+          "win_rate": 0.6172
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "muse",
+          "label": "Meta Muse",
+          "beta": 0.024162,
+          "elo": 1504.2,
+          "elo_ci_low": 1199.29,
+          "elo_ci_high": 1846.26,
+          "elo_se_fisher": 211.14,
+          "prob_rank_1": 0.108,
+          "raw_n": 3,
+          "authors_n": 3,
+          "weighted_wins": 1.0114,
+          "weighted_losses": 1.0113,
+          "weighted_n": 2.0227,
+          "win_rate": 0.5
+        },
+        {
+          "rank": 5,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code (DIY)",
+          "beta": -0.109761,
+          "elo": 1480.93,
+          "elo_ci_low": 1175.21,
+          "elo_ci_high": 1747.09,
+          "elo_se_fisher": 149.12,
+          "prob_rank_1": 0.036,
+          "raw_n": 14,
+          "authors_n": 12,
+          "weighted_wins": 1.8755,
+          "weighted_losses": 2.9196,
+          "weighted_n": 4.795,
+          "win_rate": 0.3911
+        },
+        {
+          "rank": 6,
+          "observed": true,
+          "id": "duet",
+          "label": "Claude Duet",
+          "beta": -0.744033,
+          "elo": 1370.75,
+          "elo_ci_low": 920.2,
+          "elo_ci_high": 1819.06,
+          "elo_se_fisher": 213.71,
+          "prob_rank_1": 0.053,
+          "raw_n": 4,
+          "authors_n": 4,
+          "weighted_wins": 0.9462,
+          "weighted_losses": 2.3907,
+          "weighted_n": 3.3368,
+          "win_rate": 0.2835
+        },
+        {
+          "rank": 7,
+          "observed": true,
+          "id": "grokbot",
+          "label": "Grok Bot",
+          "beta": -0.919789,
+          "elo": 1340.22,
+          "elo_ci_low": 1045.83,
+          "elo_ci_high": 1856.01,
+          "elo_se_fisher": 239.02,
+          "prob_rank_1": 0.082,
+          "raw_n": 3,
+          "authors_n": 3,
+          "weighted_wins": 0.3902,
+          "weighted_losses": 1.3916,
+          "weighted_n": 1.7818,
+          "win_rate": 0.219
+        }
+      ],
+      "h2h": {
+        "dots": {
+          "dots": null,
+          "duet": {
+            "w": 3,
+            "t": 0,
+            "l": 1,
+            "n": 4,
+            "emp": 0.7165,
+            "bt": 0.6986
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.7343
+          },
+          "muse": {
+            "w": 1,
+            "t": 1,
+            "l": 0,
+            "n": 2,
+            "emp": 0.75,
+            "bt": 0.5181
+          },
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.3009
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3506
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.5514
+          }
+        },
+        "duet": {
+          "dots": {
+            "w": 1,
+            "t": 0,
+            "l": 3,
+            "n": 4,
+            "emp": 0.2835,
+            "bt": 0.3014
+          },
+          "duet": null,
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.5438
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3169
+          },
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1566
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1889
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3465
+          }
+        },
+        "grokbot": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.2657
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.4562
+          },
+          "grokbot": null,
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2801
+          },
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1347
+          },
+          "hermes": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.1635
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.3079
+          }
+        },
+        "muse": {
+          "dots": {
+            "w": 0,
+            "t": 1,
+            "l": 1,
+            "n": 2,
+            "emp": 0.25,
+            "bt": 0.4819
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6831
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7199
+          },
+          "muse": null,
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2858
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3343
+          },
+          "claude-code": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.5334
+          }
+        },
+        "openclaw": {
+          "dots": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.6991
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8434
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8653
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7142
+          },
+          "openclaw": null,
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.5565
+          },
+          "claude-code": {
+            "w": 4,
+            "t": 0,
+            "l": 3,
+            "n": 7,
+            "emp": 0.7677,
+            "bt": 0.7407
+          }
+        },
+        "hermes": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6494
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8111
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.8365
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6657
+          },
+          "openclaw": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.4435
+          },
+          "hermes": null,
+          "claude-code": {
+            "w": 3,
+            "t": 0,
+            "l": 1,
+            "n": 4,
+            "emp": 0.8772,
+            "bt": 0.6948
+          }
+        },
+        "claude-code": {
+          "dots": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.4486
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6535
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.6921
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.4666
+          },
+          "openclaw": {
+            "w": 3,
+            "t": 0,
+            "l": 4,
+            "n": 7,
+            "emp": 0.2323,
+            "bt": 0.2593
+          },
+          "hermes": {
+            "w": 1,
+            "t": 0,
+            "l": 3,
+            "n": 4,
+            "emp": 0.1228,
+            "bt": 0.3052
+          },
+          "claude-code": null
+        }
+      }
+    },
+    "all_polish_inf": {
+      "lambda": 0.08,
+      "half_life_days": null,
+      "sample_counts": {
+        "raw_quotes": 41,
+        "net_votes": 39,
+        "unique_authors": 39,
+        "effective_weight": 39.0
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": false,
+        "grad_inf_norm": 5.367928324062632e-14,
+        "beta_sum": -2.220446049250313e-16,
+        "mcfadden_r2": 0.44606,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "dots": 0.807151,
+        "duet": -1.866071,
+        "grokbot": 2.611571,
+        "muse": 2.008978,
+        "openclaw": -2.212207,
+        "hermes": 0.51389,
+        "claude-code": -1.863311
+      },
+      "elo_by_id": {
+        "dots": 1640.22,
+        "duet": 1175.83,
+        "grokbot": 1953.68,
+        "muse": 1849.0,
+        "openclaw": 1115.7,
+        "hermes": 1589.27,
+        "claude-code": 1176.31
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "grokbot",
+          "label": "Grok Bot",
+          "beta": 2.611571,
+          "elo": 1953.68,
+          "elo_ci_low": 1776.95,
+          "elo_ci_high": 2162.76,
+          "elo_se_fisher": 227.98,
+          "prob_rank_1": 0.977,
+          "raw_n": 7,
+          "authors_n": 7,
+          "weighted_wins": 6.5,
+          "weighted_losses": 0.5,
+          "weighted_n": 7.0,
+          "win_rate": 0.9286
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "muse",
+          "label": "Meta Muse",
+          "beta": 2.008978,
+          "elo": 1849.0,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1937.48,
+          "elo_se_fisher": 309.84,
+          "prob_rank_1": 0.001,
+          "raw_n": 3,
+          "authors_n": 2,
+          "weighted_wins": 1.5,
+          "weighted_losses": 0.5,
+          "weighted_n": 2.0,
+          "win_rate": 0.75
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "dots",
+          "label": "OpenAI Dots",
+          "beta": 0.807151,
+          "elo": 1640.22,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1772.12,
+          "elo_se_fisher": 439.01,
+          "prob_rank_1": 0.001,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 1.0,
+          "weighted_losses": 0.0,
+          "weighted_n": 1.0,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "hermes",
+          "label": "Hermes Agent",
+          "beta": 0.51389,
+          "elo": 1589.27,
+          "elo_ci_low": 1466.29,
+          "elo_ci_high": 1767.4,
+          "elo_se_fisher": 177.58,
+          "prob_rank_1": 0.021,
+          "raw_n": 16,
+          "authors_n": 16,
+          "weighted_wins": 12.5,
+          "weighted_losses": 3.5,
+          "weighted_n": 16.0,
+          "win_rate": 0.7812
+        },
+        {
+          "rank": 5,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code (DIY)",
+          "beta": -1.863311,
+          "elo": 1176.31,
+          "elo_ci_low": 1024.54,
+          "elo_ci_high": 1359.91,
+          "elo_se_fisher": 194.59,
+          "prob_rank_1": 0.0,
+          "raw_n": 21,
+          "authors_n": 20,
+          "weighted_wins": 10.0,
+          "weighted_losses": 10.0,
+          "weighted_n": 20.0,
+          "win_rate": 0.5
+        },
+        {
+          "rank": 6,
+          "observed": true,
+          "id": "duet",
+          "label": "Claude Duet",
+          "beta": -1.866071,
+          "elo": 1175.83,
+          "elo_ci_low": 1083.49,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 342.44,
+          "prob_rank_1": 0.0,
+          "raw_n": 2,
+          "authors_n": 2,
+          "weighted_wins": 0.0,
+          "weighted_losses": 2.0,
+          "weighted_n": 2.0,
+          "win_rate": 0.0
+        },
+        {
+          "rank": 7,
+          "observed": true,
+          "id": "openclaw",
+          "label": "OpenClaw",
+          "beta": -2.212207,
+          "elo": 1115.7,
+          "elo_ci_low": 957.77,
+          "elo_ci_high": 1259.16,
+          "elo_se_fisher": 189.09,
+          "prob_rank_1": 0.0,
+          "raw_n": 32,
+          "authors_n": 30,
+          "weighted_wins": 7.5,
+          "weighted_losses": 22.5,
+          "weighted_n": 30.0,
+          "win_rate": 0.25
+        }
+      ],
+      "h2h": {
+        "dots": {
+          "dots": null,
+          "duet": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9354
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1413
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2312
+          },
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9534
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.5728
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9353
+          }
+        },
+        "duet": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0646
+          },
+          "duet": null,
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0112
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0203
+          },
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.5857
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0847
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.4993
+          }
+        },
+        "grokbot": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8587
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9888
+          },
+          "grokbot": null,
+          "muse": {
+            "w": 0,
+            "t": 1,
+            "l": 0,
+            "n": 1,
+            "emp": 0.5,
+            "bt": 0.6462
+          },
+          "openclaw": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.992
+          },
+          "hermes": {
+            "w": 3,
+            "t": 0,
+            "l": 0,
+            "n": 3,
+            "emp": 1.0,
+            "bt": 0.8907
+          },
+          "claude-code": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9887
+          }
+        },
+        "muse": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7688
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9797
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 1,
+            "l": 0,
+            "n": 1,
+            "emp": 0.5,
+            "bt": 0.3538
+          },
+          "muse": null,
+          "openclaw": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.9855
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8168
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9796
+          }
+        },
+        "openclaw": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0466
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.4143
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.008
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.0145
+          },
+          "openclaw": null,
+          "hermes": {
+            "w": 0,
+            "t": 1,
+            "l": 9,
+            "n": 10,
+            "emp": 0.05,
+            "bt": 0.0615
+          },
+          "claude-code": {
+            "w": 8,
+            "t": 0,
+            "l": 10,
+            "n": 18,
+            "emp": 0.4118,
+            "bt": 0.4137
+          }
+        },
+        "hermes": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.4272
+          },
+          "duet": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9153
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 3,
+            "n": 3,
+            "emp": 0.0,
+            "bt": 0.1093
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1832
+          },
+          "openclaw": {
+            "w": 9,
+            "t": 1,
+            "l": 0,
+            "n": 10,
+            "emp": 0.95,
+            "bt": 0.9385
+          },
+          "hermes": null,
+          "claude-code": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.9151
+          }
+        },
+        "claude-code": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0647
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.5007
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0113
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0204
+          },
+          "openclaw": {
+            "w": 10,
+            "t": 0,
+            "l": 8,
+            "n": 18,
+            "emp": 0.5882,
+            "bt": 0.5863
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.0849
+          },
+          "claude-code": null
+        }
+      }
+    },
+    "all_polish_90": {
+      "lambda": 0.08,
+      "half_life_days": 90.0,
+      "sample_counts": {
+        "raw_quotes": 41,
+        "net_votes": 39,
+        "unique_authors": 39,
+        "effective_weight": 14.4203
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": false,
+        "grad_inf_norm": 9.228728892196614e-16,
+        "beta_sum": -6.661338147750939e-16,
+        "mcfadden_r2": 0.61192,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "dots": 0.848022,
+        "duet": -1.714984,
+        "grokbot": 2.431849,
+        "muse": 1.584317,
+        "openclaw": -1.906738,
+        "hermes": 0.450747,
+        "claude-code": -1.693213
+      },
+      "elo_by_id": {
+        "dots": 1647.32,
+        "duet": 1202.08,
+        "grokbot": 1922.46,
+        "muse": 1775.22,
+        "openclaw": 1168.77,
+        "hermes": 1578.3,
+        "claude-code": 1205.86
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "grokbot",
+          "label": "Grok Bot",
+          "beta": 2.431849,
+          "elo": 1922.46,
+          "elo_ci_low": 1702.74,
+          "elo_ci_high": 2085.5,
+          "elo_se_fisher": 257.5,
+          "prob_rank_1": 0.964,
+          "raw_n": 7,
+          "authors_n": 7,
+          "weighted_wins": 4.1053,
+          "weighted_losses": 0.2466,
+          "weighted_n": 4.352,
+          "win_rate": 0.9433
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "muse",
+          "label": "Meta Muse",
+          "beta": 1.584317,
+          "elo": 1775.22,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1855.38,
+          "elo_se_fisher": 355.16,
+          "prob_rank_1": 0.002,
+          "raw_n": 3,
+          "authors_n": 2,
+          "weighted_wins": 1.1959,
+          "weighted_losses": 0.2466,
+          "weighted_n": 1.4425,
+          "win_rate": 0.829
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "dots",
+          "label": "OpenAI Dots",
+          "beta": 0.848022,
+          "elo": 1647.32,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1768.5,
+          "elo_se_fisher": 438.72,
+          "prob_rank_1": 0.005,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 0.9481,
+          "weighted_losses": 0.0,
+          "weighted_n": 0.9481,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "hermes",
+          "label": "Hermes Agent",
+          "beta": 0.450747,
+          "elo": 1578.3,
+          "elo_ci_low": 1476.36,
+          "elo_ci_high": 1746.11,
+          "elo_se_fisher": 207.97,
+          "prob_rank_1": 0.029,
+          "raw_n": 16,
+          "authors_n": 16,
+          "weighted_wins": 4.6857,
+          "weighted_losses": 2.3546,
+          "weighted_n": 7.0403,
+          "win_rate": 0.6656
+        },
+        {
+          "rank": 5,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code (DIY)",
+          "beta": -1.693213,
+          "elo": 1205.86,
+          "elo_ci_low": 1058.56,
+          "elo_ci_high": 1387.57,
+          "elo_se_fisher": 244.2,
+          "prob_rank_1": 0.0,
+          "raw_n": 21,
+          "authors_n": 20,
+          "weighted_wins": 1.7746,
+          "weighted_losses": 2.7624,
+          "weighted_n": 4.5369,
+          "win_rate": 0.3911
+        },
+        {
+          "rank": 6,
+          "observed": true,
+          "id": "duet",
+          "label": "Claude Duet",
+          "beta": -1.714984,
+          "elo": 1202.08,
+          "elo_ci_low": 1112.24,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 357.92,
+          "prob_rank_1": 0.0,
+          "raw_n": 2,
+          "authors_n": 2,
+          "weighted_wins": 0.0,
+          "weighted_losses": 1.6223,
+          "weighted_n": 1.6223,
+          "win_rate": 0.0
+        },
+        {
+          "rank": 7,
+          "observed": true,
+          "id": "openclaw",
+          "label": "OpenClaw",
+          "beta": -1.906738,
+          "elo": 1168.77,
+          "elo_ci_low": 1046.85,
+          "elo_ci_high": 1291.75,
+          "elo_se_fisher": 219.34,
+          "prob_rank_1": 0.0,
+          "raw_n": 32,
+          "authors_n": 30,
+          "weighted_wins": 1.7108,
+          "weighted_losses": 7.1878,
+          "weighted_n": 8.8986,
+          "win_rate": 0.1923
+        }
+      ],
+      "h2h": {
+        "dots": {
+          "dots": null,
+          "duet": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9284
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1703
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3238
+          },
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9402
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.598
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.927
+          }
+        },
+        "duet": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0716
+          },
+          "duet": null,
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0156
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0356
+          },
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.5478
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.1029
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.4946
+          }
+        },
+        "grokbot": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8297
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9844
+          },
+          "grokbot": null,
+          "muse": {
+            "w": 0,
+            "t": 1,
+            "l": 0,
+            "n": 1,
+            "emp": 0.5,
+            "bt": 0.7
+          },
+          "openclaw": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.9871
+          },
+          "hermes": {
+            "w": 3,
+            "t": 0,
+            "l": 0,
+            "n": 3,
+            "emp": 1.0,
+            "bt": 0.8788
+          },
+          "claude-code": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9841
+          }
+        },
+        "muse": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6762
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9644
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 1,
+            "l": 0,
+            "n": 1,
+            "emp": 0.5,
+            "bt": 0.3
+          },
+          "muse": null,
+          "openclaw": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.9704
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7565
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9636
+          }
+        },
+        "openclaw": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0598
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.4522
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.0129
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.0296
+          },
+          "openclaw": null,
+          "hermes": {
+            "w": 0,
+            "t": 1,
+            "l": 9,
+            "n": 10,
+            "emp": 0.0343,
+            "bt": 0.0865
+          },
+          "claude-code": {
+            "w": 8,
+            "t": 0,
+            "l": 10,
+            "n": 18,
+            "emp": 0.4713,
+            "bt": 0.4468
+          }
+        },
+        "hermes": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.402
+          },
+          "duet": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.8971
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 3,
+            "n": 3,
+            "emp": 0.0,
+            "bt": 0.1212
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2435
+          },
+          "openclaw": {
+            "w": 9,
+            "t": 1,
+            "l": 0,
+            "n": 10,
+            "emp": 0.9657,
+            "bt": 0.9135
+          },
+          "hermes": null,
+          "claude-code": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.8951
+          }
+        },
+        "claude-code": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.073
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.5054
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0159
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0364
+          },
+          "openclaw": {
+            "w": 10,
+            "t": 0,
+            "l": 8,
+            "n": 18,
+            "emp": 0.5287,
+            "bt": 0.5532
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.1049
+          },
+          "claude-code": null
+        }
+      }
+    },
+    "all_trust_inf": {
+      "lambda": 0.08,
+      "half_life_days": null,
+      "sample_counts": {
+        "raw_quotes": 18,
+        "net_votes": 18,
+        "unique_authors": 17,
+        "effective_weight": 18.0
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": false,
+        "grad_inf_norm": 7.216449660063518e-16,
+        "beta_sum": 8.881784197001252e-16,
+        "mcfadden_r2": 0.89944,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "dots": 0.532482,
+        "duet": -2.408368,
+        "grokbot": -2.57992,
+        "muse": -0.891249,
+        "openclaw": -0.160659,
+        "hermes": 2.260164,
+        "claude-code": 3.247549
+      },
+      "elo_by_id": {
+        "dots": 1592.5,
+        "duet": 1081.62,
+        "grokbot": 1051.82,
+        "muse": 1345.17,
+        "openclaw": 1472.09,
+        "hermes": 1892.63,
+        "claude-code": 2064.16
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code (DIY)",
+          "beta": 3.247549,
+          "elo": 2064.16,
+          "elo_ci_low": 1819.78,
+          "elo_ci_high": 2158.16,
+          "elo_se_fisher": 312.34,
+          "prob_rank_1": 0.741,
+          "raw_n": 9,
+          "authors_n": 9,
+          "weighted_wins": 9.0,
+          "weighted_losses": 0.0,
+          "weighted_n": 9.0,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "hermes",
+          "label": "Hermes Agent",
+          "beta": 2.260164,
+          "elo": 1892.63,
+          "elo_ci_low": 1674.5,
+          "elo_ci_high": 2033.3,
+          "elo_se_fisher": 316.93,
+          "prob_rank_1": 0.258,
+          "raw_n": 5,
+          "authors_n": 5,
+          "weighted_wins": 5.0,
+          "weighted_losses": 0.0,
+          "weighted_n": 5.0,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "dots",
+          "label": "OpenAI Dots",
+          "beta": 0.532482,
+          "elo": 1592.5,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1754.18,
+          "elo_se_fisher": 461.77,
+          "prob_rank_1": 0.0,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 1.0,
+          "weighted_losses": 0.0,
+          "weighted_n": 1.0,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "openclaw",
+          "label": "OpenClaw",
+          "beta": -0.160659,
+          "elo": 1472.09,
+          "elo_ci_low": 1109.11,
+          "elo_ci_high": 1614.39,
+          "elo_se_fisher": 230.12,
+          "prob_rank_1": 0.0,
+          "raw_n": 10,
+          "authors_n": 9,
+          "weighted_wins": 1.0,
+          "weighted_losses": 9.0,
+          "weighted_n": 10.0,
+          "win_rate": 0.1
+        },
+        {
+          "rank": 5,
+          "observed": true,
+          "id": "muse",
+          "label": "Meta Muse",
+          "beta": -0.891249,
+          "elo": 1345.17,
+          "elo_ci_low": 1006.84,
+          "elo_ci_high": 1708.83,
+          "elo_se_fisher": 203.21,
+          "prob_rank_1": 0.001,
+          "raw_n": 5,
+          "authors_n": 5,
+          "weighted_wins": 2.0,
+          "weighted_losses": 3.0,
+          "weighted_n": 5.0,
+          "win_rate": 0.4
+        },
+        {
+          "rank": 6,
+          "observed": true,
+          "id": "duet",
+          "label": "Claude Duet",
+          "beta": -2.408368,
+          "elo": 1081.62,
+          "elo_ci_low": 919.52,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 333.32,
+          "prob_rank_1": 0.0,
+          "raw_n": 3,
+          "authors_n": 3,
+          "weighted_wins": 0.0,
+          "weighted_losses": 3.0,
+          "weighted_n": 3.0,
+          "win_rate": 0.0
+        },
+        {
+          "rank": 7,
+          "observed": true,
+          "id": "grokbot",
+          "label": "Grok Bot",
+          "beta": -2.57992,
+          "elo": 1051.82,
+          "elo_ci_low": 898.22,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 312.41,
+          "prob_rank_1": 0.0,
+          "raw_n": 3,
+          "authors_n": 3,
+          "weighted_wins": 0.0,
+          "weighted_losses": 3.0,
+          "weighted_n": 3.0,
+          "win_rate": 0.0
+        }
+      ],
+      "h2h": {
+        "dots": {
+          "dots": null,
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9498
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9574
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8059
+          },
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6667
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1509
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0621
+          }
+        },
+        "duet": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0502
+          },
+          "duet": null,
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.5428
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.1799
+          },
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0955
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0093
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0035
+          }
+        },
+        "grokbot": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0426
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.4572
+          },
+          "grokbot": null,
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.156
+          },
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0817
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0078
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0029
+          }
+        },
+        "muse": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1941
+          },
+          "duet": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.8201
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.844
+          },
+          "muse": null,
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.3251
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.041
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0157
+          }
+        },
+        "openclaw": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3333
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9045
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9183
+          },
+          "muse": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.6749
+          },
+          "openclaw": null,
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0816
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 8,
+            "n": 8,
+            "emp": 0.0,
+            "bt": 0.032
+          }
+        },
+        "hermes": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8491
+          },
+          "duet": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9907
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9922
+          },
+          "muse": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.959
+          },
+          "openclaw": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9184
+          },
+          "hermes": null,
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2714
+          }
+        },
+        "claude-code": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9379
+          },
+          "duet": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9965
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9971
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9843
+          },
+          "openclaw": {
+            "w": 8,
+            "t": 0,
+            "l": 0,
+            "n": 8,
+            "emp": 1.0,
+            "bt": 0.968
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7286
+          },
+          "claude-code": null
+        }
+      }
+    },
+    "all_trust_90": {
+      "lambda": 0.08,
+      "half_life_days": 90.0,
+      "sample_counts": {
+        "raw_quotes": 18,
+        "net_votes": 18,
+        "unique_authors": 17,
+        "effective_weight": 8.7994
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": false,
+        "grad_inf_norm": 4.718447854656915e-16,
+        "beta_sum": 4.440892098500626e-16,
+        "mcfadden_r2": 0.83447,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "dots": 0.571655,
+        "duet": -2.074726,
+        "grokbot": -2.181151,
+        "muse": -0.790088,
+        "openclaw": 0.072451,
+        "hermes": 1.984655,
+        "claude-code": 2.417204
+      },
+      "elo_by_id": {
+        "dots": 1599.31,
+        "duet": 1139.58,
+        "grokbot": 1121.1,
+        "muse": 1362.75,
+        "openclaw": 1512.59,
+        "hermes": 1844.77,
+        "claude-code": 1919.91
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code (DIY)",
+          "beta": 2.417204,
+          "elo": 1919.91,
+          "elo_ci_low": 1723.58,
+          "elo_ci_high": 2005.57,
+          "elo_se_fisher": 341.2,
+          "prob_rank_1": 0.624,
+          "raw_n": 9,
+          "authors_n": 9,
+          "weighted_wins": 2.7993,
+          "weighted_losses": 0.0,
+          "weighted_n": 2.7993,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "hermes",
+          "label": "Hermes Agent",
+          "beta": 1.984655,
+          "elo": 1844.77,
+          "elo_ci_low": 1685.2,
+          "elo_ci_high": 1959.27,
+          "elo_se_fisher": 332.69,
+          "prob_rank_1": 0.371,
+          "raw_n": 5,
+          "authors_n": 5,
+          "weighted_wins": 3.1193,
+          "weighted_losses": 0.0,
+          "weighted_n": 3.1193,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "dots",
+          "label": "OpenAI Dots",
+          "beta": 0.571655,
+          "elo": 1599.31,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1726.89,
+          "elo_se_fisher": 460.04,
+          "prob_rank_1": 0.0,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 0.7631,
+          "weighted_losses": 0.0,
+          "weighted_n": 0.7631,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "openclaw",
+          "label": "OpenClaw",
+          "beta": 0.072451,
+          "elo": 1512.59,
+          "elo_ci_low": 1196.98,
+          "elo_ci_high": 1660.16,
+          "elo_se_fisher": 253.06,
+          "prob_rank_1": 0.0,
+          "raw_n": 10,
+          "authors_n": 9,
+          "weighted_wins": 0.8425,
+          "weighted_losses": 2.5784,
+          "weighted_n": 3.421,
+          "win_rate": 0.2463
+        },
+        {
+          "rank": 5,
+          "observed": true,
+          "id": "muse",
+          "label": "Meta Muse",
+          "beta": -0.790088,
+          "elo": 1362.75,
+          "elo_ci_low": 1080.23,
+          "elo_ci_high": 1651.23,
+          "elo_se_fisher": 221.44,
+          "prob_rank_1": 0.005,
+          "raw_n": 5,
+          "authors_n": 5,
+          "weighted_wins": 1.2752,
+          "weighted_losses": 2.1888,
+          "weighted_n": 3.4639,
+          "win_rate": 0.3681
+        },
+        {
+          "rank": 6,
+          "observed": true,
+          "id": "duet",
+          "label": "Claude Duet",
+          "beta": -2.074726,
+          "elo": 1139.58,
+          "elo_ci_low": 981.21,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 349.43,
+          "prob_rank_1": 0.0,
+          "raw_n": 3,
+          "authors_n": 3,
+          "weighted_wins": 0.0,
+          "weighted_losses": 2.0688,
+          "weighted_n": 2.0688,
+          "win_rate": 0.0
+        },
+        {
+          "rank": 7,
+          "observed": true,
+          "id": "grokbot",
+          "label": "Grok Bot",
+          "beta": -2.181151,
+          "elo": 1121.1,
+          "elo_ci_low": 985.33,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 333.29,
+          "prob_rank_1": 0.0,
+          "raw_n": 3,
+          "authors_n": 3,
+          "weighted_wins": 0.0,
+          "weighted_losses": 1.9634,
+          "weighted_n": 1.9634,
+          "win_rate": 0.0
+        }
+      ],
+      "h2h": {
+        "dots": {
+          "dots": null,
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9338
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9401
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.796
+          },
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6223
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1958
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1364
+          }
+        },
+        "duet": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0662
+          },
+          "duet": null,
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.5266
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.2168
+          },
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1046
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.017
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0111
+          }
+        },
+        "grokbot": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0599
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.4734
+          },
+          "grokbot": null,
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.1992
+          },
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.095
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0153
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.01
+          }
+        },
+        "muse": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.204
+          },
+          "duet": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.7832
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.8008
+          },
+          "muse": null,
+          "openclaw": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.2968
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.0587
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0389
+          }
+        },
+        "openclaw": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3777
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8954
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.905
+          },
+          "muse": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.7032
+          },
+          "openclaw": null,
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.1287
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 8,
+            "n": 8,
+            "emp": 0.0,
+            "bt": 0.0875
+          }
+        },
+        "hermes": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8042
+          },
+          "duet": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.983
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9847
+          },
+          "muse": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.9413
+          },
+          "openclaw": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.8713
+          },
+          "hermes": null,
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3935
+          }
+        },
+        "claude-code": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8636
+          },
+          "duet": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9889
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.99
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9611
+          },
+          "openclaw": {
+            "w": 8,
+            "t": 0,
+            "l": 0,
+            "n": 8,
+            "emp": 1.0,
+            "bt": 0.9125
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6065
+          },
+          "claude-code": null
+        }
+      }
+    },
+    "managed_all_inf": {
+      "lambda": 0.02,
+      "half_life_days": null,
+      "sample_counts": {
+        "raw_quotes": 27,
+        "net_votes": 23,
+        "unique_authors": 19,
+        "effective_weight": 23.0
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": true,
+        "grad_inf_norm": 5.30825383648903e-16,
+        "beta_sum": 4.163336342344337e-17,
+        "mcfadden_r2": 0.0454,
+        "unpenalized_finite": true,
+        "unpenalized_grad_inf": 8.881784197001252e-16
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "dots": 0.413481,
+        "duet": -0.345116,
+        "grokbot": -0.011424,
+        "muse": -0.056941
+      },
+      "elo_by_id": {
+        "dots": 1571.83,
+        "duet": 1440.05,
+        "grokbot": 1498.02,
+        "muse": 1490.11
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "dots",
+          "label": "OpenAI Dots",
+          "beta": 0.413481,
+          "elo": 1571.83,
+          "elo_ci_low": 1450.43,
+          "elo_ci_high": 1767.46,
+          "elo_se_fisher": 69.15,
+          "prob_rank_1": 0.594,
+          "raw_n": 19,
+          "authors_n": 15,
+          "weighted_wins": 10.25,
+          "weighted_losses": 5.75,
+          "weighted_n": 16.0,
+          "win_rate": 0.6406
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "grokbot",
+          "label": "Grok Bot",
+          "beta": -0.011424,
+          "elo": 1498.02,
+          "elo_ci_low": 1230.41,
+          "elo_ci_high": 1722.44,
+          "elo_se_fisher": 82.16,
+          "prob_rank_1": 0.209,
+          "raw_n": 13,
+          "authors_n": 9,
+          "weighted_wins": 5.0,
+          "weighted_losses": 6.0,
+          "weighted_n": 11.0,
+          "win_rate": 0.4545
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "muse",
+          "label": "Meta Muse",
+          "beta": -0.056941,
+          "elo": 1490.11,
+          "elo_ci_low": 1351.16,
+          "elo_ci_high": 1657.99,
+          "elo_se_fisher": 88.52,
+          "prob_rank_1": 0.112,
+          "raw_n": 10,
+          "authors_n": 9,
+          "weighted_wins": 4.25,
+          "weighted_losses": 4.75,
+          "weighted_n": 9.0,
+          "win_rate": 0.4722
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "duet",
+          "label": "Claude Duet",
+          "beta": -0.345116,
+          "elo": 1440.05,
+          "elo_ci_low": 965.96,
+          "elo_ci_high": 1619.75,
+          "elo_se_fisher": 90.68,
+          "prob_rank_1": 0.085,
+          "raw_n": 12,
+          "authors_n": 9,
+          "weighted_wins": 3.5,
+          "weighted_losses": 6.5,
+          "weighted_n": 10.0,
+          "win_rate": 0.35
+        }
+      ],
+      "h2h": {
+        "dots": {
+          "dots": null,
+          "duet": {
+            "w": 7,
+            "t": 0,
+            "l": 2,
+            "n": 9,
+            "emp": 0.7143,
+            "bt": 0.681
+          },
+          "grokbot": {
+            "w": 3,
+            "t": 1,
+            "l": 3,
+            "n": 7,
+            "emp": 0.5417,
+            "bt": 0.6047
+          },
+          "muse": {
+            "w": 1,
+            "t": 2,
+            "l": 0,
+            "n": 3,
+            "emp": 0.6667,
+            "bt": 0.6155
+          }
+        },
+        "duet": {
+          "dots": {
+            "w": 2,
+            "t": 0,
+            "l": 7,
+            "n": 9,
+            "emp": 0.2857,
+            "bt": 0.319
+          },
+          "duet": null,
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.4173
+          },
+          "muse": {
+            "w": 0,
+            "t": 1,
+            "l": 1,
+            "n": 2,
+            "emp": 0.25,
+            "bt": 0.4285
+          }
+        },
+        "grokbot": {
+          "dots": {
+            "w": 3,
+            "t": 1,
+            "l": 3,
+            "n": 7,
+            "emp": 0.4583,
+            "bt": 0.3953
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.5827
+          },
+          "grokbot": null,
+          "muse": {
+            "w": 2,
+            "t": 2,
+            "l": 1,
+            "n": 5,
+            "emp": 0.5625,
+            "bt": 0.5114
+          }
+        },
+        "muse": {
+          "dots": {
+            "w": 0,
+            "t": 2,
+            "l": 1,
+            "n": 3,
+            "emp": 0.3333,
+            "bt": 0.3845
+          },
+          "duet": {
+            "w": 1,
+            "t": 1,
+            "l": 0,
+            "n": 2,
+            "emp": 0.75,
+            "bt": 0.5715
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 2,
+            "l": 2,
+            "n": 5,
+            "emp": 0.4375,
+            "bt": 0.4886
+          },
+          "muse": null
+        }
+      }
+    },
+    "managed_all_90": {
+      "lambda": 0.02,
+      "half_life_days": 90.0,
+      "sample_counts": {
+        "raw_quotes": 27,
+        "net_votes": 23,
+        "unique_authors": 19,
+        "effective_weight": 16.8597
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": true,
+        "grad_inf_norm": 5.230191280070073e-16,
+        "beta_sum": 4.163336342344337e-17,
+        "mcfadden_r2": 0.03701,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "dots": 0.350725,
+        "duet": -0.326352,
+        "grokbot": 0.045924,
+        "muse": -0.070298
+      },
+      "elo_by_id": {
+        "dots": 1560.93,
+        "duet": 1443.31,
+        "grokbot": 1507.98,
+        "muse": 1487.79
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "dots",
+          "label": "OpenAI Dots",
+          "beta": 0.350725,
+          "elo": 1560.93,
+          "elo_ci_low": 1427.66,
+          "elo_ci_high": 1749.82,
+          "elo_se_fisher": 78.81,
+          "prob_rank_1": 0.536,
+          "raw_n": 19,
+          "authors_n": 15,
+          "weighted_wins": 7.5293,
+          "weighted_losses": 4.5876,
+          "weighted_n": 12.1169,
+          "win_rate": 0.6214
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "grokbot",
+          "label": "Grok Bot",
+          "beta": 0.045924,
+          "elo": 1507.98,
+          "elo_ci_low": 1207.55,
+          "elo_ci_high": 1748.09,
+          "elo_se_fisher": 99.12,
+          "prob_rank_1": 0.281,
+          "raw_n": 13,
+          "authors_n": 9,
+          "weighted_wins": 3.5204,
+          "weighted_losses": 3.8972,
+          "weighted_n": 7.4176,
+          "win_rate": 0.4746
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "muse",
+          "label": "Meta Muse",
+          "beta": -0.070298,
+          "elo": 1487.79,
+          "elo_ci_low": 1341.75,
+          "elo_ci_high": 1664.2,
+          "elo_se_fisher": 104.58,
+          "prob_rank_1": 0.083,
+          "raw_n": 10,
+          "authors_n": 9,
+          "weighted_wins": 2.9553,
+          "weighted_losses": 3.3675,
+          "weighted_n": 6.3228,
+          "win_rate": 0.4674
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "duet",
+          "label": "Claude Duet",
+          "beta": -0.326352,
+          "elo": 1443.31,
+          "elo_ci_low": 1005.93,
+          "elo_ci_high": 1624.96,
+          "elo_se_fisher": 101.76,
+          "prob_rank_1": 0.1,
+          "raw_n": 12,
+          "authors_n": 9,
+          "weighted_wins": 2.8546,
+          "weighted_losses": 5.0074,
+          "weighted_n": 7.862,
+          "win_rate": 0.3631
+        }
+      ],
+      "h2h": {
+        "dots": {
+          "dots": null,
+          "duet": {
+            "w": 7,
+            "t": 0,
+            "l": 2,
+            "n": 9,
+            "emp": 0.6988,
+            "bt": 0.6631
+          },
+          "grokbot": {
+            "w": 3,
+            "t": 1,
+            "l": 3,
+            "n": 7,
+            "emp": 0.5084,
+            "bt": 0.5756
+          },
+          "muse": {
+            "w": 1,
+            "t": 2,
+            "l": 0,
+            "n": 3,
+            "emp": 0.6467,
+            "bt": 0.6037
+          }
+        },
+        "duet": {
+          "dots": {
+            "w": 2,
+            "t": 0,
+            "l": 7,
+            "n": 9,
+            "emp": 0.3012,
+            "bt": 0.3369
+          },
+          "duet": null,
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.408
+          },
+          "muse": {
+            "w": 0,
+            "t": 1,
+            "l": 1,
+            "n": 2,
+            "emp": 0.2921,
+            "bt": 0.4363
+          }
+        },
+        "grokbot": {
+          "dots": {
+            "w": 3,
+            "t": 1,
+            "l": 3,
+            "n": 7,
+            "emp": 0.4916,
+            "bt": 0.4244
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.592
+          },
+          "grokbot": null,
+          "muse": {
+            "w": 2,
+            "t": 2,
+            "l": 1,
+            "n": 5,
+            "emp": 0.5859,
+            "bt": 0.529
+          }
+        },
+        "muse": {
+          "dots": {
+            "w": 0,
+            "t": 2,
+            "l": 1,
+            "n": 3,
+            "emp": 0.3533,
+            "bt": 0.3963
+          },
+          "duet": {
+            "w": 1,
+            "t": 1,
+            "l": 0,
+            "n": 2,
+            "emp": 0.7079,
+            "bt": 0.5637
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 2,
+            "l": 2,
+            "n": 5,
+            "emp": 0.4141,
+            "bt": 0.471
+          },
+          "muse": null
+        }
+      }
+    },
+    "managed_capability_inf": {
+      "lambda": 0.08,
+      "half_life_days": null,
+      "sample_counts": {
+        "raw_quotes": 7,
+        "net_votes": 7,
+        "unique_authors": 6,
+        "effective_weight": 7.0
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": false,
+        "grad_inf_norm": 2.6922908347160046e-15,
+        "beta_sum": 2.185751579730777e-16,
+        "mcfadden_r2": 0.28455,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "dots": 1.120928,
+        "duet": 0.020164,
+        "grokbot": -1.159481,
+        "muse": 0.018389
+      },
+      "elo_by_id": {
+        "dots": 1694.73,
+        "duet": 1503.5,
+        "grokbot": 1298.58,
+        "muse": 1503.19
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "dots",
+          "label": "OpenAI Dots",
+          "beta": 1.120928,
+          "elo": 1694.73,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1963.12,
+          "elo_se_fisher": 148.72,
+          "prob_rank_1": 0.893,
+          "raw_n": 7,
+          "authors_n": 6,
+          "weighted_wins": 5.5,
+          "weighted_losses": 1.5,
+          "weighted_n": 7.0,
+          "win_rate": 0.7857
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "duet",
+          "label": "Claude Duet",
+          "beta": 0.020164,
+          "elo": 1503.5,
+          "elo_ci_low": 1129.85,
+          "elo_ci_high": 1754.01,
+          "elo_se_fisher": 192.7,
+          "prob_rank_1": 0.094,
+          "raw_n": 4,
+          "authors_n": 4,
+          "weighted_wins": 1.0,
+          "weighted_losses": 3.0,
+          "weighted_n": 4.0,
+          "win_rate": 0.25
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "muse",
+          "label": "Meta Muse",
+          "beta": 0.018389,
+          "elo": 1503.19,
+          "elo_ci_low": 1254.16,
+          "elo_ci_high": 1664.9,
+          "elo_se_fisher": 226.18,
+          "prob_rank_1": 0.008,
+          "raw_n": 2,
+          "authors_n": 2,
+          "weighted_wins": 0.5,
+          "weighted_losses": 1.5,
+          "weighted_n": 2.0,
+          "win_rate": 0.25
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "grokbot",
+          "label": "Grok Bot",
+          "beta": -1.159481,
+          "elo": 1298.58,
+          "elo_ci_low": 1202.25,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 346.6,
+          "prob_rank_1": 0.005,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 0.0,
+          "weighted_losses": 1.0,
+          "weighted_n": 1.0,
+          "win_rate": 0.0
+        }
+      ],
+      "h2h": {
+        "dots": {
+          "dots": null,
+          "duet": {
+            "w": 3,
+            "t": 0,
+            "l": 1,
+            "n": 4,
+            "emp": 0.75,
+            "bt": 0.7504
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9072
+          },
+          "muse": {
+            "w": 1,
+            "t": 1,
+            "l": 0,
+            "n": 2,
+            "emp": 0.75,
+            "bt": 0.7507
+          }
+        },
+        "duet": {
+          "dots": {
+            "w": 1,
+            "t": 0,
+            "l": 3,
+            "n": 4,
+            "emp": 0.25,
+            "bt": 0.2496
+          },
+          "duet": null,
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7649
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.5004
+          }
+        },
+        "grokbot": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0928
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2351
+          },
+          "grokbot": null,
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2354
+          }
+        },
+        "muse": {
+          "dots": {
+            "w": 0,
+            "t": 1,
+            "l": 1,
+            "n": 2,
+            "emp": 0.25,
+            "bt": 0.2493
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.4996
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7646
+          },
+          "muse": null
+        }
+      }
+    },
+    "managed_capability_90": {
+      "lambda": 0.08,
+      "half_life_days": 90.0,
+      "sample_counts": {
+        "raw_quotes": 7,
+        "net_votes": 7,
+        "unique_authors": 6,
+        "effective_weight": 5.3594
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": false,
+        "grad_inf_norm": 1.942890293094024e-16,
+        "beta_sum": 1.942890293094024e-16,
+        "mcfadden_r2": 0.23733,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "dots": 1.003866,
+        "duet": 0.06881,
+        "grokbot": -1.000618,
+        "muse": -0.072058
+      },
+      "elo_by_id": {
+        "dots": 1674.39,
+        "duet": 1511.95,
+        "grokbot": 1326.17,
+        "muse": 1487.48
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "dots",
+          "label": "OpenAI Dots",
+          "beta": 1.003866,
+          "elo": 1674.39,
+          "elo_ci_low": 1484.01,
+          "elo_ci_high": 1931.05,
+          "elo_se_fisher": 162.57,
+          "prob_rank_1": 0.82,
+          "raw_n": 7,
+          "authors_n": 6,
+          "weighted_wins": 4.0762,
+          "weighted_losses": 1.2833,
+          "weighted_n": 5.3594,
+          "win_rate": 0.7606
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "duet",
+          "label": "Claude Duet",
+          "beta": 0.06881,
+          "elo": 1511.95,
+          "elo_ci_low": 1156.23,
+          "elo_ci_high": 1765.87,
+          "elo_se_fisher": 205.33,
+          "prob_rank_1": 0.18,
+          "raw_n": 4,
+          "authors_n": 4,
+          "weighted_wins": 0.9462,
+          "weighted_losses": 2.3907,
+          "weighted_n": 3.3368,
+          "win_rate": 0.2835
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "muse",
+          "label": "Meta Muse",
+          "beta": -0.072058,
+          "elo": 1487.48,
+          "elo_ci_low": 1277.03,
+          "elo_ci_high": 1648.09,
+          "elo_se_fisher": 256.2,
+          "prob_rank_1": 0.0,
+          "raw_n": 2,
+          "authors_n": 2,
+          "weighted_wins": 0.3371,
+          "weighted_losses": 1.0113,
+          "weighted_n": 1.3484,
+          "win_rate": 0.25
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "grokbot",
+          "label": "Grok Bot",
+          "beta": -1.000618,
+          "elo": 1326.17,
+          "elo_ci_low": 1230.95,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 364.23,
+          "prob_rank_1": 0.0,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 0.0,
+          "weighted_losses": 0.6742,
+          "weighted_n": 0.6742,
+          "win_rate": 0.0
+        }
+      ],
+      "h2h": {
+        "dots": {
+          "dots": null,
+          "duet": {
+            "w": 3,
+            "t": 0,
+            "l": 1,
+            "n": 4,
+            "emp": 0.7165,
+            "bt": 0.7181
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.8813
+          },
+          "muse": {
+            "w": 1,
+            "t": 1,
+            "l": 0,
+            "n": 2,
+            "emp": 0.75,
+            "bt": 0.7457
+          }
+        },
+        "duet": {
+          "dots": {
+            "w": 1,
+            "t": 0,
+            "l": 3,
+            "n": 4,
+            "emp": 0.2835,
+            "bt": 0.2819
+          },
+          "duet": null,
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7445
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.5352
+          }
+        },
+        "grokbot": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.1187
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2555
+          },
+          "grokbot": null,
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2832
+          }
+        },
+        "muse": {
+          "dots": {
+            "w": 0,
+            "t": 1,
+            "l": 1,
+            "n": 2,
+            "emp": 0.25,
+            "bt": 0.2543
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.4648
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7168
+          },
+          "muse": null
+        }
+      }
+    },
+    "managed_polish_inf": {
+      "lambda": 0.08,
+      "half_life_days": null,
+      "sample_counts": {
+        "raw_quotes": 2,
+        "net_votes": 2,
+        "unique_authors": 2,
+        "effective_weight": 2.0
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": false,
+        "grad_inf_norm": 2.325917236589703e-14,
+        "beta_sum": 0.0,
+        "mcfadden_r2": 0.43061,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "dots": 1.146437,
+        "duet": -1.146437,
+        "grokbot": 0.0,
+        "muse": 0.0
+      },
+      "elo_by_id": {
+        "dots": 1699.16,
+        "duet": 1300.84,
+        "grokbot": 1500.0,
+        "muse": 1500.0
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "dots",
+          "label": "OpenAI Dots",
+          "beta": 1.146437,
+          "elo": 1699.16,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1744.77,
+          "elo_se_fisher": 394.32,
+          "prob_rank_1": 0.835,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 1.0,
+          "weighted_losses": 0.0,
+          "weighted_n": 1.0,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "grokbot",
+          "label": "Grok Bot",
+          "beta": 0.0,
+          "elo": 1500.0,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 346.87,
+          "prob_rank_1": 0.059,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 0.5,
+          "weighted_losses": 0.5,
+          "weighted_n": 1.0,
+          "win_rate": 0.5
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "muse",
+          "label": "Meta Muse",
+          "beta": 0.0,
+          "elo": 1500.0,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 346.87,
+          "prob_rank_1": 0.056,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 0.5,
+          "weighted_losses": 0.5,
+          "weighted_n": 1.0,
+          "win_rate": 0.5
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "duet",
+          "label": "Claude Duet",
+          "beta": -1.146437,
+          "elo": 1300.84,
+          "elo_ci_low": 1255.23,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 394.32,
+          "prob_rank_1": 0.05,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 0.0,
+          "weighted_losses": 1.0,
+          "weighted_n": 1.0,
+          "win_rate": 0.0
+        }
+      ],
+      "h2h": {
+        "dots": {
+          "dots": null,
+          "duet": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9083
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7589
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7589
+          }
+        },
+        "duet": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0917
+          },
+          "duet": null,
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2411
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2411
+          }
+        },
+        "grokbot": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2411
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7589
+          },
+          "grokbot": null,
+          "muse": {
+            "w": 0,
+            "t": 1,
+            "l": 0,
+            "n": 1,
+            "emp": 0.5,
+            "bt": 0.5
+          }
+        },
+        "muse": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2411
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7589
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 1,
+            "l": 0,
+            "n": 1,
+            "emp": 0.5,
+            "bt": 0.5
+          },
+          "muse": null
+        }
+      }
+    },
+    "managed_polish_90": {
+      "lambda": 0.08,
+      "half_life_days": 90.0,
+      "sample_counts": {
+        "raw_quotes": 2,
+        "net_votes": 2,
+        "unique_authors": 2,
+        "effective_weight": 1.4413
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": false,
+        "grad_inf_norm": 8.784639682346551e-15,
+        "beta_sum": 0.0,
+        "mcfadden_r2": 0.56297,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "dots": 1.126636,
+        "duet": -1.126636,
+        "grokbot": -0.0,
+        "muse": -0.0
+      },
+      "elo_by_id": {
+        "dots": 1695.72,
+        "duet": 1304.28,
+        "grokbot": 1500.0,
+        "muse": 1500.0
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "dots",
+          "label": "OpenAI Dots",
+          "beta": 1.126636,
+          "elo": 1695.72,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1741.2,
+          "elo_se_fisher": 395.43,
+          "prob_rank_1": 0.819,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 0.9481,
+          "weighted_losses": 0.0,
+          "weighted_n": 0.9481,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "grokbot",
+          "label": "Grok Bot",
+          "beta": -0.0,
+          "elo": 1500.0,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 374.83,
+          "prob_rank_1": 0.059,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 0.2466,
+          "weighted_losses": 0.2466,
+          "weighted_n": 0.4933,
+          "win_rate": 0.5
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "muse",
+          "label": "Meta Muse",
+          "beta": -0.0,
+          "elo": 1500.0,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 374.83,
+          "prob_rank_1": 0.068,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 0.2466,
+          "weighted_losses": 0.2466,
+          "weighted_n": 0.4933,
+          "win_rate": 0.5
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "duet",
+          "label": "Claude Duet",
+          "beta": -1.126636,
+          "elo": 1304.28,
+          "elo_ci_low": 1258.8,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 395.43,
+          "prob_rank_1": 0.054,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 0.0,
+          "weighted_losses": 0.9481,
+          "weighted_n": 0.9481,
+          "win_rate": 0.0
+        }
+      ],
+      "h2h": {
+        "dots": {
+          "dots": null,
+          "duet": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9049
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7552
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7552
+          }
+        },
+        "duet": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0951
+          },
+          "duet": null,
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2448
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2448
+          }
+        },
+        "grokbot": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2448
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7552
+          },
+          "grokbot": null,
+          "muse": {
+            "w": 0,
+            "t": 1,
+            "l": 0,
+            "n": 1,
+            "emp": 0.5,
+            "bt": 0.5
+          }
+        },
+        "muse": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2448
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7552
+          },
+          "grokbot": {
+            "w": 0,
+            "t": 1,
+            "l": 0,
+            "n": 1,
+            "emp": 0.5,
+            "bt": 0.5
+          },
+          "muse": null
+        }
+      }
+    },
+    "managed_trust_inf": {
+      "lambda": 0.08,
+      "half_life_days": null,
+      "sample_counts": {
+        "raw_quotes": 3,
+        "net_votes": 3,
+        "unique_authors": 3,
+        "effective_weight": 3.0
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": false,
+        "grad_inf_norm": 5.551115123125783e-17,
+        "beta_sum": 0.0,
+        "mcfadden_r2": 0.90086,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "dots": 0.960589,
+        "duet": -0.960589,
+        "grokbot": -1.525388,
+        "muse": 1.525388
+      },
+      "elo_by_id": {
+        "dots": 1666.87,
+        "duet": 1333.13,
+        "grokbot": 1235.01,
+        "muse": 1764.99
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "muse",
+          "label": "Meta Muse",
+          "beta": 1.525388,
+          "elo": 1764.99,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1833.03,
+          "elo_se_fisher": 328.65,
+          "prob_rank_1": 0.728,
+          "raw_n": 2,
+          "authors_n": 2,
+          "weighted_wins": 2.0,
+          "weighted_losses": 0.0,
+          "weighted_n": 2.0,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "dots",
+          "label": "OpenAI Dots",
+          "beta": 0.960589,
+          "elo": 1666.87,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1772.12,
+          "elo_se_fisher": 387.7,
+          "prob_rank_1": 0.272,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 1.0,
+          "weighted_losses": 0.0,
+          "weighted_n": 1.0,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "duet",
+          "label": "Claude Duet",
+          "beta": -0.960589,
+          "elo": 1333.13,
+          "elo_ci_low": 1227.88,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 387.7,
+          "prob_rank_1": 0.0,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 0.0,
+          "weighted_losses": 1.0,
+          "weighted_n": 1.0,
+          "win_rate": 0.0
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "grokbot",
+          "label": "Grok Bot",
+          "beta": -1.525388,
+          "elo": 1235.01,
+          "elo_ci_low": 1166.97,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 328.65,
+          "prob_rank_1": 0.0,
+          "raw_n": 2,
+          "authors_n": 2,
+          "weighted_wins": 0.0,
+          "weighted_losses": 2.0,
+          "weighted_n": 2.0,
+          "win_rate": 0.0
+        }
+      ],
+      "h2h": {
+        "dots": {
+          "dots": null,
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8723
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9232
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3624
+          }
+        },
+        "duet": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1277
+          },
+          "duet": null,
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6376
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0768
+          }
+        },
+        "grokbot": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0768
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3624
+          },
+          "grokbot": null,
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0452
+          }
+        },
+        "muse": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6376
+          },
+          "duet": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9232
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9548
+          },
+          "muse": null
+        }
+      }
+    },
+    "managed_trust_90": {
+      "lambda": 0.08,
+      "half_life_days": 90.0,
+      "sample_counts": {
+        "raw_quotes": 3,
+        "net_votes": 3,
+        "unique_authors": 3,
+        "effective_weight": 2.0383
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": false,
+        "grad_inf_norm": 5.220268661787486e-13,
+        "beta_sum": 0.0,
+        "mcfadden_r2": 0.86798,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "dots": 0.896351,
+        "duet": -0.854689,
+        "grokbot": -1.369777,
+        "muse": 1.328115
+      },
+      "elo_by_id": {
+        "dots": 1655.71,
+        "duet": 1351.53,
+        "grokbot": 1262.05,
+        "muse": 1730.72
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "muse",
+          "label": "Meta Muse",
+          "beta": 1.328115,
+          "elo": 1730.72,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1793.8,
+          "elo_se_fisher": 344.0,
+          "prob_rank_1": 0.738,
+          "raw_n": 2,
+          "authors_n": 2,
+          "weighted_wins": 1.2752,
+          "weighted_losses": 0.0,
+          "weighted_n": 1.2752,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "dots",
+          "label": "OpenAI Dots",
+          "beta": 0.896351,
+          "elo": 1655.71,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1753.83,
+          "elo_se_fisher": 395.3,
+          "prob_rank_1": 0.262,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 0.7631,
+          "weighted_losses": 0.0,
+          "weighted_n": 0.7631,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "duet",
+          "label": "Claude Duet",
+          "beta": -0.854689,
+          "elo": 1351.53,
+          "elo_ci_low": 1254.41,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 398.97,
+          "prob_rank_1": 0.0,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 0.0,
+          "weighted_losses": 0.6749,
+          "weighted_n": 0.6749,
+          "win_rate": 0.0
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "grokbot",
+          "label": "Grok Bot",
+          "beta": -1.369777,
+          "elo": 1262.05,
+          "elo_ci_low": 1200.16,
+          "elo_ci_high": 1500.0,
+          "elo_se_fisher": 341.75,
+          "prob_rank_1": 0.0,
+          "raw_n": 2,
+          "authors_n": 2,
+          "weighted_wins": 0.0,
+          "weighted_losses": 1.3634,
+          "weighted_n": 1.3634,
+          "win_rate": 0.0
+        }
+      ],
+      "h2h": {
+        "dots": {
+          "dots": null,
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8521
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.906
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3937
+          }
+        },
+        "duet": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1479
+          },
+          "duet": null,
+          "grokbot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.626
+          },
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.1013
+          }
+        },
+        "grokbot": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.094
+          },
+          "duet": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.374
+          },
+          "grokbot": null,
+          "muse": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0631
+          }
+        },
+        "muse": {
+          "dots": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6063
+          },
+          "duet": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.8987
+          },
+          "grokbot": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9369
+          },
+          "muse": null
+        }
+      }
+    },
+    "self_hosted_all_inf": {
+      "lambda": 0.02,
+      "half_life_days": null,
+      "sample_counts": {
+        "raw_quotes": 88,
+        "net_votes": 83,
+        "unique_authors": 75,
+        "effective_weight": 83.0
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": true,
+        "grad_inf_norm": 2.931682674400804e-15,
+        "beta_sum": 8.326672684688674e-17,
+        "mcfadden_r2": 0.21311,
+        "unpenalized_finite": true,
+        "unpenalized_grad_inf": 2.6645352591003757e-15
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "openclaw": -0.918229,
+        "hermes": 0.679759,
+        "claude-code": 0.23847
+      },
+      "elo_by_id": {
+        "openclaw": 1340.49,
+        "hermes": 1618.09,
+        "claude-code": 1541.43
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "hermes",
+          "label": "Hermes Agent",
+          "beta": 0.679759,
+          "elo": 1618.09,
+          "elo_ci_low": 1549.68,
+          "elo_ci_high": 1713.42,
+          "elo_se_fisher": 46.2,
+          "prob_rank_1": 0.864,
+          "raw_n": 36,
+          "authors_n": 33,
+          "weighted_wins": 26.0,
+          "weighted_losses": 9.0,
+          "weighted_n": 35.0,
+          "win_rate": 0.7429
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code (DIY)",
+          "beta": 0.23847,
+          "elo": 1541.43,
+          "elo_ci_low": 1457.33,
+          "elo_ci_high": 1613.07,
+          "elo_se_fisher": 35.14,
+          "prob_rank_1": 0.136,
+          "raw_n": 66,
+          "authors_n": 57,
+          "weighted_wins": 42.0,
+          "weighted_losses": 20.0,
+          "weighted_n": 62.0,
+          "win_rate": 0.6774
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "openclaw",
+          "label": "OpenClaw",
+          "beta": -0.918229,
+          "elo": 1340.49,
+          "elo_ci_low": 1266.47,
+          "elo_ci_high": 1391.23,
+          "elo_se_fisher": 36.0,
+          "prob_rank_1": 0.0,
+          "raw_n": 74,
+          "authors_n": 67,
+          "weighted_wins": 15.0,
+          "weighted_losses": 54.0,
+          "weighted_n": 69.0,
+          "win_rate": 0.2174
+        }
+      ],
+      "h2h": {
+        "openclaw": {
+          "openclaw": null,
+          "hermes": {
+            "w": 0,
+            "t": 3,
+            "l": 19,
+            "n": 22,
+            "emp": 0.0714,
+            "bt": 0.1683
+          },
+          "claude-code": {
+            "w": 13,
+            "t": 4,
+            "l": 35,
+            "n": 52,
+            "emp": 0.2812,
+            "bt": 0.2393
+          }
+        },
+        "hermes": {
+          "openclaw": {
+            "w": 19,
+            "t": 3,
+            "l": 0,
+            "n": 22,
+            "emp": 0.9286,
+            "bt": 0.8317
+          },
+          "hermes": null,
+          "claude-code": {
+            "w": 6,
+            "t": 1,
+            "l": 7,
+            "n": 14,
+            "emp": 0.4643,
+            "bt": 0.6086
+          }
+        },
+        "claude-code": {
+          "openclaw": {
+            "w": 35,
+            "t": 4,
+            "l": 13,
+            "n": 52,
+            "emp": 0.7188,
+            "bt": 0.7607
+          },
+          "hermes": {
+            "w": 7,
+            "t": 1,
+            "l": 6,
+            "n": 14,
+            "emp": 0.5357,
+            "bt": 0.3914
+          },
+          "claude-code": null
+        }
+      }
+    },
+    "self_hosted_all_90": {
+      "lambda": 0.02,
+      "half_life_days": 90.0,
+      "sample_counts": {
+        "raw_quotes": 88,
+        "net_votes": 83,
+        "unique_authors": 75,
+        "effective_weight": 25.0589
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": true,
+        "grad_inf_norm": 9.939965517347105e-16,
+        "beta_sum": 0.0,
+        "mcfadden_r2": 0.23506,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "openclaw": -0.99967,
+        "hermes": 0.546779,
+        "claude-code": 0.452891
+      },
+      "elo_by_id": {
+        "openclaw": 1326.34,
+        "hermes": 1594.99,
+        "claude-code": 1578.68
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "hermes",
+          "label": "Hermes Agent",
+          "beta": 0.546779,
+          "elo": 1594.99,
+          "elo_ci_low": 1523.44,
+          "elo_ci_high": 1691.36,
+          "elo_se_fisher": 71.12,
+          "prob_rank_1": 0.558,
+          "raw_n": 36,
+          "authors_n": 33,
+          "weighted_wins": 9.5086,
+          "weighted_losses": 4.3193,
+          "weighted_n": 13.8279,
+          "win_rate": 0.6876
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code (DIY)",
+          "beta": 0.452891,
+          "elo": 1578.68,
+          "elo_ci_low": 1472.37,
+          "elo_ci_high": 1694.18,
+          "elo_se_fisher": 63.63,
+          "prob_rank_1": 0.442,
+          "raw_n": 66,
+          "authors_n": 57,
+          "weighted_wins": 12.1224,
+          "weighted_losses": 5.4288,
+          "weighted_n": 17.5512,
+          "win_rate": 0.6907
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "openclaw",
+          "label": "OpenClaw",
+          "beta": -0.99967,
+          "elo": 1326.34,
+          "elo_ci_low": 1225.53,
+          "elo_ci_high": 1397.97,
+          "elo_se_fisher": 69.44,
+          "prob_rank_1": 0.0,
+          "raw_n": 74,
+          "authors_n": 67,
+          "weighted_wins": 3.4278,
+          "weighted_losses": 15.3108,
+          "weighted_n": 18.7386,
+          "win_rate": 0.1829
+        }
+      ],
+      "h2h": {
+        "openclaw": {
+          "openclaw": null,
+          "hermes": {
+            "w": 0,
+            "t": 3,
+            "l": 19,
+            "n": 22,
+            "emp": 0.0645,
+            "bt": 0.1756
+          },
+          "claude-code": {
+            "w": 13,
+            "t": 4,
+            "l": 35,
+            "n": 52,
+            "emp": 0.2621,
+            "bt": 0.1896
+          }
+        },
+        "hermes": {
+          "openclaw": {
+            "w": 19,
+            "t": 3,
+            "l": 0,
+            "n": 22,
+            "emp": 0.9355,
+            "bt": 0.8244
+          },
+          "hermes": null,
+          "claude-code": {
+            "w": 6,
+            "t": 1,
+            "l": 7,
+            "n": 14,
+            "emp": 0.3932,
+            "bt": 0.5235
+          }
+        },
+        "claude-code": {
+          "openclaw": {
+            "w": 35,
+            "t": 4,
+            "l": 13,
+            "n": 52,
+            "emp": 0.7379,
+            "bt": 0.8104
+          },
+          "hermes": {
+            "w": 7,
+            "t": 1,
+            "l": 6,
+            "n": 14,
+            "emp": 0.6068,
+            "bt": 0.4765
+          },
+          "claude-code": null
+        }
+      }
+    },
+    "self_hosted_capability_inf": {
+      "lambda": 0.08,
+      "half_life_days": null,
+      "sample_counts": {
+        "raw_quotes": 12,
+        "net_votes": 11,
+        "unique_authors": 10,
+        "effective_weight": 11.0
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": true,
+        "grad_inf_norm": 6.349087922075114e-16,
+        "beta_sum": 0.0,
+        "mcfadden_r2": 0.15199,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "openclaw": -0.143412,
+        "hermes": 0.781723,
+        "claude-code": -0.638311
+      },
+      "elo_by_id": {
+        "openclaw": 1475.09,
+        "hermes": 1635.8,
+        "claude-code": 1389.11
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "hermes",
+          "label": "Hermes Agent",
+          "beta": 0.781723,
+          "elo": 1635.8,
+          "elo_ci_low": 1350.57,
+          "elo_ci_high": 1914.05,
+          "elo_se_fisher": 125.13,
+          "prob_rank_1": 0.768,
+          "raw_n": 5,
+          "authors_n": 5,
+          "weighted_wins": 4.0,
+          "weighted_losses": 1.0,
+          "weighted_n": 5.0,
+          "win_rate": 0.8
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "openclaw",
+          "label": "OpenClaw",
+          "beta": -0.143412,
+          "elo": 1475.09,
+          "elo_ci_low": 1269.09,
+          "elo_ci_high": 1787.53,
+          "elo_se_fisher": 100.52,
+          "prob_rank_1": 0.19,
+          "raw_n": 8,
+          "authors_n": 7,
+          "weighted_wins": 4.0,
+          "weighted_losses": 3.0,
+          "weighted_n": 7.0,
+          "win_rate": 0.5714
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code (DIY)",
+          "beta": -0.638311,
+          "elo": 1389.11,
+          "elo_ci_low": 1058.83,
+          "elo_ci_high": 1577.21,
+          "elo_se_fisher": 84.29,
+          "prob_rank_1": 0.042,
+          "raw_n": 11,
+          "authors_n": 9,
+          "weighted_wins": 3.0,
+          "weighted_losses": 7.0,
+          "weighted_n": 10.0,
+          "win_rate": 0.3
+        }
+      ],
+      "h2h": {
+        "openclaw": {
+          "openclaw": null,
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.2839
+          },
+          "claude-code": {
+            "w": 4,
+            "t": 0,
+            "l": 3,
+            "n": 7,
+            "emp": 0.6667,
+            "bt": 0.6213
+          }
+        },
+        "hermes": {
+          "openclaw": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.7161
+          },
+          "hermes": null,
+          "claude-code": {
+            "w": 3,
+            "t": 0,
+            "l": 1,
+            "n": 4,
+            "emp": 0.75,
+            "bt": 0.8053
+          }
+        },
+        "claude-code": {
+          "openclaw": {
+            "w": 3,
+            "t": 0,
+            "l": 4,
+            "n": 7,
+            "emp": 0.3333,
+            "bt": 0.3787
+          },
+          "hermes": {
+            "w": 1,
+            "t": 0,
+            "l": 3,
+            "n": 4,
+            "emp": 0.25,
+            "bt": 0.1947
+          },
+          "claude-code": null
+        }
+      }
+    },
+    "self_hosted_capability_90": {
+      "lambda": 0.08,
+      "half_life_days": 90.0,
+      "sample_counts": {
+        "raw_quotes": 12,
+        "net_votes": 11,
+        "unique_authors": 10,
+        "effective_weight": 2.9682
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": true,
+        "grad_inf_norm": 1.249000902703301e-16,
+        "beta_sum": -1.1102230246251565e-16,
+        "mcfadden_r2": 0.35232,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "openclaw": -0.006377,
+        "hermes": 0.953381,
+        "claude-code": -0.947004
+      },
+      "elo_by_id": {
+        "openclaw": 1498.89,
+        "hermes": 1665.62,
+        "claude-code": 1335.49
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "hermes",
+          "label": "Hermes Agent",
+          "beta": 0.953381,
+          "elo": 1665.62,
+          "elo_ci_low": 1509.71,
+          "elo_ci_high": 1800.45,
+          "elo_se_fisher": 232.27,
+          "prob_rank_1": 0.899,
+          "raw_n": 5,
+          "authors_n": 5,
+          "weighted_wins": 1.443,
+          "weighted_losses": 0.1685,
+          "weighted_n": 1.6115,
+          "win_rate": 0.8955
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "openclaw",
+          "label": "OpenClaw",
+          "beta": -0.006377,
+          "elo": 1498.89,
+          "elo_ci_low": 1328.9,
+          "elo_ci_high": 1650.83,
+          "elo_se_fisher": 201.95,
+          "prob_rank_1": 0.087,
+          "raw_n": 8,
+          "authors_n": 7,
+          "weighted_wins": 1.0415,
+          "weighted_losses": 0.5544,
+          "weighted_n": 1.5959,
+          "win_rate": 0.6526
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code (DIY)",
+          "beta": -0.947004,
+          "elo": 1335.49,
+          "elo_ci_low": 1163.14,
+          "elo_ci_high": 1535.62,
+          "elo_se_fisher": 169.92,
+          "prob_rank_1": 0.014,
+          "raw_n": 11,
+          "authors_n": 9,
+          "weighted_wins": 0.4836,
+          "weighted_losses": 2.2453,
+          "weighted_n": 2.7289,
+          "win_rate": 0.1772
+        }
+      ],
+      "h2h": {
+        "openclaw": {
+          "openclaw": null,
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.2769
+          },
+          "claude-code": {
+            "w": 4,
+            "t": 0,
+            "l": 3,
+            "n": 7,
+            "emp": 0.7677,
+            "bt": 0.7192
+          }
+        },
+        "hermes": {
+          "openclaw": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.7231
+          },
+          "hermes": null,
+          "claude-code": {
+            "w": 3,
+            "t": 0,
+            "l": 1,
+            "n": 4,
+            "emp": 0.8772,
+            "bt": 0.8699
+          }
+        },
+        "claude-code": {
+          "openclaw": {
+            "w": 3,
+            "t": 0,
+            "l": 4,
+            "n": 7,
+            "emp": 0.2323,
+            "bt": 0.2808
+          },
+          "hermes": {
+            "w": 1,
+            "t": 0,
+            "l": 3,
+            "n": 4,
+            "emp": 0.1228,
+            "bt": 0.1301
+          },
+          "claude-code": null
+        }
+      }
+    },
+    "self_hosted_polish_inf": {
+      "lambda": 0.08,
+      "half_life_days": null,
+      "sample_counts": {
+        "raw_quotes": 30,
+        "net_votes": 29,
+        "unique_authors": 29,
+        "effective_weight": 29.0
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": true,
+        "grad_inf_norm": 9.381384558082573e-15,
+        "beta_sum": 1.1102230246251565e-16,
+        "mcfadden_r2": 0.32104,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "openclaw": -1.088578,
+        "hermes": 1.839724,
+        "claude-code": -0.751145
+      },
+      "elo_by_id": {
+        "openclaw": 1310.89,
+        "hermes": 1819.59,
+        "claude-code": 1369.51
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "hermes",
+          "label": "Hermes Agent",
+          "beta": 1.839724,
+          "elo": 1819.59,
+          "elo_ci_low": 1682.8,
+          "elo_ci_high": 1985.15,
+          "elo_se_fisher": 142.79,
+          "prob_rank_1": 0.999,
+          "raw_n": 12,
+          "authors_n": 12,
+          "weighted_wins": 11.5,
+          "weighted_losses": 0.5,
+          "weighted_n": 12.0,
+          "win_rate": 0.9583
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code (DIY)",
+          "beta": -0.751145,
+          "elo": 1369.51,
+          "elo_ci_low": 1230.25,
+          "elo_ci_high": 1488.1,
+          "elo_se_fisher": 86.51,
+          "prob_rank_1": 0.001,
+          "raw_n": 20,
+          "authors_n": 19,
+          "weighted_wins": 10.0,
+          "weighted_losses": 9.0,
+          "weighted_n": 19.0,
+          "win_rate": 0.5263
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "openclaw",
+          "label": "OpenClaw",
+          "beta": -1.088578,
+          "elo": 1310.89,
+          "elo_ci_low": 1180.15,
+          "elo_ci_high": 1400.8,
+          "elo_se_fisher": 78.98,
+          "prob_rank_1": 0.0,
+          "raw_n": 28,
+          "authors_n": 27,
+          "weighted_wins": 7.5,
+          "weighted_losses": 19.5,
+          "weighted_n": 27.0,
+          "win_rate": 0.2778
+        }
+      ],
+      "h2h": {
+        "openclaw": {
+          "openclaw": null,
+          "hermes": {
+            "w": 0,
+            "t": 1,
+            "l": 9,
+            "n": 10,
+            "emp": 0.05,
+            "bt": 0.0508
+          },
+          "claude-code": {
+            "w": 8,
+            "t": 0,
+            "l": 10,
+            "n": 18,
+            "emp": 0.4118,
+            "bt": 0.4164
+          }
+        },
+        "hermes": {
+          "openclaw": {
+            "w": 9,
+            "t": 1,
+            "l": 0,
+            "n": 10,
+            "emp": 0.95,
+            "bt": 0.9492
+          },
+          "hermes": null,
+          "claude-code": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.9303
+          }
+        },
+        "claude-code": {
+          "openclaw": {
+            "w": 10,
+            "t": 0,
+            "l": 8,
+            "n": 18,
+            "emp": 0.5882,
+            "bt": 0.5836
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.0697
+          },
+          "claude-code": null
+        }
+      }
+    },
+    "self_hosted_polish_90": {
+      "lambda": 0.08,
+      "half_life_days": 90.0,
+      "sample_counts": {
+        "raw_quotes": 30,
+        "net_votes": 29,
+        "unique_authors": 29,
+        "effective_weight": 7.4969
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": true,
+        "grad_inf_norm": 1.5265566588595902e-16,
+        "beta_sum": 0.0,
+        "mcfadden_r2": 0.43338,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "openclaw": -0.947826,
+        "hermes": 1.739203,
+        "claude-code": -0.791377
+      },
+      "elo_by_id": {
+        "openclaw": 1335.35,
+        "hermes": 1802.13,
+        "claude-code": 1362.52
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "hermes",
+          "label": "Hermes Agent",
+          "beta": 1.739203,
+          "elo": 1802.13,
+          "elo_ci_low": 1681.85,
+          "elo_ci_high": 1900.24,
+          "elo_se_fisher": 213.84,
+          "prob_rank_1": 1.0,
+          "raw_n": 12,
+          "authors_n": 12,
+          "weighted_wins": 4.0115,
+          "weighted_losses": 0.1286,
+          "weighted_n": 4.1401,
+          "win_rate": 0.9689
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code (DIY)",
+          "beta": -0.791377,
+          "elo": 1362.52,
+          "elo_ci_low": 1234.26,
+          "elo_ci_high": 1516.89,
+          "elo_se_fisher": 152.94,
+          "prob_rank_1": 0.0,
+          "raw_n": 20,
+          "authors_n": 19,
+          "weighted_wins": 1.7746,
+          "weighted_losses": 1.9684,
+          "weighted_n": 3.7429,
+          "win_rate": 0.4741
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "openclaw",
+          "label": "OpenClaw",
+          "beta": -0.947826,
+          "elo": 1335.35,
+          "elo_ci_low": 1213.33,
+          "elo_ci_high": 1433.7,
+          "elo_se_fisher": 127.1,
+          "prob_rank_1": 0.0,
+          "raw_n": 28,
+          "authors_n": 27,
+          "weighted_wins": 1.7108,
+          "weighted_losses": 5.3999,
+          "weighted_n": 7.1107,
+          "win_rate": 0.2406
+        }
+      ],
+      "h2h": {
+        "openclaw": {
+          "openclaw": null,
+          "hermes": {
+            "w": 0,
+            "t": 1,
+            "l": 9,
+            "n": 10,
+            "emp": 0.0343,
+            "bt": 0.0637
+          },
+          "claude-code": {
+            "w": 8,
+            "t": 0,
+            "l": 10,
+            "n": 18,
+            "emp": 0.4713,
+            "bt": 0.461
+          }
+        },
+        "hermes": {
+          "openclaw": {
+            "w": 9,
+            "t": 1,
+            "l": 0,
+            "n": 10,
+            "emp": 0.9657,
+            "bt": 0.9363
+          },
+          "hermes": null,
+          "claude-code": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.9263
+          }
+        },
+        "claude-code": {
+          "openclaw": {
+            "w": 10,
+            "t": 0,
+            "l": 8,
+            "n": 18,
+            "emp": 0.5287,
+            "bt": 0.539
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.0737
+          },
+          "claude-code": null
+        }
+      }
+    },
+    "self_hosted_trust_inf": {
+      "lambda": 0.08,
+      "half_life_days": null,
+      "sample_counts": {
+        "raw_quotes": 9,
+        "net_votes": 9,
+        "unique_authors": 8,
+        "effective_weight": 9.0
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": false,
+        "grad_inf_norm": 1.1379786002407855e-15,
+        "beta_sum": 0.0,
+        "mcfadden_r2": 0.96967,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "openclaw": -2.334125,
+        "hermes": 0.619543,
+        "claude-code": 1.714582
+      },
+      "elo_by_id": {
+        "openclaw": 1094.52,
+        "hermes": 1607.63,
+        "claude-code": 1797.85
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code (DIY)",
+          "beta": 1.714582,
+          "elo": 1797.85,
+          "elo_ci_low": 1771.93,
+          "elo_ci_high": 1839.97,
+          "elo_se_fisher": 298.49,
+          "prob_rank_1": 1.0,
+          "raw_n": 8,
+          "authors_n": 8,
+          "weighted_wins": 8.0,
+          "weighted_losses": 0.0,
+          "weighted_n": 8.0,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "hermes",
+          "label": "Hermes Agent",
+          "beta": 0.619543,
+          "elo": 1607.63,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1675.55,
+          "elo_se_fisher": 370.96,
+          "prob_rank_1": 0.0,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 1.0,
+          "weighted_losses": 0.0,
+          "weighted_n": 1.0,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "openclaw",
+          "label": "OpenClaw",
+          "beta": -2.334125,
+          "elo": 1094.52,
+          "elo_ci_low": 1052.52,
+          "elo_ci_high": 1160.03,
+          "elo_se_fisher": 251.08,
+          "prob_rank_1": 0.0,
+          "raw_n": 9,
+          "authors_n": 8,
+          "weighted_wins": 0.0,
+          "weighted_losses": 9.0,
+          "weighted_n": 9.0,
+          "win_rate": 0.0
+        }
+      ],
+      "h2h": {
+        "openclaw": {
+          "openclaw": null,
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0496
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 8,
+            "n": 8,
+            "emp": 0.0,
+            "bt": 0.0171
+          }
+        },
+        "hermes": {
+          "openclaw": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9504
+          },
+          "hermes": null,
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2507
+          }
+        },
+        "claude-code": {
+          "openclaw": {
+            "w": 8,
+            "t": 0,
+            "l": 0,
+            "n": 8,
+            "emp": 1.0,
+            "bt": 0.9829
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7493
+          },
+          "claude-code": null
+        }
+      }
+    },
+    "self_hosted_trust_90": {
+      "lambda": 0.08,
+      "half_life_days": 90.0,
+      "sample_counts": {
+        "raw_quotes": 9,
+        "net_votes": 9,
+        "unique_authors": 8,
+        "effective_weight": 2.5784
+      },
+      "diagnostics": {
+        "converged": true,
+        "strongly_connected": false,
+        "grad_inf_norm": 1.3877787807814457e-16,
+        "beta_sum": 0.0,
+        "mcfadden_r2": 0.91841,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 1000,
+      "beta_by_id": {
+        "openclaw": -1.766967,
+        "hermes": 0.521735,
+        "claude-code": 1.245233
+      },
+      "elo_by_id": {
+        "openclaw": 1193.05,
+        "hermes": 1590.63,
+        "claude-code": 1716.32
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code (DIY)",
+          "beta": 1.245233,
+          "elo": 1716.32,
+          "elo_ci_low": 1685.09,
+          "elo_ci_high": 1776.3,
+          "elo_se_fisher": 326.13,
+          "prob_rank_1": 1.0,
+          "raw_n": 8,
+          "authors_n": 8,
+          "weighted_wins": 2.1251,
+          "weighted_losses": 0.0,
+          "weighted_n": 2.1251,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "hermes",
+          "label": "Hermes Agent",
+          "beta": 0.521735,
+          "elo": 1590.63,
+          "elo_ci_low": 1500.0,
+          "elo_ci_high": 1654.85,
+          "elo_se_fisher": 388.76,
+          "prob_rank_1": 0.0,
+          "raw_n": 1,
+          "authors_n": 1,
+          "weighted_wins": 0.4534,
+          "weighted_losses": 0.0,
+          "weighted_n": 0.4534,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "openclaw",
+          "label": "OpenClaw",
+          "beta": -1.766967,
+          "elo": 1193.05,
+          "elo_ci_low": 1138.45,
+          "elo_ci_high": 1298.35,
+          "elo_se_fisher": 276.79,
+          "prob_rank_1": 0.0,
+          "raw_n": 9,
+          "authors_n": 8,
+          "weighted_wins": 0.0,
+          "weighted_losses": 2.5784,
+          "weighted_n": 2.5784,
+          "win_rate": 0.0
+        }
+      ],
+      "h2h": {
+        "openclaw": {
+          "openclaw": null,
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0921
+          },
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 8,
+            "n": 8,
+            "emp": 0.0,
+            "bt": 0.0469
+          }
+        },
+        "hermes": {
+          "openclaw": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9079
+          },
+          "hermes": null,
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3266
+          }
+        },
+        "claude-code": {
+          "openclaw": {
+            "w": 8,
+            "t": 0,
+            "l": 0,
+            "n": 8,
+            "emp": 1.0,
+            "bt": 0.9531
+          },
+          "hermes": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6734
+          },
+          "claude-code": null
+        }
+      }
+    }
+  }
+}

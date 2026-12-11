@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent verifier for the HN-only 3-category Anecdata Arena (LLMs, Agent Harnesses, Languages).
+"""Independent verifier for the HN-only 4-category Anecdata Arena (LLMs, Agent Harnesses, Personal Agents, Languages).
 
 Audits:
   1. 100% HN provenance against evidence/hn_raw.jsonl (matching objectID, URL, author, date, verbatim quote substring)
@@ -32,6 +32,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 ELO_BASE = 1500.0
 ELO_SCALE = 400.0 / math.log(10.0)
 T_REF_TS = datetime(2026, 12, 8, 23, 59, 59, tzinfo=timezone.utc).timestamp()
+PERSONAL_T_REF_TS = datetime(2026, 12, 11, 23, 59, 59, tzinfo=timezone.utc).timestamp()
 
 ARENA_SPECS: dict[str, dict[str, Any]] = {
     "llm": {
@@ -69,6 +70,25 @@ ARENA_SPECS: dict[str, dict[str, Any]] = {
             "antigravity": [r"\bimport\s+antigravity\b", r"\bxkcd\b"],
             "cursor": [r"\bsql\s+cursor\b", r"\bmouse\s+cursor\b"],
             "windsurf": [r"\bwindsurfing\b", r"\bsurfboard\b"],
+        },
+    },
+    "personal": {
+        "entities": ["dots", "duet", "grokbot", "muse", "openclaw", "hermes", "claude-code"],
+        "launch_dates": {
+            "claude-code": "2026-01-01",
+            "openclaw": "2026-01-25",
+            "hermes": "2026-02-25",
+            "grokbot": "2026-08-11",
+            "muse": "2026-09-08",
+            "dots": "2026-09-29",
+            "duet": "2026-10-21",
+        },
+        "red_flags": {
+            "dots": [r"\bdot\s+product\b", r"\bconnect\s+the\s+dots\b", r"\becho\s+dot\b", r"\bdot-?com\b"],
+            "duet": [r"\bgoogle\s+duet\b", r"\bduet\s+display\b", r"\bmusical\s+duet\b"],
+            "muse": [r"\bmusescore\b", r"\bmuse\s+glimmer\b", r"\bmuse\s+spark\b", r"\bmuse\s+ember\b", r"\bmuse\s+wonder\b", r"\bmuse\s+code\b"],
+            "hermes": [r"\breact\s+native\b", r"\bjs\s+engine\b", r"\bbirkin\b", r"\bhermes\s+[234]\b"],
+            "grokbot": [r"\bnutrition\s+bot\b"],
         },
     },
     "lang": {
@@ -223,6 +243,9 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
             valid_llm = set(LLM_ECOSYSTEMS) | {"agnostic"}
             if r.get("llm_a") not in valid_llm or r.get("llm_b") not in valid_llm:
                 errors.append(f"[harness] {pid} bad llm_a/llm_b ({r.get('llm_a')}, {r.get('llm_b')})")
+        elif arena == "personal":
+            if r.get("criterion") not in ("overall", "capability", "polish", "trust"):
+                errors.append(f"[personal] {pid} bad criterion {r.get('criterion')}")
         elif arena == "lang":
             if r.get("criterion") not in ("overall", "velocity", "performance", "safety"):
                 errors.append(f"[lang] {pid} bad criterion {r.get('criterion')}")
@@ -253,6 +276,12 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
         report[f"{arena}_max_theta_se_180d"] = max_theta_se
         if max_theta_se > 1.0:
             errors.append(f"[harness] model halo max Fisher SE = {max_theta_se:.3f} > 1.0")
+    elif arena == "personal":
+        fit_blk = res_json["fits"]["all_all_inf"]
+        hl = None
+        for sub_k in ("managed_all_inf", "self_hosted_all_inf"):
+            if not res_json["fits"][sub_k]["diagnostics"]["strongly_connected"]:
+                errors.append(f"[personal] {sub_k} subgraph is NOT strongly connected!")
     else:
         fit_blk = res_json["fits"]["all_inf"]
         hl = None
@@ -274,11 +303,12 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
         ak = r["author"].strip().lower().lstrip("@")
         grouped[f"hn:{ak}:{m1}__vs__{m2}"].append(r)
 
+    t_ref = PERSONAL_T_REF_TS if arena == "personal" else T_REF_TS
     W = np.zeros((M, M), dtype=np.float64)
     for rows in grouped.values():
         m1, m2 = sorted((rows[0]["model_a"], rows[0]["model_b"]))
         i, j = idx_map[m1], idx_map[m2]
-        ws = [1.0 if hl is None else 2.0 ** (-max(0.0, (T_REF_TS - parse_ts(r["created_at"])) / 86400.0) / hl) for r in rows]
+        ws = [1.0 if hl is None else 2.0 ** (-max(0.0, (t_ref - parse_ts(r["created_at"])) / 86400.0) / hl) for r in rows]
         ys = [float(r["outcome"]) if r["model_a"] == m1 else (1.0 - float(r["outcome"])) for r in rows]
         gw = max(ws)
         ybar = sum(w * y for w, y in zip(ws, ys)) / sum(ws)
@@ -324,10 +354,13 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
         return
 
     parsed_data = json.loads(m_json.group(1))
-    for a_name in ("llm", "harness", "lang"):
+    for a_name in ("llm", "harness", "personal", "lang"):
         missing_st = sum(1 for p in parsed_data[a_name]["pairs"] if not isinstance(p.get("st"), str))
         if missing_st:
             report["errors"].append(f"Embedded HTML DATA.{a_name}.pairs has {missing_st} rows missing string 'st'")
+    for route in ("docs/llm/index.html", "docs/harness/index.html", "docs/personal/index.html", "docs/lang/index.html"):
+        if not (REPO_ROOT / route).exists():
+            report["errors"].append(f"Missing category route HTML: {route}")
     bad_llm_tags = sorted({p.get("tag") for p in parsed_data["llm"]["pairs"] if p.get("tag") not in VALID_LLM_AXES})
     if bad_llm_tags:
         report["errors"].append(f"Embedded HTML DATA.llm.pairs has invalid axis tags: {bad_llm_tags}")
@@ -360,6 +393,11 @@ const harAgg = buildWinMatrixJS(DATA.harness.pairs, DATA.harness.entities, 180);
 const harRaw = fitBTJS(harAgg.W, DATA.primary_lambda);
 const harAdj = fitHarnessJointJS(DATA.harness.pairs, DATA.harness.entities, DATA.harness.ecosystems, 180, DATA.primary_lambda, DATA.halo_lambda);
 
+const perAggInf = buildWinMatrixJS(DATA.personal.pairs, DATA.personal.entities, "inf");
+const perFitInf = fitBTJS(perAggInf.W, DATA.primary_lambda);
+const perAgg90 = buildWinMatrixJS(DATA.personal.pairs, DATA.personal.entities, 90);
+const perFit90 = fitBTJS(perAgg90.W, DATA.primary_lambda);
+
 const langAgg = buildWinMatrixJS(DATA.lang.pairs, DATA.lang.entities, "inf");
 const langFit = fitBTJS(langAgg.W, DATA.primary_lambda);
 
@@ -371,6 +409,8 @@ console.log(JSON.stringify({{
   har_adj_beta: harAdj.beta,
   har_adj_elo: harAdj.elo,
   har_theta: harAdj.theta,
+  per_inf_beta: perFitInf.beta,
+  per_90_beta: perFit90.beta,
   lang_beta: langFit.beta,
   lang_elo: langFit.elo,
 }}));
@@ -395,6 +435,12 @@ console.log(JSON.stringify({{
     py_har_raw_b = ba.fit_bt_newton(W_har, lam=ba.PRIMARY_LAMBDA)["beta"]
     py_har_adj = ba.fit_joint_harness_newton(ba._harness_group_arrays(har_rows, half_life_days=180.0))
 
+    per_rows = ba.load_hn_pairs(REPO_ROOT / "personal" / "data" / "pairs_hn.jsonl", ba.PERSONAL_MODELS, t_ref_ts=ba.PERSONAL_T_REF_TS)
+    W_per_inf, _, _ = ba.build_win_matrix(per_rows, ba.PERSONAL_MODELS, half_life_days=None)
+    py_per_inf_b = ba.fit_bt_newton(W_per_inf, lam=ba.PRIMARY_LAMBDA)["beta"]
+    W_per_90, _, _ = ba.build_win_matrix(per_rows, ba.PERSONAL_MODELS, half_life_days=90.0)
+    py_per_90_b = ba.fit_bt_newton(W_per_90, lam=ba.PRIMARY_LAMBDA)["beta"]
+
     lang_rows = ba.load_hn_pairs(REPO_ROOT / "lang" / "data" / "pairs_hn.jsonl", ba.LANG_MODELS)
     W_lang, _, _ = ba.build_win_matrix(lang_rows, ba.LANG_MODELS, half_life_days=None)
     py_lang_b = ba.fit_bt_newton(W_lang, lam=ba.PRIMARY_LAMBDA)["beta"]
@@ -403,6 +449,8 @@ console.log(JSON.stringify({{
     d_har_raw = float(np.max(np.abs(np.array(js_out["har_raw_beta"]) - py_har_raw_b)))
     d_har_adj = float(np.max(np.abs(np.array(js_out["har_adj_beta"]) - py_har_adj["beta"])))
     d_har_th = float(np.max(np.abs(np.array(js_out["har_theta"]) - py_har_adj["theta"])))
+    d_per_inf = float(np.max(np.abs(np.array(js_out["per_inf_beta"]) - py_per_inf_b)))
+    d_per_90 = float(np.max(np.abs(np.array(js_out["per_90_beta"]) - py_per_90_b)))
     d_lang = float(np.max(np.abs(np.array(js_out["lang_beta"]) - py_lang_b)))
 
     report["js_parity"] = {
@@ -410,11 +458,16 @@ console.log(JSON.stringify({{
         "harness_raw_180d_max_beta_diff": d_har_raw,
         "harness_adj_180d_max_beta_diff": d_har_adj,
         "harness_theta_180d_max_diff": d_har_th,
+        "personal_inf_max_beta_diff": d_per_inf,
+        "personal_90d_max_beta_diff": d_per_90,
         "lang_max_beta_diff": d_lang,
         "cdn_hits": len(cdn_hits),
         "html_bytes": len(txt),
     }
-    for k, v in [("llm", d_llm), ("harness_raw", d_har_raw), ("harness_adj", d_har_adj), ("harness_theta", d_har_th), ("lang", d_lang)]:
+    for k, v in [
+        ("llm", d_llm), ("harness_raw", d_har_raw), ("harness_adj", d_har_adj),
+        ("harness_theta", d_har_th), ("personal_inf", d_per_inf), ("personal_90d", d_per_90), ("lang", d_lang),
+    ]:
         if v > 1e-8:
             report["errors"].append(f"JS vs Python exact beta parity failed on {k}: {v:.3e} > 1e-8")
 
@@ -447,7 +500,7 @@ def audit_hygiene(report: dict[str, Any]) -> None:
             report["errors"].append(f"Non-HN file still present: {forbidden}")
     # Check relative links in READMEs
     missing_links = []
-    for rmd in [REPO_ROOT / "README.md", REPO_ROOT / "llm" / "README.md", REPO_ROOT / "harness" / "README.md", REPO_ROOT / "lang" / "README.md"]:
+    for rmd in [REPO_ROOT / "README.md", REPO_ROOT / "llm" / "README.md", REPO_ROOT / "harness" / "README.md", REPO_ROOT / "personal" / "README.md", REPO_ROOT / "lang" / "README.md"]:
         if not rmd.exists():
             report["errors"].append(f"Missing README: {rmd.relative_to(REPO_ROOT)}")
             continue
@@ -465,7 +518,7 @@ def audit_hygiene(report: dict[str, Any]) -> None:
 
 def main() -> int:
     report: dict[str, Any] = {"arenas": {}, "errors": []}
-    for arena in ("llm", "harness", "lang"):
+    for arena in ("llm", "harness", "personal", "lang"):
         audit_arena(arena, report)
     audit_html_and_js_parity(report)
     audit_hygiene(report)

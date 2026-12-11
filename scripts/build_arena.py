@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Unified HN-Only Anecdata Arena statistical pipeline & editorial HTML generator.
 
-Builds 3 independent HN-only arenas with domain-tailored statistical models:
-  1. llm/     — 10 Dec-2026 LLMs: Bradley-Terry + Two-Step 3-Factor (Quality, Speed, Cost) RUM
-  2. harness/ — 10 Coding Agent Harnesses: Exponential Time Decay + Model-Halo Conditional Logit
-  3. lang/    — 10 Programming Languages: Bradley-Terry + Criterion Slicing & Recency Decay
+Builds 4 independent HN-only arenas with domain-tailored statistical models:
+  1. llm/      — 10 Dec-2026 LLMs: Bradley-Terry + Two-Step 3-Factor (Quality, Speed, Cost) RUM
+  2. harness/  — 10 Coding Agent Harnesses: Exponential Time Decay + Model-Halo Conditional Logit
+  3. personal/ — 7 Personal / Always-On Agents: Criterion Slicing + Recency Decay + Deployment Views
+  4. lang/     — 10 Programming Languages: Bradley-Terry + Criterion Slicing & Recency Decay
 
 Outputs:
-  - {llm,harness,lang}/outputs/arena_results.json
-  - {llm,harness,lang}/outputs/arena_leaderboard.csv
-  - docs/index.html, docs/llm/index.html, docs/harness/index.html, docs/lang/index.html
+  - {llm,harness,personal,lang}/outputs/arena_results.json
+  - {llm,harness,personal,lang}/outputs/arena_leaderboard.csv
+  - docs/index.html, docs/{llm,harness,personal,lang}/index.html
 """
 
 from __future__ import annotations
@@ -41,9 +42,11 @@ MODEL_HALO_LAMBDA = 0.25
 BOOTSTRAP_B = 2000
 BOOTSTRAP_SEED = 20261208
 
-# Reference date for exponential time decay (2026-12-08 end of UTC day)
+# Reference date for exponential time decay (2026-12-08 end of UTC day for original 3 arenas; 2026-12-11 for Personal Agents)
 T_REF_ISO = "2026-12-08T23:59:59Z"
 T_REF_TS = datetime(2026, 12, 8, 23, 59, 59, tzinfo=timezone.utc).timestamp()
+PERSONAL_T_REF_ISO = "2026-12-11T23:59:59Z"
+PERSONAL_T_REF_TS = datetime(2026, 12, 11, 23, 59, 59, tzinfo=timezone.utc).timestamp()
 
 ANON_AUTHORS = {
     "", "[deleted]", "deleted", "[removed]", "removed",
@@ -180,6 +183,29 @@ LANG_META: dict[str, dict[str, Any]] = {
     "kotlin": {"label": "Kotlin", "short": "Kotlin", "sub": "JVM/Multiplatform · Static · GC"},
 }
 
+PERSONAL_MODELS = [
+    "dots",
+    "duet",
+    "grokbot",
+    "muse",
+    "openclaw",
+    "hermes",
+    "claude-code",
+]
+
+PERSONAL_MANAGED = ["dots", "duet", "grokbot", "muse"]
+PERSONAL_SELF_HOSTED = ["openclaw", "hermes", "claude-code"]
+
+PERSONAL_META: dict[str, dict[str, Any]] = {
+    "dots": {"label": "OpenAI Dots", "short": "Dots", "sub": "OpenAI · Managed Cloud · Always-on VM", "deployment": "managed", "launch": "2026-09-29"},
+    "duet": {"label": "Claude Duet", "short": "Duet", "sub": "Anthropic · Managed Cloud · Proactive", "deployment": "managed", "launch": "2026-10-21"},
+    "grokbot": {"label": "Grok Bot", "short": "Grok Bot", "sub": "xAI · Managed Cloud · Multi-bot VM", "deployment": "managed", "launch": "2026-08-11"},
+    "muse": {"label": "Meta Muse", "short": "Muse", "sub": "Meta · Managed Cloud · Consumer VM", "deployment": "managed", "launch": "2026-09-08"},
+    "openclaw": {"label": "OpenClaw", "short": "OpenClaw", "sub": "OSS · Self-Hosted · BYOK (ex-Clawdbot)", "deployment": "self_hosted", "launch": "2026-01-25"},
+    "hermes": {"label": "Hermes Agent", "short": "Hermes", "sub": "Nous Research · Self-Hosted OSS · BYOK", "deployment": "self_hosted", "launch": "2026-02-25"},
+    "claude-code": {"label": "Claude Code (DIY)", "short": "Claude Code", "sub": "Anthropic · DIY CLI · Cron / MCP", "deployment": "self_hosted", "launch": "2026-01-01"},
+}
+
 # Curated LLM axis -> (cost_w, lat_w, is_pure_quality)
 LLM_AXIS_WEIGHTS: dict[str, tuple[float, float, bool]] = {
     "quality": (0.0, 0.0, True),
@@ -212,7 +238,7 @@ def normalize_author(author: str, url: str) -> str:
     return s
 
 
-def load_hn_pairs(path: Path, entities: list[str]) -> list[dict[str, Any]]:
+def load_hn_pairs(path: Path, entities: list[str], t_ref_ts: float = T_REF_TS) -> list[dict[str, Any]]:
     ent_set = set(entities)
     rows: list[dict[str, Any]] = []
     seen_url_pair: set[tuple[str, str, str]] = set()
@@ -238,7 +264,7 @@ def load_hn_pairs(path: Path, entities: list[str]) -> list[dict[str, Any]]:
             seen_url_pair.add(key)
 
             ts = parse_iso_ts(obj["created_at"])
-            age_days = max(0.0, (T_REF_TS - ts) / 86400.0)
+            age_days = max(0.0, (t_ref_ts - ts) / 86400.0)
             ak = normalize_author(str(obj.get("author") or ""), url)
             rec = dict(obj)
             rec["outcome"] = outcome
@@ -1219,6 +1245,69 @@ def run_lang_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str,
 
 
 # ---------------------------------------------------------------------------
+# Arena 4: Personal Agents (HN-Only, Criterion Slicing + Recency + Deployment)
+# ---------------------------------------------------------------------------
+
+
+def run_personal_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    records = load_hn_pairs(REPO_ROOT / "personal" / "data" / "pairs_hn.jsonl", PERSONAL_MODELS, t_ref_ts=PERSONAL_T_REF_TS)
+    crit_counts = Counter(r.get("criterion", "overall") for r in records)
+
+    managed_set = set(PERSONAL_MANAGED)
+    self_set = set(PERSONAL_SELF_HOSTED)
+    managed_recs = [r for r in records if r["model_a"] in managed_set and r["model_b"] in managed_set]
+    self_recs = [r for r in records if r["model_a"] in self_set and r["model_b"] in self_set]
+    cross_n = len(records) - len(managed_recs) - len(self_recs)
+
+    dep_specs: list[tuple[str, list[str], list[dict[str, Any]]]] = [
+        ("all", PERSONAL_MODELS, records),
+        ("managed", PERSONAL_MANAGED, managed_recs),
+        ("self_hosted", PERSONAL_SELF_HOSTED, self_recs),
+    ]
+    hl_specs: list[tuple[str, float | None]] = [("inf", None), ("90", 90.0)]
+    crit_specs = ("all", "capability", "polish", "trust")
+
+    fits: dict[str, Any] = {}
+    seed_i = 0
+    for dep_key, dep_ents, dep_recs in dep_specs:
+        for crit in crit_specs:
+            sub = dep_recs if crit == "all" else [r for r in dep_recs if r.get("criterion") == crit]
+            lam = PRIMARY_LAMBDA if crit == "all" else SUBSET_LAMBDA
+            for hl_key, hl_val in hl_specs:
+                seed_i += 1
+                is_primary = (dep_key == "all" and crit == "all" and hl_key == "inf")
+                b_runs = B if is_primary else min(B, 1000)
+                fits[f"{dep_key}_{crit}_{hl_key}"] = serialize_bt_fit(
+                    sub, dep_ents, PERSONAL_META,
+                    lam=lam, half_life_days=hl_val, B=b_runs,
+                    seed=BOOTSTRAP_SEED + 700 + seed_i * 11,
+                    check_unpenalized=(crit == "all" and hl_key == "inf"),
+                )
+
+    dates = sorted(str(r["created_at"])[:10] for r in records)
+    res = {
+        "arena": "personal",
+        "title": "Personal Agents",
+        "window": [dates[0], dates[-1]],
+        "t_ref": PERSONAL_T_REF_ISO,
+        "entities": PERSONAL_MODELS,
+        "deployments": {
+            "managed": PERSONAL_MANAGED,
+            "self_hosted": PERSONAL_SELF_HOSTED,
+        },
+        "deployment_counts": {
+            "managed_within": len(managed_recs),
+            "self_hosted_within": len(self_recs),
+            "cross_tier": cross_n,
+        },
+        "meta": PERSONAL_META,
+        "criterion_counts": dict(sorted(crit_counts.items())),
+        "fits": fits,
+    }
+    return res, records
+
+
+# ---------------------------------------------------------------------------
 # CSV & JSON Writers
 # ---------------------------------------------------------------------------
 
@@ -1226,6 +1315,7 @@ def run_lang_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str,
 def write_arena_outputs(
     llm_res: dict[str, Any],
     harness_res: dict[str, Any],
+    personal_res: dict[str, Any],
     lang_res: dict[str, Any],
 ) -> None:
     # 1. LLM
@@ -1287,7 +1377,34 @@ def write_arena_outputs(
                 "raw_quotes_n": r["raw_n"], "unique_authors_n": r["authors_n"], "win_rate": r["win_rate"],
             })
 
-    # 3. Languages
+    # 3. Personal Agents
+    per_out = REPO_ROOT / "personal" / "outputs"
+    per_out.mkdir(parents=True, exist_ok=True)
+    (per_out / "arena_results.json").write_text(json.dumps(personal_res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    with (per_out / "arena_leaderboard.csv").open("w", encoding="utf-8", newline="") as fh:
+        cols = [
+            "rank", "agent_id", "label", "deployment", "all_elo", "elo_ci_low", "elo_ci_high",
+            "recent_90d_elo", "tier_only_elo", "capability_elo", "polish_elo", "trust_elo",
+            "raw_quotes_n", "unique_authors_n", "win_rate",
+        ]
+        w = csv.DictWriter(fh, fieldnames=cols)
+        w.writeheader()
+        f_all = personal_res["fits"]["all_all_inf"]
+        for r in f_all["leaderboard"]:
+            aid = r["id"]
+            dep = PERSONAL_META[aid]["deployment"]
+            w.writerow({
+                "rank": r["rank"], "agent_id": aid, "label": r["label"], "deployment": dep,
+                "all_elo": r["elo"], "elo_ci_low": r["elo_ci_low"], "elo_ci_high": r["elo_ci_high"],
+                "recent_90d_elo": personal_res["fits"]["all_all_90"]["elo_by_id"][aid],
+                "tier_only_elo": personal_res["fits"][f"{dep}_all_inf"]["elo_by_id"][aid],
+                "capability_elo": personal_res["fits"]["all_capability_inf"]["elo_by_id"][aid],
+                "polish_elo": personal_res["fits"]["all_polish_inf"]["elo_by_id"][aid],
+                "trust_elo": personal_res["fits"]["all_trust_inf"]["elo_by_id"][aid],
+                "raw_quotes_n": r["raw_n"], "unique_authors_n": r["authors_n"], "win_rate": r["win_rate"],
+            })
+
+    # 4. Languages
     lang_out = REPO_ROOT / "lang" / "outputs"
     lang_out.mkdir(parents=True, exist_ok=True)
     (lang_out / "arena_results.json").write_text(json.dumps(lang_res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -1363,6 +1480,7 @@ def _lean_pair_lang(r: dict[str, Any]) -> dict[str, Any]:
 def render_editorial_html(
     llm_res: dict[str, Any], llm_rows: list[dict[str, Any]],
     harness_res: dict[str, Any], harness_rows: list[dict[str, Any]],
+    personal_res: dict[str, Any], personal_rows: list[dict[str, Any]],
     lang_res: dict[str, Any], lang_rows: list[dict[str, Any]],
     initial_arena: str = "llm",
 ) -> str:
@@ -1376,6 +1494,7 @@ def render_editorial_html(
         "halo_lambda": MODEL_HALO_LAMBDA,
         "llm": {**llm_res, "pairs": [_lean_pair_llm(r) for r in llm_rows]},
         "harness": {**harness_res, "pairs": [_lean_pair_harness(r) for r in harness_rows]},
+        "personal": {**personal_res, "pairs": [_lean_pair_lang(r) for r in personal_rows]},
         "lang": {**lang_res, "pairs": [_lean_pair_lang(r) for r in lang_rows]},
     }
     embedded = _safe_json(payload)
@@ -1940,6 +2059,7 @@ def render_editorial_html(
   <nav class="arena-tabs" role="tablist" aria-label="Product categories">
     <button class="arena-tab" data-arena="llm" role="tab">LLMs<span class="tab-count" id="tc-llm"></span></button>
     <button class="arena-tab" data-arena="harness" role="tab">Agent Harnesses<span class="tab-count" id="tc-harness"></span></button>
+    <button class="arena-tab" data-arena="personal" role="tab">Personal Agents<span class="tab-count" id="tc-personal"></span></button>
     <button class="arena-tab" data-arena="lang" role="tab">Programming Languages<span class="tab-count" id="tc-lang"></span></button>
   </nav>
 
@@ -2252,6 +2372,9 @@ def render_editorial_html(
     llmSpeeds: Object.fromEntries(DATA.llm.entities.map(m => [m, DATA.llm.meta[m].speed_tps])),
     harnessMode: "model_adjusted",
     harnessHL: "180",
+    personalDep: "all",
+    personalCrit: "all",
+    personalHL: "inf",
     langCrit: "all",
     langHL: "inf",
     filterEntity: "all",
@@ -2278,6 +2401,7 @@ def render_editorial_html(
   const TAG_LABELS = {{
     llm: {{ quality: "Pure Quality", speed: "Speed", cost: "Cost", speed_and_cost: "Speed + Cost" }},
     harness: {{ same_model: "Same-model", harness_ux: "Harness UX", bundled: "Bundled" }},
+    personal: {{ overall: "Overall", capability: "Capability", polish: "Setup & Polish", trust: "Privacy & Trust" }},
     lang: {{ overall: "Overall", velocity: "Velocity", performance: "Performance", safety: "Safety" }},
   }};
 
@@ -2418,6 +2542,49 @@ def render_editorial_html(
       return {{
         rows, h2h: fit.h2h,
         corpusLine: `${{d.fits.raw_bundled.inf.sample_counts.raw_quotes}} HN comparisons (${{d.scope_counts.same_model || 0}} same-model · ${{d.scope_counts.harness_ux || 0}} harness-UX · ${{d.scope_counts.bundled || 0}} bundled) · ${{d.fits.raw_bundled.inf.sample_counts.unique_authors}} authors · ${{d.window[0]}} → ${{d.window[1]}} · ${{hlTxt}}`,
+        note,
+      }};
+    }}
+
+    if (A === "personal") {{
+      const d = DATA.personal;
+      const dep = state.personalDep;
+      const crit = state.personalCrit;
+      const hl = state.personalHL;
+      const key = `${{dep}}_${{crit}}_${{hl}}`;
+      const fit = d.fits[key];
+      const baseFit = d.fits[`all_all_${{hl}}`];
+      const baseRank = Object.fromEntries(baseFit.leaderboard.map(r => [r.id, r.rank]));
+      const baseElo = baseFit.elo_by_id;
+      const showGhost = (crit !== "all" || dep !== "all");
+      const capFit = d.fits[`${{dep}}_capability_${{hl}}`];
+      const polFit = d.fits[`${{dep}}_polish_${{hl}}`];
+      const truFit = d.fits[`${{dep}}_trust_${{hl}}`];
+      const capObs = Object.fromEntries(capFit.leaderboard.map(x => [x.id, x.raw_n > 0 ? capFit.elo_by_id[x.id] : null]));
+      const polObs = Object.fromEntries(polFit.leaderboard.map(x => [x.id, x.raw_n > 0 ? polFit.elo_by_id[x.id] : null]));
+      const truObs = Object.fromEntries(truFit.leaderboard.map(x => [x.id, x.raw_n > 0 ? truFit.elo_by_id[x.id] : null]));
+
+      const rows = fit.leaderboard.map(r => ({{
+        id: r.id, label: r.label, sub: d.meta[r.id].sub,
+        deployment: d.meta[r.id].deployment,
+        observed: r.raw_n > 0,
+        elo: r.elo, lo: r.elo_ci_low, hi: r.elo_ci_high,
+        baseElo: baseElo[r.id], baseRank: baseRank[r.id],
+        cap: capObs[r.id], pol: polObs[r.id], tru: truObs[r.id],
+        rawN: r.raw_n, authN: r.authors_n, winRate: r.win_rate, showGhost: showGhost && r.raw_n > 0,
+      }}));
+      const critMap = {{ all: "all criteria", capability: "Capability & Autonomy", polish: "Setup & Polish", trust: "Privacy & Trust" }};
+      const depMap = {{ all: "all 7 contenders", managed: "Managed Cloud only (Dots, Duet, Grok Bot, Muse)", self_hosted: "Self-Hosted / DIY only (OpenClaw, Hermes, Claude Code)" }};
+      const hlTxt = hl === "inf" ? "all 2026" : "90-day half-life";
+      let note;
+      if (dep === "all" && crit === "all") {{
+        note = `Unified Bradley-Terry across all 7 personal / always-on agents (R²=${{fit.diagnostics.mcfadden_r2.toFixed(3)}}, λ=${{fit.lambda}}, ${{hlTxt}}). Slice by <strong>Deployment</strong> to isolate within-tier Managed Cloud vs Self-Hosted battles, or by <strong>Criterion</strong> to compare Capability, Setup &amp; Polish, and Privacy &amp; Trust.`;
+      }} else {{
+        note = `Filtered strictly to <strong>${{depMap[dep]}}</strong> · <strong>${{critMap[crit]}}</strong> (n=${{fit.sample_counts.raw_quotes}}, λ=${{fit.lambda}}, ${{hlTxt}}). Open circles show Unified All-7 All-Criteria Elo.`;
+      }}
+      return {{
+        rows, h2h: fit.h2h,
+        corpusLine: `${{d.fits.all_all_inf.sample_counts.raw_quotes}} HN comparisons (${{d.deployment_counts.managed_within}} managed · ${{d.deployment_counts.self_hosted_within}} self-hosted · ${{d.deployment_counts.cross_tier}} cross-tier) · ${{d.fits.all_all_inf.sample_counts.unique_authors}} authors · ${{d.window[0]}} → ${{d.window[1]}} · showing ${{fit.sample_counts.raw_quotes}} quotes`,
         note,
       }};
     }}
@@ -2573,6 +2740,45 @@ def render_editorial_html(
       return;
     }}
 
+    if (state.arena === "personal") {{
+      const deps = [
+        ["all", "All (7)"],
+        ["managed", "Managed Cloud (4)"],
+        ["self_hosted", "Self-Hosted / DIY (3)"],
+      ];
+      const crits = [
+        ["all", "All Criteria"],
+        ["capability", "Capability"],
+        ["polish", "Setup & Polish"],
+        ["trust", "Privacy & Trust"],
+      ];
+      const wins = [["inf", "All 2026"], ["90", "3m Decay (90d)"]];
+      strip.innerHTML = `
+        <div class="knob-group">
+          <span class="knob-label">Deployment</span>
+          <div class="seg">${{deps.map(([k, l]) => `<button data-p-dep="${{k}}" class="${{state.personalDep === k ? "active" : ""}}">${{l}}</button>`).join("")}}</div>
+        </div>
+        <div class="knob-group">
+          <span class="knob-label">Criterion</span>
+          <div class="seg">${{crits.map(([k, l]) => `<button data-p-crit="${{k}}" class="${{state.personalCrit === k ? "active" : ""}}">${{l}}</button>`).join("")}}</div>
+        </div>
+        <div class="knob-group">
+          <span class="knob-label">Window</span>
+          <div class="seg">${{wins.map(([k, l]) => `<button data-p-hl="${{k}}" class="${{state.personalHL === k ? "active" : ""}}">${{l}}</button>`).join("")}}</div>
+        </div>
+      `;
+      strip.querySelectorAll("[data-p-dep]").forEach(b => b.addEventListener("click", () => {{
+        state.personalDep = b.dataset.pDep;
+        state.filterEntity = "all";
+        state.filterPair = null;
+        state.evPage = 1;
+        renderAll();
+      }}));
+      strip.querySelectorAll("[data-p-crit]").forEach(b => b.addEventListener("click", () => {{ state.personalCrit = b.dataset.pCrit; renderAll(); }}));
+      strip.querySelectorAll("[data-p-hl]").forEach(b => b.addEventListener("click", () => {{ state.personalHL = b.dataset.pHl; renderAll(); }}));
+      return;
+    }}
+
     const crits = [
       ["all", "All Criteria"],
       ["velocity", "Velocity & Ergonomics"],
@@ -2649,6 +2855,37 @@ def render_editorial_html(
           <td class="num"><span class="elo-main">${{r.elo.toFixed(0)}}</span>${{ciTxt}}</td>
           <td class="num"><span class="${{dCls}}">${{dStr}}</span></td>
           <td class="num">${{makeSparklineSVG(r.traj)}}</td>
+          <td class="num">${{r.rawN}} <span class="name-sub">/ ${{r.authN}}</span></td>
+        </tr>`;
+      }}).join("");
+    }} else if (state.arena === "personal") {{
+      thead.innerHTML = `<tr><th>#</th><th>Agent</th>${{scaleHead}}<th class="num">Elo</th><th class="num">Cap / Pol / Trust</th><th class="num">Win %</th><th class="num">Quotes</th></tr>`;
+      const fmtOpt = v => (v !== null && Number.isFinite(v)) ? v.toFixed(0) : "—";
+      let obsRk = 0;
+      tbody.innerHTML = rows.map(r => {{
+        const act = state.filterEntity === r.id ? "row-active" : "";
+        if (r.observed === false) {{
+          return `<tr class="${{act}}" style="opacity:0.48;" data-row-id="${{r.id}}">
+            <td class="rank-cell">—</td>
+            <td><div class="name-main">${{esc(r.label)}}</div><div class="name-sub">${{esc(r.sub)}}</div></td>
+            <td class="scale-col" style="font-size:11.5px;color:var(--subtle);text-align:center;">no quotes in slice</td>
+            <td class="num"><span class="name-sub">—</span></td>
+            <td class="num"><span class="split-triple">${{fmtOpt(r.cap)}}<span class="sep">/</span>${{fmtOpt(r.pol)}}<span class="sep">/</span>${{fmtOpt(r.tru)}}</span></td>
+            <td class="num">—</td>
+            <td class="num">0 <span class="name-sub">/ 0</span></td>
+          </tr>`;
+        }}
+        obsRk += 1;
+        const shift = (r.showGhost && state.personalDep === "all") ? fmtShift(r.baseRank - obsRk) : "";
+        const ciTxt = (Number.isFinite(r.lo) && Number.isFinite(r.hi)) ? `<span class="elo-ci">[${{r.lo.toFixed(0)}}, ${{r.hi.toFixed(0)}}]</span>` : "";
+        const wr = r.winRate !== null ? `${{(100 * r.winRate).toFixed(0)}}%` : "—";
+        return `<tr class="${{act}}" data-row-id="${{r.id}}">
+          <td class="rank-cell">${{String(obsRk).padStart(2, "0")}}${{shift}}</td>
+          <td><div class="name-main">${{esc(r.label)}}</div><div class="name-sub">${{esc(r.sub)}}</div></td>
+          <td class="scale-col">${{makeScaleSVG(r.elo, r.lo, r.hi, r.baseElo, minE, maxE, r.showGhost)}}</td>
+          <td class="num"><span class="elo-main">${{r.elo.toFixed(0)}}</span>${{ciTxt}}</td>
+          <td class="num"><span class="split-triple">${{fmtOpt(r.cap)}}<span class="sep">/</span>${{fmtOpt(r.pol)}}<span class="sep">/</span>${{fmtOpt(r.tru)}}</span></td>
+          <td class="num">${{wr}}</td>
           <td class="num">${{r.rawN}} <span class="name-sub">/ ${{r.authN}}</span></td>
         </tr>`;
       }}).join("");
@@ -2757,7 +2994,8 @@ def render_editorial_html(
     const tagMap = TAG_LABELS[state.arena];
 
     const bar = document.getElementById("ev-bar");
-    const entOpts = `<option value="all">All contenders</option>` + d.entities.map(e => `<option value="${{e}}" ${{state.filterEntity === e ? "selected" : ""}}>${{esc(meta[e].label)}}</option>`).join("");
+    const activeEnts = (state.arena === "personal" && state.personalDep !== "all") ? d.deployments[state.personalDep] : d.entities;
+    const entOpts = `<option value="all">All contenders</option>` + activeEnts.map(e => `<option value="${{e}}" ${{state.filterEntity === e ? "selected" : ""}}>${{esc(meta[e].label)}}</option>`).join("");
     const tagOpts = `<option value="all">All tags</option>` + Object.entries(tagMap).map(([k, l]) => `<option value="${{k}}" ${{state.filterTag === k ? "selected" : ""}}>${{esc(l)}}</option>`).join("");
     const pairChip = state.filterPair
       ? `<span class="ev-chip">${{esc(meta[state.filterPair[0]].short)}} vs ${{esc(meta[state.filterPair[1]].short)}} <button class="link-btn" id="clear-pair" style="text-decoration:none;color:var(--ink);">×</button></span>`
@@ -2786,6 +3024,10 @@ def render_editorial_html(
     const q = state.filterSearch.trim().toLowerCase();
 
     const filtered = d.pairs.filter(r => {{
+      if (state.arena === "personal" && state.personalDep !== "all") {{
+        const depSet = new Set(d.deployments[state.personalDep]);
+        if (!depSet.has(r.a) || !depSet.has(r.b)) return false;
+      }}
       if (state.filterPair) {{
         const [a, b] = state.filterPair;
         if (!((r.a === a && r.b === b) || (r.a === b && r.b === a))) return false;
@@ -2905,6 +3147,13 @@ def render_editorial_html(
         <p><strong>Time-Decayed Bradley-Terry:</strong> Agent harnesses evolve rapidly, so each HN quote at age <code>Δt</code> days (relative to <code>2026-12-08</code>) receives exponential weight <code>w(Δt) = 2^(−Δt / τ)</code> across half-lives <code>τ ∈ {{90d, 180d, 365d, ∞}}</code>. Multi-comment author-pair groups collapse to a single net vote weighted by their most recent comparison.</p>
         <p><strong>De-confounding Model Preference:</strong> First-party harnesses (Claude Code, Codex, Antigravity) are tightly coupled to Anthropic, OpenAI, and Google models, while BYOK/multi-model harnesses (Pi, OpenCode, Cursor, Windsurf, Aider, Cline, Copilot) act as experimental bridges. Each quote is tagged as <code>same_model</code> (<code>n=${{d.scope_counts.same_model || 0}}</code>), <code>harness_ux</code> (<code>n=${{d.scope_counts.harness_ux || 0}}</code>), or <code>bundled</code> (<code>n=${{d.scope_counts.bundled || 0}}</code>). The <strong>Model-Adjusted</strong> view fits a joint 14-parameter Conditional Logit <code>P(a ≻ b) = σ((β_a − β_b) + I_bundled·(θ_llm(a) − θ_llm(b)))</code> with ridge <code>λ_β=0.02, λ_θ=0.25</code> against a model-agnostic zero reference, separating pure harness preference <code>β</code> from bundled-model halo <code>θ</code> (at current half-life: ${{d.ecosystems.map(e => `<code>${{e}}=${{mh[e].elo >= 0 ? "+" : ""}}${{mh[e].elo.toFixed(0)}} Elo</code>`).join(", ")}}). The <strong>Same-Model / UX Only</strong> toggle provides a fully non-parametric check dropping all bundled quotes.</p>
       `;
+    }} else if (state.arena === "personal") {{
+      const d = DATA.personal;
+      const f = d.fits.all_all_inf;
+      el.innerHTML = `
+        <p><strong>Corpus &amp; Scope:</strong> <code>n=${{f.sample_counts.raw_quotes}}</code> hands-on Hacker News comparisons of 7 personal / always-on AI agents (<code>${{f.sample_counts.unique_authors}}</code> authors, <code>${{d.window[0]}} → ${{d.window[1]}}</code>), author-pair deduplicated to <code>${{f.sample_counts.net_votes}}</code> net votes across all <code>21/21</code> unordered pairs. Covers the 4 managed cloud agents (OpenAI Dots, Claude Duet, Grok Bot, Meta Muse) alongside the 3 most prominent HN self-hosted / DIY alternatives (OpenClaw, Hermes Agent, Claude Code DIY). Note that Claude Duet exited waitlist preview on <code>2026-12-10</code>, so its early-adopter sample (<code>n=${{f.leaderboard.find(x => x.id === "duet").raw_n}}</code>) carries wider confidence intervals.</p>
+        <p><strong>Slicing &amp; Deployment Views:</strong> Each quote is tagged by its primary driver: Capability &amp; Autonomy (<code>n=${{d.criterion_counts.capability || 0}}</code>), Setup &amp; Polish (<code>n=${{d.criterion_counts.polish || 0}}</code>), Privacy &amp; Trust (<code>n=${{d.criterion_counts.trust || 0}}</code>), or Overall (<code>n=${{d.criterion_counts.overall || 0}}</code>). Penalized Bradley-Terry MLE (<code>λ=0.02</code> all-criteria, <code>λ=0.08</code> per criterion slice) with <code>B=2,000</code> author-clustered bootstrap CIs, optional 90-day exponential recency decay (relative to <code>2026-12-11</code>), and strict within-tier Managed Cloud (<code>n=${{d.deployment_counts.managed_within}}</code>) vs Self-Hosted / DIY (<code>n=${{d.deployment_counts.self_hosted_within}}</code>) subgraphs.</p>
+      `;
     }} else {{
       const d = DATA.lang;
       const f = d.fits.all_inf;
@@ -2918,6 +3167,7 @@ def render_editorial_html(
   function renderAll() {{
     document.getElementById("tc-llm").textContent = DATA.llm.observed.sample_counts.raw_quotes;
     document.getElementById("tc-harness").textContent = DATA.harness.fits.raw_bundled.inf.sample_counts.raw_quotes;
+    document.getElementById("tc-personal").textContent = DATA.personal.fits.all_all_inf.sample_counts.raw_quotes;
     document.getElementById("tc-lang").textContent = DATA.lang.fits.all_inf.sample_counts.raw_quotes;
     document.querySelectorAll(".arena-tab").forEach(t => {{
       const act = t.dataset.arena === state.arena;
@@ -2947,9 +3197,10 @@ def render_editorial_html(
   document.getElementById("ev-next").addEventListener("click", () => {{ state.evPage++; renderEvidenceList(); }});
 
   // Respect URL hash on initial load & hashchange
+  const VALID_ARENAS = new Set(["llm", "harness", "personal", "lang"]);
   function syncFromHash() {{
     const h = (window.location.hash || "").replace("#", "");
-    if ((h === "llm" || h === "harness" || h === "lang") && h !== state.arena) {{
+    if (VALID_ARENAS.has(h) && h !== state.arena) {{
       state.arena = h;
       state.filterEntity = "all";
       state.filterPair = null;
@@ -2960,7 +3211,7 @@ def render_editorial_html(
     }}
   }}
   const h0 = (window.location.hash || "").replace("#", "");
-  if (h0 === "llm" || h0 === "harness" || h0 === "lang") state.arena = h0;
+  if (VALID_ARENAS.has(h0)) state.arena = h0;
   if (typeof window.addEventListener === "function") window.addEventListener("hashchange", syncFromHash);
 
   // Export solvers for Node parity audit
@@ -2975,38 +3226,48 @@ def render_editorial_html(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build HN-only 3-category Anecdata Arena.")
+    parser = argparse.ArgumentParser(description="Build HN-only 4-category Anecdata Arena.")
     parser.add_argument("--bootstrap-b", type=int, default=BOOTSTRAP_B, help="Bootstrap resamples (default 2000).")
     args = parser.parse_args()
 
-    print("[1/4] Fitting LLM Arena (HN-only, 3 axes: Quality · Speed · Cost)...")
+    print("[1/5] Fitting LLM Arena (HN-only, 3 axes: Quality · Speed · Cost)...")
     llm_res, llm_rows = run_llm_arena(B=args.bootstrap_b)
     print(f"  LLMs: {len(llm_rows)} HN quotes, pure={llm_res['rum_3factor']['pure_quality_n']}, "
           f"gamma_cost={llm_res['rum_3factor']['gamma_cost']:+.3f} (p={llm_res['rum_3factor']['lr_cost_p']:.1e}), "
           f"gamma_lat={llm_res['rum_3factor']['gamma_lat']:+.3f} (p={llm_res['rum_3factor']['lr_lat_p']:.1e})")
 
-    print("[2/4] Fitting Agent Harness Arena (HN-only, Time Decay + Model-Halo Conditional Logit)...")
+    print("[2/5] Fitting Agent Harness Arena (HN-only, Time Decay + Model-Halo Conditional Logit)...")
     harness_res, harness_rows = run_harness_arena(B=args.bootstrap_b)
     adj180 = harness_res["fits"]["model_adjusted"]["180"]
     print(f"  Harnesses: {len(harness_rows)} HN quotes, scopes={harness_res['scope_counts']}, "
           f"180d halo={ {k: v['elo'] for k, v in adj180['model_halo'].items()} }")
 
-    print("[3/4] Fitting Programming Languages Arena (HN-only, Criterion Slicing + Recency)...")
+    print("[3/5] Fitting Personal Agents Arena (HN-only, Criterion Slicing + Recency + Deployment)...")
+    personal_res, personal_rows = run_personal_arena(B=args.bootstrap_b)
+    print(f"  Personal Agents: {len(personal_rows)} HN quotes, criteria={personal_res['criterion_counts']}, "
+          f"deployments={personal_res['deployment_counts']}")
+
+    print("[4/5] Fitting Programming Languages Arena (HN-only, Criterion Slicing + Recency)...")
     lang_res, lang_rows = run_lang_arena(B=args.bootstrap_b)
     print(f"  Languages: {len(lang_rows)} HN quotes, criteria={lang_res['criterion_counts']}")
 
-    print("[4/4] Writing CSV/JSON outputs and self-contained editorial HTML...")
-    write_arena_outputs(llm_res, harness_res, lang_res)
+    print("[5/5] Writing CSV/JSON outputs and self-contained editorial HTML...")
+    write_arena_outputs(llm_res, harness_res, personal_res, lang_res)
 
     targets = [
         (REPO_ROOT / "docs" / "index.html", "llm"),
         (REPO_ROOT / "docs" / "llm" / "index.html", "llm"),
         (REPO_ROOT / "docs" / "harness" / "index.html", "harness"),
+        (REPO_ROOT / "docs" / "personal" / "index.html", "personal"),
         (REPO_ROOT / "docs" / "lang" / "index.html", "lang"),
     ]
     for path, init_arena in targets:
         path.parent.mkdir(parents=True, exist_ok=True)
-        html_str = render_editorial_html(llm_res, llm_rows, harness_res, harness_rows, lang_res, lang_rows, initial_arena=init_arena)
+        html_str = render_editorial_html(
+            llm_res, llm_rows, harness_res, harness_rows,
+            personal_res, personal_rows, lang_res, lang_rows,
+            initial_arena=init_arena,
+        )
         path.write_text(html_str, encoding="utf-8", newline="\n")
         print(f"  wrote {path.relative_to(REPO_ROOT)} ({len(html_str):,} bytes)")
 

@@ -5,8 +5,8 @@
 Anecdata Arena harvests hands-on head-to-head comparisons strictly from organic Hacker News comments (`news.ycombinator.com/item?id=...`), caps every author at 1 net vote per contender pair, verifies 100% verbatim quote provenance against archived Algolia JSONL evidence, and fits domain-appropriate econometric models for each product category.
 
 - **Live Explorer (GitHub Pages):** **[https://spoj.github.io/anecdata-arena/](https://spoj.github.io/anecdata-arena/)**
-  - [LLMs](https://spoj.github.io/anecdata-arena/llm/) · [Agent Harnesses](https://spoj.github.io/anecdata-arena/harness/) · [Programming Languages](https://spoj.github.io/anecdata-arena/lang/)
-- **Category Reports:** [llm/README.md](llm/README.md) · [harness/README.md](harness/README.md) · [lang/README.md](lang/README.md)
+  - [LLMs](https://spoj.github.io/anecdata-arena/llm/) · [Agent Harnesses](https://spoj.github.io/anecdata-arena/harness/) · [Personal Agents](https://spoj.github.io/anecdata-arena/personal/) · [Programming Languages](https://spoj.github.io/anecdata-arena/lang/)
+- **Category Reports:** [llm/README.md](llm/README.md) · [harness/README.md](harness/README.md) · [personal/README.md](personal/README.md) · [lang/README.md](lang/README.md)
 
 ---
 
@@ -48,7 +48,23 @@ No artificial feature sub-axes. Combines **exponential recency decay** ($w(\Delt
 
 ---
 
-## 3. Programming Languages (`lang/` · 409 HN Comparisons · 266 Authors · Jan 2024–Dec 2026)
+## 3. Personal Agents (`personal/` · 149 HN Comparisons · 116 Authors · Jan–Dec 2026)
+
+Always-on personal AI agents comparing the 4 managed cloud platforms (**OpenAI Dots**, **Claude Duet**, **Grok Bot**, **Meta Muse**) against the 3 most prominent HN self-hosted / DIY alternatives (**OpenClaw**, **Hermes Agent**, **Claude Code (DIY)**), sliced by **Capability & Autonomy** (`n = 24`), **Setup & Polish** (`n = 41`), **Privacy & Trust** (`n = 18`), and **Overall** (`n = 66`), plus within-tier **Managed Cloud** (`n = 27`) vs **Self-Hosted / DIY** (`n = 88`) subgraphs and optional 90-day recency decay.
+
+| Rank | Agent | Tier | All-Criteria Elo (95% CI) | Capability | Polish | Trust | Tier-Only | Quotes |
+|---:|---|---|---:|---:|---:|---:|---:|---:|
+| 01 | **Grok Bot** | Managed | **1606.9** `[1475.4, 1767.3]` | 1427.4 | 1953.7 | 1051.8 | 1498.0 | 25 |
+| 02 | **Hermes Agent** | Self-Hosted | **1579.8** `[1490.6, 1682.2]` | 1615.7 | 1589.3 | 1892.6 | 1618.1 | 51 |
+| 03 | **OpenAI Dots** | Managed | **1566.0** `[1440.4, 1733.9]` | 1516.1 | 1640.2 | 1592.5 | 1571.8 | 26 |
+| 04 | **Claude Code (DIY)** | Self-Hosted | **1526.7** `[1415.8, 1642.6]` | 1494.0 | 1176.3 | 2064.2 | 1541.4 | 74 |
+| 05 | **Meta Muse** | Managed | **1503.4** `[1359.8, 1652.7]` | 1507.9 | 1849.0 | 1345.2 | 1490.1 | 20 |
+| 06 | **Claude Duet** | Managed | **1394.5** `[1058.7, 1570.3]` | 1341.7 | 1175.8 | 1081.6 | 1440.1 | 17 |
+| 07 | **OpenClaw** | Self-Hosted | **1322.7** `[1206.5, 1431.6]` | 1597.3 | 1115.7 | 1472.1 | 1340.5 | 85 |
+
+---
+
+## 4. Programming Languages (`lang/` · 409 HN Comparisons · 266 Authors · Jan 2024–Dec 2026)
 
 Hands-on HN language comparisons sliced by practitioner criterion: **Velocity & Ergonomics** (`n = 107`), **Safety & Maintainability** (`n = 98`), **Performance & Control** (`n = 21`), and **Overall** (`n = 183`).
 
@@ -70,7 +86,7 @@ Hands-on HN language comparisons sliced by practitioner criterion: **Velocity & 
 ## Reproducing & Verifying
 
 ```bash
-# Fit all 3 HN-only arenas and rebuild docs/ HTML
+# Fit all 4 HN-only arenas and rebuild docs/ HTML
 uv run --with numpy --with scipy python scripts/build_arena.py
 
 # Independent SciPy + provenance + Node.js numerical parity verification
