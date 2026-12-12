@@ -1,0 +1,396 @@
+"use strict";
+
+const el = id => document.getElementById(id);
+const DATA = JSON.parse(el("arena-data").textContent);
+const start = document.documentElement.dataset.start;
+const pageSize = 8;
+const names = {llm: "Model", harness: "Harness", personal: "Agent", lang: "Language"};
+const views = {
+  llm: {
+    all: ["All", "Each comparison counts once, whatever the reason for the verdict."],
+    quality: ["Quality", "Which model did better work, including when the author chose something else?"],
+    preference: ["Choice", "Which model did the author prefer, use by default or recommend?"],
+    speed: ["Speed", "Which responded or finished the work faster, according to the author?"],
+    cost: ["Cost", "Which cost less or went further on the author’s plan?"],
+  },
+  harness: {
+    adjusted: ["Adjusted", "All comparisons, adjusting for the model family bundled with each tool."],
+    all: ["As used", "How authors rated each tool with the model they used."],
+    same_model: ["Same model", "Only comparisons where both tools used the same model."],
+    harness_ux: ["Interface", "Comparisons of the tools’ workflows and interfaces, across models."],
+  },
+  personal: {
+    all: ["All", "All agent comparisons, including managed and self-hosted setups."],
+    capability: ["Capability", "Which agent could handle more of the work on its own?"],
+    polish: ["Setup", "Which agent was easier to set up and use?"],
+    trust: ["Trust", "Which agent did people trust with their data and accounts?"],
+  },
+  lang: {
+    all: ["All", "All comparisons, including general preferences and specific tradeoffs."],
+    velocity: ["Ease of use", "Which language made it easier to get work done?"],
+    performance: ["Performance", "Which gave better performance or more control over resources?"],
+    safety: ["Safety", "Which helped prevent mistakes and keep code maintainable?"],
+  },
+};
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[c]);
+}
+
+function count(n, unit) {
+  return `${n.toLocaleString("en-US")} ${unit}${n === 1 ? "" : "s"}`;
+}
+
+function range(low, high) {
+  return low === high ? String(low) : `${low}–${high}`;
+}
+
+function percentage(fraction) {
+  if (fraction > 0 && fraction < .005) return "<1%";
+  if (fraction > .995 && fraction < 1) return ">99%";
+  return `${Math.round(100 * fraction)}%`;
+}
+
+function hnLink(id, label) {
+  if (!/^\d+$/.test(id)) return escapeHTML(label);
+  return `<a href="https://news.ycombinator.com/item?id=${id}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)}</a>`;
+}
+
+// Use the selected question both for the ranking's evidence and the direct tally.
+// A missing or mixed judgment never inherits the original comparison's result.
+function viewPairs(arena, key) {
+  const pairs = DATA[arena].pairs;
+  if (key === "all" || key === "adjusted") return pairs;
+  if (arena !== "llm") return pairs.filter(r => r.tag === key);
+  const active = [];
+  for (const r of pairs) {
+    const answer = r.judgments[key];
+    if (answer === "tie" || answer === r.a || answer === r.b) {
+      active.push({...r, y: answer === "tie" ? .5 : Number(answer === r.a)});
+    }
+  }
+  return active;
+}
+
+function readRoute() {
+  const [category, requested, a, b] = window.location.hash.slice(1).split("/");
+  const arena = Object.hasOwn(DATA, category) ? category : start;
+  const group = DATA[arena];
+  const key = Object.hasOwn(group.views, requested) ? requested : Object.keys(group.views)[0];
+  const first = group.entities.includes(a) ? a : "";
+  const second = first && a !== b && group.entities.includes(b) ? b : "";
+  return {arena, key, first, second, page: 0, search: ""};
+}
+
+let state = readRoute();
+const group = () => DATA[state.arena];
+const current = () => group().views[state.key];
+const short = id => escapeHTML(group().meta[id].short);
+const label = id => escapeHTML(group().meta[id].label);
+
+function saveRoute() {
+  const parts = [state.arena];
+  if (state.first || state.key !== Object.keys(group().views)[0]) parts.push(state.key);
+  if (state.first) parts.push(state.first);
+  if (state.second) parts.push(state.second);
+  try {
+    history.replaceState(null, "", "#" + parts.join("/"));
+  } catch {
+    // Some local file viewers restrict history changes. Filtering still works.
+  }
+}
+
+function rankInterval(row, size) {
+  if (row.rank_low == null) return "—";
+  const at = n => (n - 1) * 100 / Math.max(1, size - 1);
+  const left = at(row.rank_low);
+  return `<span class="interval">
+    <span class="track" aria-hidden="true">
+      <span class="band" style="left:${left}%;width:${at(row.rank_high) - left}%"></span>
+      <span class="dot" style="left:${at(row.rank)}%"></span>
+    </span>
+    <span class="extent">${range(row.rank_low, row.rank_high)}</span>
+  </span>`;
+}
+
+function concentration(row) {
+  const n = row.largest_thread_n;
+  if (n <= row.raw_n / 2) return "";
+  const link = hnLink(row.largest_thread_id, "one thread");
+  if (row.threads_n === 1) {
+    return `<span class="caution">${count(n, "comparison")} from ${link}</span>`;
+  }
+  const without = row.rank_without_largest_thread;
+  const note = without == null || without === row.rank ? "" : ` · #${without} without it`;
+  return `<span class="caution">${n} of ${row.raw_n} from ${link}${note}</span>`;
+}
+
+function rankingRows(fit) {
+  const rows = fit.leaderboard.filter(r => r.rank != null);
+  return rows.map(row => {
+    const selected = row.id === state.first || row.id === state.second;
+    return `<tr class="${selected ? "selected" : ""}">
+      <td class="rank">${row.rank}</td>
+      <th scope="row" class="name">
+        <button type="button" class="read" data-id="${escapeHTML(row.id)}" aria-label="Read comparisons for ${label(row.id)}">${label(row.id)}</button>
+        ${concentration(row)}
+      </th>
+      <td class="count">${row.raw_n}</td>
+      <td class="authors">${row.authors_n}</td>
+      <td class="score">${Math.round(row.elo)}</td>
+      <td class="range">${rankInterval(row, rows.length)}</td>
+    </tr>`;
+  }).join("");
+}
+
+function methodText(fit) {
+  const stats = fit.sample_counts;
+  const specific = {
+    llm: "The All view keeps the original verdict for each comparison. We read each comment separately for quality, choice, speed and cost. A comment can answer several questions. Mixed or missing answers sit out that view. Only explicit ties count as ties.",
+    harness: "Recent comparisons count more. A vote loses half its weight every 180 days. The adjusted view estimates a separate effect for the model family in bundled comparisons. Same model and Interface use distinct sets of comments.",
+    personal: "All includes both managed and self-hosted agents. Each narrower view uses only comparisons tagged for that topic.",
+    lang: "All includes general preferences. Each narrower view uses only comparisons tagged for that topic.",
+  };
+  const draws = fit.bootstrap_B.toLocaleString("en-US");
+  const kept = fit.bootstrap_kept === fit.bootstrap_B ? "" :
+    ` We could rank the same field in ${fit.bootstrap_kept.toLocaleString("en-US")} of those resamples. Only those runs count here.`;
+  return `<p>${specific[state.arena]}</p>
+    <p>${count(stats.comments, "comment")} yielded ${count(stats.raw_quotes, "comparison")}. We average repeat judgments from one author about the same pair, leaving ${count(stats.net_votes, "vote")}. Ties split a vote.</p>
+    <p>Bradley–Terry gives more credit for beating a strong opponent. A small penalty keeps extreme scores in check. Elo is relative to this group. A model can rank above another through shared opponents, even when nobody compared them directly.</p>
+    <p>We sampled authors with replacement ${draws} times, keeping each author’s comparisons together.${kept} The range shows the middle 95% of those ranks. The first-place share measures how often the leader stayed first in these samples.</p>
+    <p>We also remove one discussion at a time and fit again. The table flags contenders whose comparisons mostly come from one thread. These checks measure stability within the selected comments. The selection and our reading of each comment can still affect the result.</p>`;
+}
+
+function renderRanking() {
+  const fit = current();
+  const stats = fit.sample_counts;
+  const first = fit.leaderboard.find(row => row.rank === 1);
+  const choices = views[state.arena];
+  document.title = `${group().title} · ${choices[state.key][0]} · Anecdata Arena`;
+  el("sample").textContent = [
+    count(stats.raw_quotes, "comparison"), count(stats.unique_authors, "author"), count(stats.threads, "thread"),
+  ].join(" · ");
+  el("headline").innerHTML = first && first.prob_rank_1 != null ?
+    `${label(first.id)} came first in <strong>${escapeHTML(percentage(first.prob_rank_1))}</strong> of author resamples.` :
+    "Too few linked comparisons for a stable ranking.";
+  el("question").textContent = choices[state.key][1];
+  el("column").textContent = names[state.arena];
+  el("leaders").innerHTML = rankingRows(fit);
+  const missing = fit.leaderboard.filter(r => !r.raw_n).map(r => label(r.id));
+  el("missing").hidden = !missing.length;
+  el("missing").innerHTML = missing.length ? `No comparisons in this view for ${missing.join(", ")}.` : "";
+  el("key").textContent = `Ranges cover the middle 95% of ranks in ${count(fit.bootstrap_kept, "resample")}. Select a name to read the comments.`;
+  el("method").innerHTML = methodText(fit);
+  for (const button of el("views").querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.view === state.key));
+  }
+}
+
+function renderFilters() {
+  const noun = names[state.arena].toLowerCase();
+  const option = id => `<option value="${escapeHTML(id)}">${label(id)}</option>`;
+  const entities = [...group().entities].sort((a, b) => group().meta[a].label.localeCompare(group().meta[b].label, "en"));
+  el("first").innerHTML = `<option value="">Any ${noun}</option>` + entities.map(option).join("");
+  el("first").value = state.first;
+  el("second").innerHTML = '<option value="">Any opponent</option>' +
+    entities.filter(id => id !== state.first).map(option).join("");
+  el("second").value = state.second;
+  el("second").disabled = !state.first;
+  el("search").value = state.search;
+}
+
+function selectedPairs() {
+  return viewPairs(state.arena, state.key).filter(r =>
+    (!state.first || r.a === state.first || r.b === state.first) &&
+    (!state.second || r.a === state.second || r.b === state.second)
+  );
+}
+
+function matchup(pairs) {
+  if (!state.first) return "";
+  if (!pairs.length) {
+    if (state.second) {
+      return `<p>No direct comparisons between ${short(state.first)} and ${short(state.second)} in this view.</p>`;
+    }
+    return `<p>No comparisons for ${short(state.first)} in this view.</p>`;
+  }
+  if (!state.second) {
+    const fit = current();
+    const row = fit.leaderboard.find(r => r.id === state.first);
+    const note = [];
+    if (row.prob_rank_1 != null) note.push(`First in ${escapeHTML(percentage(row.prob_rank_1))} of author resamples.`);
+    if (row.thread_rank_low != null) {
+      const place = range(row.thread_rank_low, row.thread_rank_high);
+      const total = fit.sample_counts.threads;
+      const runs = fit.thread_fits === total ? "" : ` (${fit.thread_fits} of ${total} runs kept the same contenders)`;
+      note.push(`Rank ${place} when we left out one thread at a time${runs}.`);
+    }
+    return `<p><strong>${label(state.first)}</strong> · ${count(row.authors_n, "author")} · ${count(row.threads_n, "thread")}</p>
+      <p>${note.join(" ")}</p>`;
+  }
+  let wins = 0, ties = 0;
+  for (const r of pairs) {
+    if (r.y === .5) ties++;
+    else if ((r.y === 1 ? r.a : r.b) === state.first) wins++;
+  }
+  const other = pairs.length - ties - wins;
+  const tally = [`${short(state.first)} <strong>${wins}</strong>`];
+  if (ties) tally.push(count(ties, "tie"));
+  tally.push(`${short(state.second)} <strong>${other}</strong>`);
+  const authors = new Set(pairs.map(r => r.gid)).size;
+  return `<p>${tally.join(" &nbsp;·&nbsp; ")}</p>
+    <p>${count(pairs.length, "direct comment")} by ${count(authors, "author")}, before weighting.</p>`;
+}
+
+function commentGroups(pairs) {
+  const groups = new Map();
+  for (const r of pairs) {
+    if (!groups.has(r.u)) groups.set(r.u, []);
+    groups.get(r.u).push(r);
+  }
+  const term = state.search.trim().toLowerCase();
+  return [...groups.values()].filter(rows => {
+    if (!term) return true;
+    const r = rows[0];
+    const text = [r.au, r.u, r.st, group().context?.[r.u]];
+    for (const p of rows) {
+      text.push(p.q, group().meta[p.a].label, group().meta[p.b].label);
+    }
+    return text.join(" ").toLowerCase().includes(term);
+  }).sort(([a], [b]) => b.d.localeCompare(a.d) || b.u.localeCompare(a.u));
+}
+
+function verdict(r) {
+  const main = r.y === .5 ? `${short(r.a)} and ${short(r.b)} tied` :
+    r.y === 1 ? `${short(r.a)} over ${short(r.b)}` : `${short(r.b)} over ${short(r.a)}`;
+  const parts = [];
+  if (r.judgments) {
+    for (const key of ["quality", "preference", "speed", "cost"]) {
+      const answer = r.judgments[key];
+      if (answer == null) continue;
+      const name = views.llm[key][0];
+      const decision = (answer === "tie" || answer === "mixed") ? answer : short(answer);
+      parts.push(`${name} → ${decision}`);
+    }
+  }
+  const extra = parts.length > 1 || (parts.length && state.key === "all") ?
+    `<p class="qualifiers">${parts.join(" · ")}</p>` : "";
+  return `<p class="verdict">${main}</p>${extra}`;
+}
+
+function commentCard(rows) {
+  const r = rows[0];
+  const item = r.u.match(/^https:\/\/news\.ycombinator\.com\/item\?id=(\d+)$/)?.[1];
+  const excerpts = [...new Set(rows.map(p => p.q.trim()))];
+  const quotes = excerpts.filter(q => !excerpts.some(other => other !== q && other.includes(q)));
+  const full = group().context?.[r.u];
+  const expand = full && !quotes.includes(full) ?
+    `<details class="full"><summary>Full comment</summary><p>${escapeHTML(full)}</p></details>` : "";
+  return `<article>
+    ${rows.map(verdict).join("")}
+    ${quotes.map(q => `<blockquote>${escapeHTML(q)}</blockquote>`).join("")}
+    ${expand}
+    <p class="source">${escapeHTML(r.au)} · <time>${escapeHTML(r.d)}</time> · ${hnLink(item, (r.st || "Hacker News") + " ↗")}</p>
+  </article>`;
+}
+
+function renderEvidence() {
+  const pairs = selectedPairs();
+  const groups = commentGroups(pairs);
+  const pages = Math.max(1, Math.ceil(groups.length / pageSize));
+  state.page = Math.max(0, Math.min(pages - 1, state.page));
+  const startAt = state.page * pageSize;
+  el("matchup").innerHTML = matchup(pairs);
+  el("found").textContent = !pairs.length ? "" : groups.length ?
+    count(groups.length, "comment") + (state.search.trim() ? " matching your search" : " · newest first") :
+    "No comments match your search.";
+  el("comments").innerHTML = groups.slice(startAt, startAt + pageSize).map(commentCard).join("");
+  el("pager").hidden = pages === 1;
+  el("prev").disabled = state.page === 0;
+  el("next").disabled = state.page === pages - 1;
+  el("page").textContent = `${state.page + 1} of ${pages}`;
+  el("clear").disabled = !state.first && !state.search;
+}
+
+function showComments() {
+  el("evidence").focus({preventScroll: true});
+  el("evidence").scrollIntoView({block: "start"});
+}
+
+function selectPair(first = "", second = "") {
+  state.first = first;
+  state.second = first && second !== first ? second : "";
+  state.page = 0;
+  state.search = "";
+  saveRoute();
+  renderFilters();
+  el("leaders").innerHTML = rankingRows(current());
+  renderEvidence();
+}
+
+function renderArena() {
+  const data = group();
+  for (const tab of document.querySelectorAll("[data-arena]")) {
+    if (tab.dataset.arena === state.arena) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  }
+  el("views").innerHTML = Object.keys(data.views).map(key =>
+    `<button type="button" data-view="${key}">${views[state.arena][key][0]}</button>`
+  ).join("");
+  el("window").textContent = "Hacker News · " + data.window.join(" to ");
+  el("report").href = `https://github.com/spoj/anecdata-arena/tree/main/${state.arena}`;
+  el("how").open = false;
+  renderRanking();
+  renderFilters();
+  renderEvidence();
+}
+
+el("views").addEventListener("click", event => {
+  const key = event.target.dataset.view;
+  if (!Object.hasOwn(group().views, key) || key === state.key) return;
+  const reading = el("evidence").getBoundingClientRect().top <= el("toolbar").offsetHeight + 40;
+  state.key = key;
+  state.page = 0;
+  saveRoute();
+  renderRanking();
+  renderEvidence();
+  if (reading) el("evidence").scrollIntoView({block: "start"});
+});
+el("leaders").addEventListener("click", event => {
+  const id = event.target.dataset.id;
+  if (!group().entities.includes(id)) return;
+  selectPair(id);
+  showComments();
+});
+el("first").addEventListener("change", event => selectPair(event.target.value, state.second));
+el("second").addEventListener("change", event => selectPair(state.first, event.target.value));
+el("search").addEventListener("input", event => {
+  state.search = event.target.value;
+  state.page = 0;
+  renderEvidence();
+});
+el("clear").addEventListener("click", () => {
+  selectPair();
+  el("first").focus();
+});
+el("top").addEventListener("click", () => {
+  el("views").querySelector('[aria-pressed="true"]').focus({preventScroll: true});
+  window.scrollTo(0, 0);
+});
+for (const [id, delta] of [["prev", -1], ["next", 1]]) {
+  el(id).addEventListener("click", () => {
+    state.page += delta;
+    renderEvidence();
+    showComments();
+  });
+}
+window.addEventListener("hashchange", () => {
+  state = readRoute();
+  renderArena();
+  if (state.first) showComments();
+  else window.scrollTo(0, 0);
+});
+renderArena();
+if (state.first) showComments();

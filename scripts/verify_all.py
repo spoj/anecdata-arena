@@ -1,25 +1,19 @@
 #!/usr/bin/env python3
-"""Independent verifier for the HN-only 4-category Anecdata Arena (LLMs, Agent Harnesses, Personal Agents, Languages).
+"""Check exact archived item provenance and independent numerical fits.
 
-Audits:
-  1. 100% HN provenance against evidence/hn_raw.jsonl (matching objectID, URL, author, date, verbatim quote substring)
-  2. Launch-date gates, disambiguation red-flags, >=15 comparisons per contender, <=2 pairs/URL,
-     curated LLM axis & story_title schema, strong connectivity
-  3. Independent SciPy BFGS/Newton Bradley-Terry, LLM 3-Factor RUM, Harness 14-param Model-Halo Conditional Logit
-     (checking Fisher SEs on theta <= 1.0 log-odds), and Language criterion fits
-  4. Node.js execution of embedded JS solvers verifying Python-vs-JS numerical parity < 1e-8
-  5. Zero external CDNs, zero secret tokens/absolute user paths, README link & figure tie-outs
+Verify the generated routes and exercise their actual selection logic in Node.
+The browser uses stored rankings. The JS reference solvers run only here.
 """
 
 from __future__ import annotations
 
+import csv
 import html
 import json
 import math
 import re
 import subprocess
 import sys
-import tempfile
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -103,6 +97,7 @@ ARENA_SPECS: dict[str, dict[str, Any]] = {
 }
 
 LLM_ECOSYSTEMS = ["anthropic", "openai", "google", "oss_other"]
+JUDGMENTS = ("quality", "speed", "cost", "preference")
 VALID_LLM_AXES = {"quality", "speed", "cost", "speed_and_cost"}
 
 
@@ -163,6 +158,78 @@ def indep_bt_bfgs(W: np.ndarray, lam: float) -> np.ndarray:
     return res.x - np.mean(res.x)
 
 
+def scipy_difference(
+    arena: str, pairs: list[dict[str, Any]], fit_blk: dict[str, Any], lam: float, hl: float | None,
+) -> float:
+    """Reconstruct the win matrix from raw rows without the production functions."""
+    entities = ARENA_SPECS[arena]["entities"]
+    M = len(entities)
+    idx_map = {e: i for i, e in enumerate(entities)}
+    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    seen_up = set()
+    for r in pairs:
+        m1, m2 = sorted((r["model_a"], r["model_b"]))
+        ukey = (r["url"].strip(), m1, m2)
+        if ukey in seen_up:
+            continue
+        seen_up.add(ukey)
+        ak = r["author"].strip().lower().lstrip("@")
+        grouped[f"hn:{ak}:{m1}__vs__{m2}"].append(r)
+
+    t_ref = PERSONAL_T_REF_TS if arena == "personal" else T_REF_TS
+    W = np.zeros((M, M), dtype=np.float64)
+    for rows in grouped.values():
+        m1, m2 = sorted((rows[0]["model_a"], rows[0]["model_b"]))
+        i, j = idx_map[m1], idx_map[m2]
+        ws = [1.0 if hl is None else 2.0 ** (-max(0.0, (t_ref - parse_ts(r["created_at"])) / 86400.0) / hl) for r in rows]
+        ys = [float(r["outcome"]) if r["model_a"] == m1 else (1.0 - float(r["outcome"])) for r in rows]
+        gw = max(ws)
+        ybar = sum(w * y for w, y in zip(ws, ys)) / sum(ws)
+        W[i, j] += gw * ybar
+        W[j, i] += gw * (1.0 - ybar)
+
+    beta_indep = indep_bt_bfgs(W, lam=lam)
+    elo_indep = ELO_BASE + ELO_SCALE * beta_indep
+    max_diff = max(abs(float(elo_indep[i]) - float(fit_blk["elo_by_id"][entities[i]])) for i in range(M)
+                   if fit_blk["elo_by_id"][entities[i]] is not None)
+    return max_diff
+
+
+def audit_llm_judgments(pairs, result, errors, report):
+    raw = load_jsonl(REPO_ROOT / "llm" / "data" / "judgments.jsonl")
+    entries = {row["pair_id"]: row for row in raw}
+    if len(raw) != len(entries) or entries.keys() != {p["pair_id"] for p in pairs}:
+        errors.append("LLM judgment IDs must match the comparisons one-to-one")
+        return
+    audit = {}
+    for key in JUDGMENTS:
+        projected = []
+        counts = Counter()
+        for row in pairs:
+            label = entries[row["pair_id"]]
+            if set(label) != {"pair_id", *JUDGMENTS}:
+                errors.append(f"Wrong fields on {row['pair_id']}")
+                continue
+            answer = label[key]
+            if answer not in (None, "mixed", "tie", row["model_a"], row["model_b"]):
+                errors.append(f"Invalid {key} on {row['pair_id']}")
+                continue
+            counts[answer] += 1
+            if answer is None or answer == "mixed":
+                continue
+            y = 0.5 if answer == "tie" else 0.0 if answer == row["model_b"] else 1.0
+            projected.append(dict(row, outcome=y))
+        fit = result["fits"][key]
+        expected = dict(raw_quotes=len(projected), ties=counts["tie"], mixed=counts["mixed"], unreported=counts[None])
+        if any(fit["sample_counts"][k] != v for k, v in expected.items()):
+            errors.append(f"LLM {key} answer counts disagree with judgments")
+        difference = scipy_difference("llm", projected, fit, .05 if key == "quality" else .08, None)
+        if difference > .05:
+            errors.append(f"LLM {key} SciPy Elo difference {difference:.6f}")
+        audit[key] = {**expected, "scipy_max_elo_diff": round(difference, 6)}
+    report["llm_judgments"] = audit
+
+
 def audit_arena(arena: str, report: dict[str, Any]) -> None:
     spec = ARENA_SPECS[arena]
     entities = spec["entities"]
@@ -174,8 +241,6 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
     pairs = load_jsonl(pairs_path)
     raw_recs = load_jsonl(raw_path)
     raw_by_id = {str(r.get("objectID")): r for r in raw_recs if r.get("objectID") is not None}
-    raw_norm_blob = "\n<<<R>>>\n".join(norm_ws(r.get("text", "") + " " + (r.get("story_title") or "")) for r in raw_recs)
-
     errors: list[str] = []
     ent_counts = Counter()
     url_counts: Counter[str] = Counter()
@@ -214,20 +279,18 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
         q = r.get("quote", "")
         if len(q) > 500 or not q.strip():
             errors.append(f"[{arena}] {pid} bad quote length {len(q)}")
-        # The LLM corpus has item-level evidence, including the original timestamps.
         raw_item = raw_by_id.get(oid or "")
         ok_prov = False
-        if arena == "llm":
-            if raw_item is None or raw_item["url"] != r["url"]:
-                errors.append(f"[llm] {pid} missing exact HN item")
-            elif parse_ts(raw_item["created_at"]) != parse_ts(r["created_at"]):
-                errors.append(f"[llm] {pid} timestamp differs from evidence")
-        if raw_item is not None:
-            ok_prov = check_quote_in_text(q, raw_item.get("text", "") + " " + (raw_item.get("story_title") or ""))
-            if raw_item.get("author") and r.get("author") and raw_item["author"].lower() != r["author"].lower():
-                errors.append(f"[{arena}] {pid} author mismatch {r['author']} vs raw {raw_item['author']}")
-        elif arena != "llm":
-            ok_prov = check_quote_in_text(q, raw_norm_blob)
+        if raw_item is None or raw_item["url"] != r["url"]:
+            errors.append(f"[{arena}] {pid} missing exact HN item")
+        else:
+            if parse_ts(raw_item["created_at"]) != parse_ts(r["created_at"]):
+                errors.append(f"[{arena}] {pid} timestamp differs from evidence")
+            if str(raw_item.get("author")).lower() != str(r.get("author")).lower():
+                errors.append(f"[{arena}] {pid} author differs from evidence")
+            if not str(raw_item.get("story_id")).isdigit():
+                errors.append(f"[{arena}] {pid} missing archived discussion")
+            ok_prov = check_quote_in_text(q, raw_item.get("text", ""))
         if not ok_prov:
             prov_misses += 1
             if prov_misses <= 10:
@@ -270,9 +333,7 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
     if arena == "llm":
         fit_blk = res_json["observed"]
         hl = None
-        bad_axes = set(res_json.get("rum_3factor", {}).get("axis_counts", {}).keys()) - VALID_LLM_AXES
-        if bad_axes:
-            errors.append(f"[llm] unexpected axes in rum_3factor.axis_counts: {sorted(bad_axes)}")
+        audit_llm_judgments(pairs, res_json, errors, report)
     elif arena == "harness":
         fit_blk = res_json["fits"]["raw_bundled"]["180"]
         hl = 180.0
@@ -295,35 +356,20 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
     if not fit_blk["diagnostics"]["strongly_connected"]:
         errors.append(f"[{arena}] directed win graph is NOT strongly connected!")
 
-    # Rebuild W independently and compare against JSON elo_by_id
-    M = len(entities)
-    idx_map = {e: i for i, e in enumerate(entities)}
-    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    seen_up = set()
-    for r in pairs:
-        m1, m2 = sorted((r["model_a"], r["model_b"]))
-        ukey = (r["url"].strip(), m1, m2)
-        if ukey in seen_up:
-            continue
-        seen_up.add(ukey)
-        ak = r["author"].strip().lower().lstrip("@")
-        grouped[f"hn:{ak}:{m1}__vs__{m2}"].append(r)
+    with res_path.with_name("arena_leaderboard.csv").open(encoding="utf-8") as fh:
+        exported = list(csv.DictReader(fh))
+    # The harness export is ordered by the adjusted model. Its independent
+    # Bradley–Terry check below uses the unadjusted data.
+    exported_fit = adj180 if arena == "harness" else fit_blk
+    if len(exported) != len(exported_fit["leaderboard"]):
+        errors.append(f"[{arena}] CSV row count differs from JSON")
+    for row, entry in zip(exported, exported_fit["leaderboard"]):
+        for key in ("label", "rank", "rank_low", "rank_high", "prob_rank_1", "threads_n",
+                    "largest_thread_id", "largest_thread_n", "rank_without_largest_thread"):
+            if row.get(key) != str(entry[key] if entry[key] is not None else ""):
+                errors.append(f"[{arena}] CSV differs from JSON for {entry['id']} {key}")
 
-    t_ref = PERSONAL_T_REF_TS if arena == "personal" else T_REF_TS
-    W = np.zeros((M, M), dtype=np.float64)
-    for rows in grouped.values():
-        m1, m2 = sorted((rows[0]["model_a"], rows[0]["model_b"]))
-        i, j = idx_map[m1], idx_map[m2]
-        ws = [1.0 if hl is None else 2.0 ** (-max(0.0, (t_ref - parse_ts(r["created_at"])) / 86400.0) / hl) for r in rows]
-        ys = [float(r["outcome"]) if r["model_a"] == m1 else (1.0 - float(r["outcome"])) for r in rows]
-        gw = max(ws)
-        ybar = sum(w * y for w, y in zip(ws, ys)) / sum(ws)
-        W[i, j] += gw * ybar
-        W[j, i] += gw * (1.0 - ybar)
-
-    beta_indep = indep_bt_bfgs(W, lam=0.02)
-    elo_indep = ELO_BASE + ELO_SCALE * beta_indep
-    max_diff = max(abs(float(elo_indep[i]) - float(fit_blk["elo_by_id"][entities[i]])) for i in range(M))
+    max_diff = scipy_difference(arena, pairs, fit_blk, .02, hl)
     if max_diff > 0.05:
         errors.append(f"[{arena}] independent SciPy BT Elo diff={max_diff:.4f} > 0.05")
 
@@ -360,122 +406,93 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
         return
 
     parsed_data = json.loads(m_json.group(1))
-    for a_name in ("llm", "harness", "personal", "lang"):
-        missing_st = sum(1 for p in parsed_data[a_name]["pairs"] if not isinstance(p.get("st"), str))
-        if missing_st:
-            report["errors"].append(f"Embedded HTML DATA.{a_name}.pairs has {missing_st} rows missing string 'st'")
-    for route in ("docs/llm/index.html", "docs/harness/index.html", "docs/personal/index.html", "docs/lang/index.html"):
-        if not (REPO_ROOT / route).exists():
-            report["errors"].append(f"Missing category route HTML: {route}")
-    bad_llm_tags = sorted({p.get("tag") for p in parsed_data["llm"]["pairs"] if p.get("tag") not in VALID_LLM_AXES})
-    if bad_llm_tags:
-        report["errors"].append(f"Embedded HTML DATA.llm.pairs has invalid axis tags: {bad_llm_tags}")
-    if "daily_driver" in m_js[-1]:
-        report["errors"].append("Legacy 'daily_driver' label still referenced in docs/index.html JS")
+    # The category routes differ only in which tab is initially selected.
+    for arena in ARENA_SPECS:
+        route = REPO_ROOT / "docs" / arena / "index.html"
+        if not route.is_file() or route.read_text(encoding="utf-8") != txt.replace(
+            'data-start="llm"', f'data-start="{arena}"', 1
+        ):
+            report["errors"].append(f"Missing or stale category page for {arena}")
+    if any(token in m_js[-1] for token in ("daily_driver", "rum_3factor", "gamma_cost")):
+        report["errors"].append("Outdated scenario controls in the explorer")
 
-    with tempfile.TemporaryDirectory() as td:
-        harness_js = Path(td) / "parity.js"
-        code = f"""
-const DATA_STR = {json.dumps(m_json.group(1))};
-const document = {{
-  getElementById: (id) => id === "arena-data" ? {{ textContent: DATA_STR }} : ({{
-    innerHTML: "", textContent: "", value: "", disabled: false,
-    classList: {{ toggle() {{}}, add() {{}}, remove() {{}} }},
-    setAttribute() {{}},
-    addEventListener() {{}},
-    querySelectorAll: () => [],
-  }}),
-  querySelectorAll: () => [],
-}};
-const window = {{ location: {{ hash: "" }} }};
-const history = {{ replaceState() {{}} }};
-{m_js[-1]}
-const {{ buildWinMatrixJS, fitBTJS, fitHarnessJointJS, DATA }} = window.__ARENA_SOLVERS__;
-
-const llmAgg = buildWinMatrixJS(DATA.llm.pairs, DATA.llm.entities, "inf");
-const llmFit = fitBTJS(llmAgg.W, DATA.primary_lambda);
-
-const harAgg = buildWinMatrixJS(DATA.harness.pairs, DATA.harness.entities, 180);
-const harRaw = fitBTJS(harAgg.W, DATA.primary_lambda);
-const harAdj = fitHarnessJointJS(DATA.harness.pairs, DATA.harness.entities, DATA.harness.ecosystems, 180, DATA.primary_lambda, DATA.halo_lambda);
-
-const perAggInf = buildWinMatrixJS(DATA.personal.pairs, DATA.personal.entities, "inf");
-const perFitInf = fitBTJS(perAggInf.W, DATA.primary_lambda);
-const perAgg90 = buildWinMatrixJS(DATA.personal.pairs, DATA.personal.entities, 90);
-const perFit90 = fitBTJS(perAgg90.W, DATA.primary_lambda);
-
-const langAgg = buildWinMatrixJS(DATA.lang.pairs, DATA.lang.entities, "inf");
-const langFit = fitBTJS(langAgg.W, DATA.primary_lambda);
-
-console.log(JSON.stringify({{
-  llm_beta: llmFit.beta,
-  llm_elo: llmFit.elo,
-  har_raw_beta: harRaw.beta,
-  har_raw_elo: harRaw.elo,
-  har_adj_beta: harAdj.beta,
-  har_adj_elo: harAdj.elo,
-  har_theta: harAdj.theta,
-  per_inf_beta: perFitInf.beta,
-  per_90_beta: perFit90.beta,
-  lang_beta: langFit.beta,
-  lang_elo: langFit.elo,
-}}));
-"""
-        harness_js.write_text(code, encoding="utf-8")
-        proc = subprocess.run(["node", str(harness_js)], capture_output=True, text=True, check=False)
-        if proc.returncode != 0:
-            report["errors"].append(f"Node JS execution failed: {proc.stderr[:400]}")
-            return
-        js_out = json.loads(proc.stdout)
-
-    # Compare JS exact unrounded beta directly against live unrounded Python build_arena solvers (< 1e-8 parity!)
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
     import build_arena as ba
 
-    llm_rows = ba.load_hn_pairs(REPO_ROOT / "llm" / "data" / "pairs_hn.jsonl", ba.LLM_MODELS)
-    W_llm, _, _ = ba.build_win_matrix(llm_rows, ba.LLM_MODELS, half_life_days=None)
-    py_llm_b = ba.fit_bt_newton(W_llm, lam=ba.PRIMARY_LAMBDA)["beta"]
+    records, saved = {}, {}
+    for name, spec in ARENA_SPECS.items():
+        folder = REPO_ROOT / name
+        records[name] = ba.load_hn_pairs(
+            folder / "data" / "pairs_hn.jsonl", spec["entities"],
+            t_ref_ts=ba.PERSONAL_T_REF_TS if name == "personal" else ba.T_REF_TS,
+        )
+        saved[name] = json.loads((folder / "outputs" / "arena_results.json").read_text(encoding="utf-8"))
+    llm = records["llm"]
+    ba.attach_judgments(llm, REPO_ROOT / "llm" / "data" / "judgments.jsonl")
+    last_ts = max(r["created_ts"] for r in llm)
+    for r in llm:
+        r["age_days"] = round((last_ts - r["created_ts"]) / 86400, 4)
+    data = ba.explorer_data(*(part for name in ARENA_SPECS for part in (saved[name], records[name])))
+    if parsed_data != data or ba.render_editorial_html(data) != txt:
+        report["errors"].append("Generated HTML differs from current source, labels or results")
+    for name, arena in data.items():
+        for key, view in arena["views"].items():
+            rows = view["leaderboard"]
+            active = [r for r in rows if r["rank"] is not None]
+            if not (0 < view["bootstrap_kept"] <= view["bootstrap_B"]):
+                report["errors"].append(f"{name}/{key} has no comparable resamples")
+            if abs(sum(r["prob_rank_1"] or 0 for r in active) - 1) > 1e-5:
+                report["errors"].append(f"{name}/{key} first-place shares do not sum to one")
+            for r in rows:
+                if r["rank"] is None:
+                    if any(r[k] is not None for k in ("rank_low", "rank_high", "prob_rank_1", "elo")):
+                        report["errors"].append(f"{name}/{key}/{r['id']} unranked with numerical results")
+                    continue
+                if not (1 <= r["rank_low"] <= r["rank_high"] <= len(active)):
+                    report["errors"].append(f"{name}/{key}/{r['id']} invalid rank interval")
+                if not (1 <= r["threads_n"] <= r["raw_n"] and 1 <= r["largest_thread_n"] <= r["raw_n"]):
+                    report["errors"].append(f"{name}/{key}/{r['id']} invalid discussion count")
 
-    har_rows = ba.load_hn_pairs(REPO_ROOT / "harness" / "data" / "pairs_hn.jsonl", ba.HARNESS_MODELS)
-    W_har, _, _ = ba.build_win_matrix(har_rows, ba.HARNESS_MODELS, half_life_days=180.0)
-    py_har_raw_b = ba.fit_bt_newton(W_har, lam=ba.PRIMARY_LAMBDA)["beta"]
-    py_har_adj = ba.fit_joint_harness_newton(ba._harness_group_arrays(har_rows, half_life_days=180.0))
+    proc = subprocess.run(["node", str(REPO_ROOT / "scripts" / "test_explorer.js")],
+                          capture_output=True, text=True, check=False)
+    if proc.returncode:
+        report["errors"].append(f"Node explorer test failed: {proc.stderr[:600]}")
+        return
+    checked = json.loads(proc.stdout)
+    report["explorer_rows"] = checked["checked"]
+    ref = {}
+    for name, arena in data.items():
+        for key in arena["views"]:
+            rows = records[name]
+            if key == "adjusted":
+                joint = ba.fit_joint_harness_newton(ba._harness_group_arrays(rows, 180.0))
+                ref["harness/adjusted"] = joint["beta"]
+                ref["harness/theta"] = joint["theta"]
+                continue
+            if key != "all":
+                if name == "llm":
+                    rows = ba.llm_criterion(rows, key)
+                else:
+                    field = "comparison_scope" if name == "harness" else "criterion"
+                    rows = [r for r in rows if r[field] == key]
+            lam = ba.PRIMARY_LAMBDA if key == "all" else ba.QUALITY_LAMBDA if key == "quality" else ba.SUBSET_LAMBDA
+            W, _, _ = ba.build_win_matrix(rows, arena["entities"], 180.0 if name == "harness" else None)
+            ref[f"{name}/{key}"] = ba.fit_bt_newton(W, lam=lam)["beta"]
+    W, _, _ = ba.build_win_matrix(records["personal"], ba.PERSONAL_MODELS, 90.0)
+    ref["personal/all_90"] = ba.fit_bt_newton(W)["beta"]
 
-    per_rows = ba.load_hn_pairs(REPO_ROOT / "personal" / "data" / "pairs_hn.jsonl", ba.PERSONAL_MODELS, t_ref_ts=ba.PERSONAL_T_REF_TS)
-    W_per_inf, _, _ = ba.build_win_matrix(per_rows, ba.PERSONAL_MODELS, half_life_days=None)
-    py_per_inf_b = ba.fit_bt_newton(W_per_inf, lam=ba.PRIMARY_LAMBDA)["beta"]
-    W_per_90, _, _ = ba.build_win_matrix(per_rows, ba.PERSONAL_MODELS, half_life_days=90.0)
-    py_per_90_b = ba.fit_bt_newton(W_per_90, lam=ba.PRIMARY_LAMBDA)["beta"]
-
-    lang_rows = ba.load_hn_pairs(REPO_ROOT / "lang" / "data" / "pairs_hn.jsonl", ba.LANG_MODELS)
-    W_lang, _, _ = ba.build_win_matrix(lang_rows, ba.LANG_MODELS, half_life_days=None)
-    py_lang_b = ba.fit_bt_newton(W_lang, lam=ba.PRIMARY_LAMBDA)["beta"]
-
-    d_llm = float(np.max(np.abs(np.array(js_out["llm_beta"]) - py_llm_b)))
-    d_har_raw = float(np.max(np.abs(np.array(js_out["har_raw_beta"]) - py_har_raw_b)))
-    d_har_adj = float(np.max(np.abs(np.array(js_out["har_adj_beta"]) - py_har_adj["beta"])))
-    d_har_th = float(np.max(np.abs(np.array(js_out["har_theta"]) - py_har_adj["theta"])))
-    d_per_inf = float(np.max(np.abs(np.array(js_out["per_inf_beta"]) - py_per_inf_b)))
-    d_per_90 = float(np.max(np.abs(np.array(js_out["per_90_beta"]) - py_per_90_b)))
-    d_lang = float(np.max(np.abs(np.array(js_out["lang_beta"]) - py_lang_b)))
-
+    parity = {}
+    for key, beta in ref.items():
+        diff = float(np.max(np.abs(beta - np.array(checked["betas"][key]))))
+        parity[key] = diff
+        if not math.isfinite(diff) or diff > 1e-8:
+            report["errors"].append(f"JS vs Python beta parity failed for {key}: {diff:.3g}")
     report["js_parity"] = {
-        "llm_max_beta_diff": d_llm,
-        "harness_raw_180d_max_beta_diff": d_har_raw,
-        "harness_adj_180d_max_beta_diff": d_har_adj,
-        "harness_theta_180d_max_diff": d_har_th,
-        "personal_inf_max_beta_diff": d_per_inf,
-        "personal_90d_max_beta_diff": d_per_90,
-        "lang_max_beta_diff": d_lang,
+        "max_beta_diff_by_view": parity,
+        "llm_max_beta_diff": parity["llm/all"],
         "cdn_hits": len(cdn_hits),
-        "html_bytes": len(txt),
+        "html_bytes": len(txt.encode("utf-8")),
     }
-    for k, v in [
-        ("llm", d_llm), ("harness_raw", d_har_raw), ("harness_adj", d_har_adj),
-        ("harness_theta", d_har_th), ("personal_inf", d_per_inf), ("personal_90d", d_per_90), ("lang", d_lang),
-    ]:
-        if v > 1e-8:
-            report["errors"].append(f"JS vs Python exact beta parity failed on {k}: {v:.3e} > 1e-8")
 
 
 def audit_hygiene(report: dict[str, Any]) -> None:
@@ -486,7 +503,7 @@ def audit_hygiene(report: dict[str, Any]) -> None:
     for p in REPO_ROOT.rglob("*"):
         if ".git" in p.parts or not p.is_file():
             continue
-        if p.suffix not in {".py", ".md", ".html", ".json", ".csv", ".jsonl"}:
+        if p.suffix not in {".py", ".md", ".html", ".json", ".csv", ".jsonl", ".js", ".css"}:
             continue
         if p.name == "verify_all.py":
             continue
@@ -506,7 +523,7 @@ def audit_hygiene(report: dict[str, Any]) -> None:
             report["errors"].append(f"Non-HN file still present: {forbidden}")
     # Check relative links in READMEs
     missing_links = []
-    for rmd in [REPO_ROOT / "README.md", REPO_ROOT / "llm" / "README.md", REPO_ROOT / "harness" / "README.md", REPO_ROOT / "personal" / "README.md", REPO_ROOT / "lang" / "README.md"]:
+    for rmd in [REPO_ROOT / "README.md", REPO_ROOT / "llm" / "README.md", REPO_ROOT / "llm" / "data" / "README.md", REPO_ROOT / "harness" / "README.md", REPO_ROOT / "personal" / "README.md", REPO_ROOT / "lang" / "README.md"]:
         if not rmd.exists():
             report["errors"].append(f"Missing README: {rmd.relative_to(REPO_ROOT)}")
             continue

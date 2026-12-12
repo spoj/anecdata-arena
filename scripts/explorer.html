@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-start="@@INITIAL@@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore selected Hacker News comparisons of language models, coding tools, personal agents and programming languages. See how stable the rankings are and read the source comments.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317253e'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='22' fill='white'%3EA%3C/text%3E%3C/svg%3E">
+<title>Anecdata Arena</title>
+<style>
+@@STYLE@@
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Anecdata Arena</h1>
+      <p>Rankings from selected Hacker News comments</p>
+    </div>
+    <a href="https://github.com/spoj/anecdata-arena" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  </header>
+  <nav aria-label="Category">
+    <a href="#llm" data-arena="llm">LLMs</a>
+    <a href="#harness" data-arena="harness">Harnesses</a>
+    <a href="#personal" data-arena="personal"><span>Personal </span>agents</a>
+    <a href="#lang" data-arena="lang">Languages</a>
+  </nav>
+  <main>
+    <noscript>Enable JavaScript to explore the rankings, or <a href="https://github.com/spoj/anecdata-arena">read the reports</a>.</noscript>
+    <div id="toolbar">
+      <div id="views" role="group" aria-label="Rank by"></div>
+      <p id="sample"></p>
+    </div>
+    <section id="ranking" aria-labelledby="headline">
+      <div class="intro" aria-live="polite" aria-atomic="true">
+        <h2 id="headline"></h2>
+        <p id="question"></p>
+      </div>
+      <table aria-describedby="key">
+        <thead>
+          <tr>
+            <th scope="col" class="rank" aria-label="Rank">#</th>
+            <th scope="col" class="name" id="column">Model</th>
+            <th scope="col" class="count" aria-label="Comparisons"><span class="wide">Comparisons</span><span class="narrow">Count</span></th>
+            <th scope="col" class="authors">Authors</th>
+            <th scope="col" class="score">Elo</th>
+            <th scope="col" class="range">Rank range</th>
+          </tr>
+        </thead>
+        <tbody id="leaders"></tbody>
+      </table>
+      <p id="missing" hidden></p>
+      <div class="legend">
+        <p id="key"></p>
+        <details id="how">
+          <summary>How it works</summary>
+          <div id="method"></div>
+        </details>
+      </div>
+    </section>
+    <section id="evidence" tabindex="-1" aria-labelledby="comments-title">
+      <div class="section-title">
+        <h2 id="comments-title">Read the comparisons</h2>
+        <button type="button" class="text-button" id="top">↑ Rankings</button>
+      </div>
+      <div class="filters">
+        <select id="first" aria-label="First contender"></select>
+        <span class="vs">vs</span>
+        <select id="second" aria-label="Opponent"></select>
+        <input type="search" id="search" autocomplete="off" aria-label="Search comments, authors or threads" placeholder="Search comments">
+        <button type="button" class="text-button" id="clear">Clear</button>
+      </div>
+      <div id="matchup" aria-live="polite"></div>
+      <p id="found" role="status"></p>
+      <div id="comments"></div>
+      <div id="pager" hidden>
+        <button type="button" id="prev">← Previous</button>
+        <span id="page"></span>
+        <button type="button" id="next">Next →</button>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span id="window"></span>
+    <a id="report" href="https://github.com/spoj/anecdata-arena" target="_blank" rel="noopener noreferrer">Report &amp; data ↗</a>
+  </footer>
+</div>
+<script id="arena-data" type="application/json">@@DATA@@</script>
+<script>
+@@SCRIPT@@
+</script>
+</body>
+</html>

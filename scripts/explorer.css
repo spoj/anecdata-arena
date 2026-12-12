@@ -1,0 +1,189 @@
+:root {
+  --paper: #fcfcfa;
+  --ink: #17253e;
+  --muted: #546173;
+  --rule: #dce1e6;
+  --blue: #164f99;
+  --tint: #eaf2fa;
+  --serif: Charter, "Bitstream Charter", "Sitka Text", Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.wrap { max-width: 994px; padding: 30px 32px 40px; margin: auto }
+p, h1, h2, blockquote { margin: 0 }
+h1, h2 { font-family: var(--serif); line-height: 1.2; text-wrap: pretty }
+h1 { font-size: 32px; letter-spacing: -.035em }
+h2 { font-size: 25px; letter-spacing: -.02em }
+a, summary, .text-button { color: var(--blue); text-decoration: none }
+a:hover, summary:hover, .text-button:hover, .read:hover { text-decoration: underline; text-underline-offset: 3px }
+button, input, select { color: inherit; font: inherit; border: 0; background: transparent; padding: 0 }
+button, select, summary { cursor: pointer }
+button:disabled { opacity: .55; cursor: default; text-decoration: none }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px }
+header, .section-title, footer, #toolbar, #pager, .legend {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+header p, #question { color: var(--muted); font-size: 14px; margin-top: 4px }
+header a, .text-button, footer { font-size: 14px }
+nav { display: flex; gap: 34px; border-bottom: 1px solid #b7c0cb; margin-top: 14px }
+nav a {
+  padding: 10px 0 11px; color: var(--muted); font-weight: 600;
+  border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+nav a:hover { text-decoration: none; color: var(--ink) }
+nav a[aria-current="page"] { border-color: var(--blue); color: var(--blue) }
+#toolbar { position: sticky; top: 0; z-index: 1; background: var(--paper); padding: 15px 0 }
+#views { display: flex; align-items: center; gap: 3px }
+#views button {
+  font-size: 14px; padding: 7px 13px; line-height: 1.35; font-weight: 550;
+  color: var(--muted); border-radius: 5px; white-space: nowrap;
+}
+#views button:hover { background: var(--tint); color: var(--blue) }
+#views [aria-pressed="true"], #views [aria-pressed="true"]:hover { color: #fff; background: var(--ink) }
+#sample, #key, #missing, #found, .legend, #pager { color: var(--muted); font-size: 13px }
+.intro { margin: 4px 0 16px }
+#headline { font-weight: 500 }
+#headline strong { color: var(--blue); font-weight: 700 }
+table { table-layout: fixed; width: 100%; border-collapse: collapse; text-align: right }
+th, td { border-bottom: 1px solid var(--rule); padding: 8px 9px; vertical-align: middle }
+thead th { font-size: 13px; line-height: 1.25; color: var(--muted); font-weight: 500; background: #eff2f4 }
+tbody tr:hover, tbody tr:focus-within, .selected { background: var(--tint) }
+.rank { width: 5%; text-align: center; color: var(--muted); padding-inline: 2px }
+.name { text-align: left; overflow-wrap: anywhere; font-weight: 500 }
+.count { width: 15% }
+.authors { width: 11% }
+.score { width: 10% }
+.range { width: 27%; padding-right: 14px }
+.read {
+  display: block; text-align: left; width: 100%; color: var(--blue); font-weight: 600;
+  margin: -8px 0; padding: 8px 0; overflow-wrap: anywhere;
+}
+.caution { display: block; font-size: 12px; line-height: 1.45; color: #83501e; margin: 3px 0 }
+.caution a { color: inherit; text-decoration: underline; text-underline-offset: 2px }
+.interval { display: flex; align-items: center; gap: 8px }
+.extent { width: 3.2em; flex: none; white-space: nowrap }
+.track {
+  display: block; flex: 1; background: #dce2e9; height: 1px; position: relative; margin: 0 5px;
+}
+.band, .dot { display: block; position: absolute; top: 50%; border-radius: 10px }
+.band { height: 6px; background: #95b5d8; transform: translateY(-50%) }
+.dot { width: 10px; height: 10px; background: var(--blue); transform: translate(-50%,-50%) }
+#missing { margin-top: 10px }
+.legend { padding: 10px 0 0; flex-wrap: wrap; align-items: baseline }
+summary { width: fit-content; cursor: pointer }
+#how[open] { width: 100% }
+#method { color: var(--ink); font-size: 14px; max-width: 76ch }
+#method p { margin: .65em 0 }
+#evidence { margin: 36px 0 20px; scroll-margin-top: 80px; outline: none }
+.section-title { margin-bottom: 14px }
+.text-button { min-height: 36px }
+.filters {
+  display: grid; grid-template-columns: 1fr auto 1fr 1fr auto; gap: 12px; align-items: center;
+}
+.filters select, .filters input, #pager button {
+  border: 1px solid #b3bdc9; border-radius: 5px; min-height: 40px;
+  padding: 7px 10px; font-size: 14px; background-color: white;
+}
+.filters select, .filters input { min-width: 0; width: 100%; text-overflow: ellipsis }
+input::placeholder { color: var(--muted) }
+.vs { color: var(--muted); font-size: 13px }
+#matchup:not(:empty) { margin: 15px 0 4px; font-size: 15px }
+#matchup p + p { margin-top: 4px; color: var(--muted); font-size: 13px }
+#found { margin: 12px 0 9px }
+article { border-top: 1px solid var(--rule); padding: 18px 0; overflow-wrap: anywhere }
+.verdict { font-size: 15px; font-weight: 600 }
+.qualifiers { color: var(--muted); font-size: 13px }
+blockquote, .full p {
+  font: 17px/1.55 var(--serif); white-space: pre-line; margin: 8px 0; max-width: 82ch;
+}
+.full { margin: 8px 0; font-size: 13px }
+.full p { border-left: 2px solid #a9c1d9; padding-left: 14px }
+.source { color: var(--muted); font-size: 13px }
+#pager { justify-content: center; border-top: 1px solid var(--rule); gap: 20px; padding-top: 18px }
+#pager button:not(:disabled):hover { color: var(--blue); border-color: var(--blue) }
+footer { padding-top: 16px; border-top: 1px solid #b7c0cb; color: var(--muted); flex-wrap: wrap }
+.narrow { display: none }
+
+@media (max-width: 820px) {
+  .wrap { padding-inline: 20px }
+  #sample { font-size: 12px }
+  #views button { padding-inline: 9px }
+  #toolbar { gap: 8px }
+  .count { width: 16% }
+  .authors { width: 12% }
+  .score { width: 10% }
+  .range { width: 24% }
+}
+@media (max-width: 740px) {
+  #toolbar { align-items: flex-start; flex-direction: column; gap: 10px; padding: 12px 0 }
+  #evidence { scroll-margin-top: 100px }
+  .filters { grid-template-columns: 1fr auto 1fr auto; gap: 8px }
+  .filters select:first-child { grid-column: 1 }
+  #second { grid-column: 3 / 5 }
+  #search { grid-column: 1 / 4 }
+  .authors { display: none }
+  .count { width: 19% }
+  .score { width: 12% }
+  .range { width: 26% }
+  th, td { padding-inline: 6px }
+  .legend { gap: 6px }
+}
+@media (max-width: 600px) {
+  .wrap { padding: 19px 15px 28px }
+  body { font-size: 14px }
+  header { position: relative; display: block }
+  header a { position: absolute; top: 7px; right: 0; font-size: 13px }
+  h1 { font-size: 27px }
+  h2 { font-size: 22px }
+  header p, #question { font-size: 13px }
+  nav { gap: 0; justify-content: space-between; margin-top: 10px; font-size: 13px }
+  #views { justify-content: space-between; width: 100%; gap: 0 }
+  #views button { font-size: 13px; padding: 9px 8px }
+  .filters select, .filters input { font-size: 16px; padding-inline: 6px }
+  .track, .wide { display: none }
+  .narrow { display: inline }
+  .interval { justify-content: flex-end }
+  .range { width: 22%; padding-right: 4px }
+  .rank { width: 6% }
+  .count { width: 14% }
+  .score { width: 14% }
+  th, td { padding: 10px 4px }
+  thead th { font-size: 12px }
+  .intro { margin: 2px 0 12px }
+  .read { margin-block: -10px; padding-block: 10px }
+  #evidence { margin-top: 24px }
+  .section-title { gap: 8px; margin-bottom: 8px }
+  .section-title button { white-space: nowrap; font-size: 13px }
+  #pager { gap: 10px }
+  footer { font-size: 13px }
+}
+@media (max-width: 415px) {
+  .score { display: none }
+  .count { width: 16% }
+  .range { width: 23% }
+  .rank { width: 7% }
+}
+@media (max-width: 360px) {
+  .wrap { padding-inline: 10px }
+  nav a span { display: none }
+  nav a { text-transform: capitalize }
+  #views button { padding-inline: 6px; font-size: 12px }
+  .section-title h2 { font-size: 19px }
+  .range { width: 25% }
+  .count { width: 15% }
+  .filters select { font-size: 14px }
+}
+@media print {
+  #toolbar { position: static }
+  #evidence, nav, header a, footer a, summary, #views button[aria-pressed="false"] { display: none }
+  .read { color: inherit }
+  .wrap { padding: 0 }
+  tr { break-inside: avoid }
+}
