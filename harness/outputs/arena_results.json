@@ -101,6 +101,2134 @@
     "harness_ux": 241,
     "same_model": 59
   },
+  "scope_fits_180": {
+    "same_model": {
+      "lambda": 0.08,
+      "half_life_days": 180.0,
+      "sample_counts": {
+        "raw_quotes": 59,
+        "comments": 51,
+        "threads": 47,
+        "net_votes": 59,
+        "unique_authors": 51,
+        "effective_weight": 20.0852
+      },
+      "diagnostics": {
+        "converged": true,
+        "connected": true,
+        "strongly_connected": false,
+        "grad_inf_norm": 4.85722573273506e-16,
+        "beta_sum": -4.440892098500626e-16,
+        "mcfadden_r2": 0.3663,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 2000,
+      "bootstrap_kept": 1480,
+      "thread_fits": 47,
+      "beta_by_id": {
+        "opencode": 1.789213,
+        "aider": 1.14868,
+        "claude-code": 0.983216,
+        "pi": 0.719737,
+        "cursor": -0.000231,
+        "antigravity": -0.210064,
+        "codex": -0.614511,
+        "cline": -0.856833,
+        "windsurf": -0.924955,
+        "copilot": -2.034252
+      },
+      "elo_by_id": {
+        "opencode": 1810.82,
+        "aider": 1699.55,
+        "claude-code": 1670.8,
+        "pi": 1625.03,
+        "cursor": 1499.96,
+        "antigravity": 1463.51,
+        "codex": 1393.25,
+        "cline": 1351.15,
+        "windsurf": 1339.32,
+        "copilot": 1146.61
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "opencode",
+          "label": "OpenCode",
+          "beta": 1.789213,
+          "elo": 1810.82,
+          "elo_se_fisher": 188.64,
+          "elo_ci_low": 1610.61,
+          "elo_ci_high": 2077.24,
+          "rank_low": 1,
+          "rank_high": 4,
+          "prob_rank_1": 0.693919,
+          "threads_n": 10,
+          "largest_thread_id": "46209846",
+          "largest_thread_n": 2,
+          "rank_without_largest_thread": 1,
+          "thread_rank_low": 1,
+          "thread_rank_high": 1,
+          "raw_n": 11,
+          "authors_n": 10,
+          "weighted_wins": 4.4083,
+          "weighted_losses": 1.2032,
+          "weighted_n": 5.6116,
+          "win_rate": 0.7856
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "aider",
+          "label": "Aider",
+          "beta": 1.14868,
+          "elo": 1699.55,
+          "elo_se_fisher": 451.0,
+          "elo_ci_low": 1589.22,
+          "elo_ci_high": 1837.74,
+          "rank_low": 1,
+          "rank_high": 5,
+          "prob_rank_1": 0.131081,
+          "threads_n": 2,
+          "largest_thread_id": "43163011",
+          "largest_thread_n": 1,
+          "rank_without_largest_thread": 3,
+          "thread_rank_low": 2,
+          "thread_rank_high": 4,
+          "raw_n": 2,
+          "authors_n": 2,
+          "weighted_wins": 0.2003,
+          "weighted_losses": 0.0,
+          "weighted_n": 0.2003,
+          "win_rate": 1.0
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code",
+          "beta": 0.983216,
+          "elo": 1670.8,
+          "elo_se_fisher": 142.27,
+          "elo_ci_low": 1488.75,
+          "elo_ci_high": 1819.07,
+          "rank_low": 1,
+          "rank_high": 6,
+          "prob_rank_1": 0.067568,
+          "threads_n": 29,
+          "largest_thread_id": "48238896",
+          "largest_thread_n": 3,
+          "rank_without_largest_thread": 4,
+          "thread_rank_low": 2,
+          "thread_rank_high": 4,
+          "raw_n": 35,
+          "authors_n": 32,
+          "weighted_wins": 7.2067,
+          "weighted_losses": 2.5306,
+          "weighted_n": 9.7372,
+          "win_rate": 0.7401
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "pi",
+          "label": "Pi",
+          "beta": 0.719737,
+          "elo": 1625.03,
+          "elo_se_fisher": 154.66,
+          "elo_ci_low": 1423.08,
+          "elo_ci_high": 1813.61,
+          "rank_low": 1,
+          "rank_high": 7,
+          "prob_rank_1": 0.025,
+          "threads_n": 13,
+          "largest_thread_id": "49926069",
+          "largest_thread_n": 2,
+          "rank_without_largest_thread": 4,
+          "thread_rank_low": 3,
+          "thread_rank_high": 5,
+          "raw_n": 14,
+          "authors_n": 14,
+          "weighted_wins": 4.0724,
+          "weighted_losses": 4.4181,
+          "weighted_n": 8.4905,
+          "win_rate": 0.4796
+        },
+        {
+          "rank": 5,
+          "observed": true,
+          "id": "cursor",
+          "label": "Cursor",
+          "beta": -0.000231,
+          "elo": 1499.96,
+          "elo_se_fisher": 233.85,
+          "elo_ci_low": 1283.58,
+          "elo_ci_high": 1725.17,
+          "rank_low": 2,
+          "rank_high": 9,
+          "prob_rank_1": 0.008108,
+          "threads_n": 13,
+          "largest_thread_id": "43735550",
+          "largest_thread_n": 1,
+          "rank_without_largest_thread": 5,
+          "thread_rank_low": 5,
+          "thread_rank_high": 6,
+          "raw_n": 13,
+          "authors_n": 13,
+          "weighted_wins": 1.0511,
+          "weighted_losses": 1.2303,
+          "weighted_n": 2.2814,
+          "win_rate": 0.4607
+        },
+        {
+          "rank": 6,
+          "observed": true,
+          "id": "antigravity",
+          "label": "Antigravity",
+          "beta": -0.210064,
+          "elo": 1463.51,
+          "elo_se_fisher": 303.1,
+          "elo_ci_low": 1178.16,
+          "elo_ci_high": 1816.26,
+          "rank_low": 1,
+          "rank_high": 10,
+          "prob_rank_1": 0.072297,
+          "threads_n": 2,
+          "largest_thread_id": "46991240",
+          "largest_thread_n": 1,
+          "rank_without_largest_thread": 9,
+          "thread_rank_low": 3,
+          "thread_rank_high": 9,
+          "raw_n": 2,
+          "authors_n": 2,
+          "weighted_wins": 0.3199,
+          "weighted_losses": 0.6837,
+          "weighted_n": 1.0035,
+          "win_rate": 0.3187
+        },
+        {
+          "rank": 7,
+          "observed": true,
+          "id": "codex",
+          "label": "Codex",
+          "beta": -0.614511,
+          "elo": 1393.25,
+          "elo_se_fisher": 210.7,
+          "elo_ci_low": 1164.21,
+          "elo_ci_high": 1579.14,
+          "rank_low": 4,
+          "rank_high": 10,
+          "prob_rank_1": 0.002027,
+          "threads_n": 8,
+          "largest_thread_id": "49926069",
+          "largest_thread_n": 2,
+          "rank_without_largest_thread": 5,
+          "thread_rank_low": 5,
+          "thread_rank_high": 9,
+          "raw_n": 9,
+          "authors_n": 9,
+          "weighted_wins": 1.7497,
+          "weighted_losses": 2.859,
+          "weighted_n": 4.6088,
+          "win_rate": 0.3797
+        },
+        {
+          "rank": 8,
+          "observed": true,
+          "id": "cline",
+          "label": "Cline",
+          "beta": -0.856833,
+          "elo": 1351.15,
+          "elo_se_fisher": 263.36,
+          "elo_ci_low": 1079.12,
+          "elo_ci_high": 1577.05,
+          "rank_low": 5,
+          "rank_high": 10,
+          "prob_rank_1": 0.0,
+          "threads_n": 11,
+          "largest_thread_id": "43931409",
+          "largest_thread_n": 2,
+          "rank_without_largest_thread": 9,
+          "thread_rank_low": 7,
+          "thread_rank_high": 9,
+          "raw_n": 13,
+          "authors_n": 11,
+          "weighted_wins": 0.5528,
+          "weighted_losses": 1.4531,
+          "weighted_n": 2.0059,
+          "win_rate": 0.2756
+        },
+        {
+          "rank": 9,
+          "observed": true,
+          "id": "windsurf",
+          "label": "Windsurf",
+          "beta": -0.924955,
+          "elo": 1339.32,
+          "elo_se_fisher": 370.05,
+          "elo_ci_low": 1192.14,
+          "elo_ci_high": 1534.65,
+          "rank_low": 5,
+          "rank_high": 10,
+          "prob_rank_1": 0.0,
+          "threads_n": 4,
+          "largest_thread_id": "43708025",
+          "largest_thread_n": 1,
+          "rank_without_largest_thread": 9,
+          "thread_rank_low": 8,
+          "thread_rank_high": 9,
+          "raw_n": 4,
+          "authors_n": 4,
+          "weighted_wins": 0.0989,
+          "weighted_losses": 0.67,
+          "weighted_n": 0.769,
+          "win_rate": 0.1287
+        },
+        {
+          "rank": 10,
+          "observed": true,
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "beta": -2.034252,
+          "elo": 1146.61,
+          "elo_se_fisher": 227.48,
+          "elo_ci_low": 916.52,
+          "elo_ci_high": 1361.43,
+          "rank_low": 7,
+          "rank_high": 10,
+          "prob_rank_1": 0.0,
+          "threads_n": 12,
+          "largest_thread_id": "46854999",
+          "largest_thread_n": 2,
+          "rank_without_largest_thread": 10,
+          "thread_rank_low": 10,
+          "thread_rank_high": 10,
+          "raw_n": 15,
+          "authors_n": 13,
+          "weighted_wins": 0.4251,
+          "weighted_losses": 5.0372,
+          "weighted_n": 5.4623,
+          "win_rate": 0.0778
+        }
+      ],
+      "h2h": {
+        "claude-code": {
+          "claude-code": null,
+          "codex": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8317
+          },
+          "antigravity": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7673
+          },
+          "pi": {
+            "w": 2,
+            "t": 0,
+            "l": 2,
+            "n": 4,
+            "emp": 0.6268,
+            "bt": 0.5655
+          },
+          "opencode": {
+            "w": 2,
+            "t": 0,
+            "l": 2,
+            "n": 4,
+            "emp": 0.4929,
+            "bt": 0.3087
+          },
+          "cursor": {
+            "w": 4,
+            "t": 0,
+            "l": 4,
+            "n": 8,
+            "emp": 0.5174,
+            "bt": 0.7278
+          },
+          "windsurf": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.8708
+          },
+          "aider": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.4587
+          },
+          "cline": {
+            "w": 6,
+            "t": 0,
+            "l": 1,
+            "n": 7,
+            "emp": 0.9015,
+            "bt": 0.863
+          },
+          "copilot": {
+            "w": 7,
+            "t": 0,
+            "l": 1,
+            "n": 8,
+            "emp": 0.9476,
+            "bt": 0.9534
+          }
+        },
+        "codex": {
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1683
+          },
+          "codex": null,
+          "antigravity": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.4002
+          },
+          "pi": {
+            "w": 0,
+            "t": 1,
+            "l": 3,
+            "n": 4,
+            "emp": 0.0751,
+            "bt": 0.2085
+          },
+          "opencode": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.0829
+          },
+          "cursor": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3511
+          },
+          "windsurf": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.577
+          },
+          "aider": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1464
+          },
+          "cline": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.5603
+          },
+          "copilot": {
+            "w": 3,
+            "t": 0,
+            "l": 0,
+            "n": 3,
+            "emp": 1.0,
+            "bt": 0.8053
+          }
+        },
+        "antigravity": {
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2327
+          },
+          "codex": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.5998
+          },
+          "antigravity": null,
+          "pi": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.283
+          },
+          "opencode": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1193
+          },
+          "cursor": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.4477
+          },
+          "windsurf": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6715
+          },
+          "aider": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2044
+          },
+          "cline": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6563
+          },
+          "copilot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8611
+          }
+        },
+        "pi": {
+          "claude-code": {
+            "w": 2,
+            "t": 0,
+            "l": 2,
+            "n": 4,
+            "emp": 0.3732,
+            "bt": 0.4345
+          },
+          "codex": {
+            "w": 3,
+            "t": 1,
+            "l": 0,
+            "n": 4,
+            "emp": 0.9249,
+            "bt": 0.7915
+          },
+          "antigravity": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.717
+          },
+          "pi": null,
+          "opencode": {
+            "w": 1,
+            "t": 0,
+            "l": 4,
+            "n": 5,
+            "emp": 0.1731,
+            "bt": 0.2555
+          },
+          "cursor": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6726
+          },
+          "windsurf": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8382
+          },
+          "aider": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3944
+          },
+          "cline": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8287
+          },
+          "copilot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9401
+          }
+        },
+        "opencode": {
+          "claude-code": {
+            "w": 2,
+            "t": 0,
+            "l": 2,
+            "n": 4,
+            "emp": 0.5071,
+            "bt": 0.6913
+          },
+          "codex": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.9171
+          },
+          "antigravity": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8807
+          },
+          "pi": {
+            "w": 4,
+            "t": 0,
+            "l": 1,
+            "n": 5,
+            "emp": 0.8269,
+            "bt": 0.7445
+          },
+          "opencode": null,
+          "cursor": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8569
+          },
+          "windsurf": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9379
+          },
+          "aider": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6549
+          },
+          "cline": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9338
+          },
+          "copilot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9786
+          }
+        },
+        "cursor": {
+          "claude-code": {
+            "w": 4,
+            "t": 0,
+            "l": 4,
+            "n": 8,
+            "emp": 0.4826,
+            "bt": 0.2722
+          },
+          "codex": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6489
+          },
+          "antigravity": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.5523
+          },
+          "pi": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3274
+          },
+          "opencode": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1431
+          },
+          "cursor": null,
+          "windsurf": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.716
+          },
+          "aider": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2407
+          },
+          "cline": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.702
+          },
+          "copilot": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.8843
+          }
+        },
+        "windsurf": {
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.1292
+          },
+          "codex": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.423
+          },
+          "antigravity": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3285
+          },
+          "pi": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1618
+          },
+          "opencode": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0621
+          },
+          "cursor": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.284
+          },
+          "windsurf": null,
+          "aider": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1117
+          },
+          "cline": {
+            "w": 1,
+            "t": 0,
+            "l": 1,
+            "n": 2,
+            "emp": 0.4756,
+            "bt": 0.483
+          },
+          "copilot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.752
+          }
+        },
+        "aider": {
+          "claude-code": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.5413
+          },
+          "codex": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8536
+          },
+          "antigravity": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7956
+          },
+          "pi": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.6056
+          },
+          "opencode": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3451
+          },
+          "cursor": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7593
+          },
+          "windsurf": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8883
+          },
+          "aider": null,
+          "cline": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8814
+          },
+          "copilot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9602
+          }
+        },
+        "cline": {
+          "claude-code": {
+            "w": 1,
+            "t": 0,
+            "l": 6,
+            "n": 7,
+            "emp": 0.0985,
+            "bt": 0.137
+          },
+          "codex": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.4397
+          },
+          "antigravity": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.3437
+          },
+          "pi": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1713
+          },
+          "opencode": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0662
+          },
+          "cursor": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.298
+          },
+          "windsurf": {
+            "w": 1,
+            "t": 0,
+            "l": 1,
+            "n": 2,
+            "emp": 0.5244,
+            "bt": 0.517
+          },
+          "aider": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1186
+          },
+          "cline": null,
+          "copilot": {
+            "w": 1,
+            "t": 0,
+            "l": 1,
+            "n": 2,
+            "emp": 0.2907,
+            "bt": 0.7645
+          }
+        },
+        "copilot": {
+          "claude-code": {
+            "w": 1,
+            "t": 0,
+            "l": 7,
+            "n": 8,
+            "emp": 0.0524,
+            "bt": 0.0466
+          },
+          "codex": {
+            "w": 0,
+            "t": 0,
+            "l": 3,
+            "n": 3,
+            "emp": 0.0,
+            "bt": 0.1947
+          },
+          "antigravity": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1389
+          },
+          "pi": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0599
+          },
+          "opencode": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0214
+          },
+          "cursor": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.1157
+          },
+          "windsurf": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.248
+          },
+          "aider": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0398
+          },
+          "cline": {
+            "w": 1,
+            "t": 0,
+            "l": 1,
+            "n": 2,
+            "emp": 0.7093,
+            "bt": 0.2355
+          },
+          "copilot": null
+        }
+      }
+    },
+    "harness_ux": {
+      "lambda": 0.08,
+      "half_life_days": 180.0,
+      "sample_counts": {
+        "raw_quotes": 241,
+        "comments": 185,
+        "threads": 144,
+        "net_votes": 228,
+        "unique_authors": 165,
+        "effective_weight": 88.136
+      },
+      "diagnostics": {
+        "converged": true,
+        "connected": true,
+        "strongly_connected": true,
+        "grad_inf_norm": 7.03603841856193e-14,
+        "beta_sum": 1.6653345369377348e-16,
+        "mcfadden_r2": 0.22786,
+        "unpenalized_finite": null,
+        "unpenalized_grad_inf": null
+      },
+      "bootstrap_B": 2000,
+      "bootstrap_kept": 2000,
+      "thread_fits": 144,
+      "beta_by_id": {
+        "pi": 1.895375,
+        "opencode": 0.770426,
+        "cline": 0.353718,
+        "claude-code": 0.28509,
+        "cursor": 0.101355,
+        "codex": -0.05096,
+        "copilot": -0.487627,
+        "aider": -0.50003,
+        "windsurf": -0.554821,
+        "antigravity": -1.812525
+      },
+      "elo_by_id": {
+        "pi": 1829.26,
+        "opencode": 1633.84,
+        "cline": 1561.45,
+        "claude-code": 1549.53,
+        "cursor": 1517.61,
+        "codex": 1491.15,
+        "copilot": 1415.29,
+        "aider": 1413.14,
+        "windsurf": 1403.62,
+        "antigravity": 1185.13
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "observed": true,
+          "id": "pi",
+          "label": "Pi",
+          "beta": 1.895375,
+          "elo": 1829.26,
+          "elo_se_fisher": 81.71,
+          "elo_ci_low": 1706.94,
+          "elo_ci_high": 2014.23,
+          "rank_low": 1,
+          "rank_high": 2,
+          "prob_rank_1": 0.971,
+          "threads_n": 34,
+          "largest_thread_id": "49926069",
+          "largest_thread_n": 6,
+          "rank_without_largest_thread": 1,
+          "thread_rank_low": 1,
+          "thread_rank_high": 1,
+          "raw_n": 53,
+          "authors_n": 40,
+          "weighted_wins": 29.2401,
+          "weighted_losses": 6.1553,
+          "weighted_n": 35.3954,
+          "win_rate": 0.8261
+        },
+        {
+          "rank": 2,
+          "observed": true,
+          "id": "opencode",
+          "label": "OpenCode",
+          "beta": 0.770426,
+          "elo": 1633.84,
+          "elo_se_fisher": 82.28,
+          "elo_ci_low": 1514.13,
+          "elo_ci_high": 1802.99,
+          "rank_low": 2,
+          "rank_high": 5,
+          "prob_rank_1": 0.009,
+          "threads_n": 40,
+          "largest_thread_id": "47460525",
+          "largest_thread_n": 3,
+          "rank_without_largest_thread": 2,
+          "thread_rank_low": 2,
+          "thread_rank_high": 2,
+          "raw_n": 46,
+          "authors_n": 37,
+          "weighted_wins": 11.0654,
+          "weighted_losses": 11.3856,
+          "weighted_n": 22.451,
+          "win_rate": 0.4929
+        },
+        {
+          "rank": 3,
+          "observed": true,
+          "id": "cline",
+          "label": "Cline",
+          "beta": 0.353718,
+          "elo": 1561.45,
+          "elo_se_fisher": 140.29,
+          "elo_ci_low": 1392.12,
+          "elo_ci_high": 1757.68,
+          "rank_low": 2,
+          "rank_high": 8,
+          "prob_rank_1": 0.0185,
+          "threads_n": 22,
+          "largest_thread_id": "43959710",
+          "largest_thread_n": 3,
+          "rank_without_largest_thread": 3,
+          "thread_rank_low": 3,
+          "thread_rank_high": 5,
+          "raw_n": 31,
+          "authors_n": 24,
+          "weighted_wins": 2.7846,
+          "weighted_losses": 2.6714,
+          "weighted_n": 5.4559,
+          "win_rate": 0.5104
+        },
+        {
+          "rank": 4,
+          "observed": true,
+          "id": "claude-code",
+          "label": "Claude Code",
+          "beta": 0.28509,
+          "elo": 1549.53,
+          "elo_se_fisher": 64.25,
+          "elo_ci_low": 1433.83,
+          "elo_ci_high": 1660.79,
+          "rank_low": 2,
+          "rank_high": 7,
+          "prob_rank_1": 0.0,
+          "threads_n": 80,
+          "largest_thread_id": "43755321",
+          "largest_thread_n": 3,
+          "rank_without_largest_thread": 4,
+          "thread_rank_low": 3,
+          "thread_rank_high": 5,
+          "raw_n": 98,
+          "authors_n": 82,
+          "weighted_wins": 17.6375,
+          "weighted_losses": 23.859,
+          "weighted_n": 41.4965,
+          "win_rate": 0.425
+        },
+        {
+          "rank": 5,
+          "observed": true,
+          "id": "cursor",
+          "label": "Cursor",
+          "beta": 0.101355,
+          "elo": 1517.61,
+          "elo_se_fisher": 73.59,
+          "elo_ci_low": 1416.9,
+          "elo_ci_high": 1611.4,
+          "rank_low": 3,
+          "rank_high": 8,
+          "prob_rank_1": 0.0005,
+          "threads_n": 62,
+          "largest_thread_id": "48553224",
+          "largest_thread_n": 7,
+          "rank_without_largest_thread": 6,
+          "thread_rank_low": 4,
+          "thread_rank_high": 6,
+          "raw_n": 92,
+          "authors_n": 78,
+          "weighted_wins": 11.44,
+          "weighted_losses": 9.3814,
+          "weighted_n": 20.8215,
+          "win_rate": 0.5494
+        },
+        {
+          "rank": 6,
+          "observed": true,
+          "id": "codex",
+          "label": "Codex",
+          "beta": -0.05096,
+          "elo": 1491.15,
+          "elo_se_fisher": 90.63,
+          "elo_ci_low": 1327.55,
+          "elo_ci_high": 1641.96,
+          "rank_low": 2,
+          "rank_high": 9,
+          "prob_rank_1": 0.0,
+          "threads_n": 33,
+          "largest_thread_id": "44188839",
+          "largest_thread_n": 2,
+          "rank_without_largest_thread": 6,
+          "thread_rank_low": 5,
+          "thread_rank_high": 6,
+          "raw_n": 42,
+          "authors_n": 33,
+          "weighted_wins": 6.516,
+          "weighted_losses": 10.4116,
+          "weighted_n": 16.9275,
+          "win_rate": 0.3849
+        },
+        {
+          "rank": 7,
+          "observed": true,
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "beta": -0.487627,
+          "elo": 1415.29,
+          "elo_se_fisher": 98.16,
+          "elo_ci_low": 1271.83,
+          "elo_ci_high": 1526.81,
+          "rank_low": 4,
+          "rank_high": 9,
+          "prob_rank_1": 0.0,
+          "threads_n": 33,
+          "largest_thread_id": "43900877",
+          "largest_thread_n": 5,
+          "rank_without_largest_thread": 7,
+          "thread_rank_low": 7,
+          "thread_rank_high": 9,
+          "raw_n": 45,
+          "authors_n": 36,
+          "weighted_wins": 4.8077,
+          "weighted_losses": 7.9676,
+          "weighted_n": 12.7752,
+          "win_rate": 0.3763
+        },
+        {
+          "rank": 8,
+          "observed": true,
+          "id": "aider",
+          "label": "Aider",
+          "beta": -0.50003,
+          "elo": 1413.14,
+          "elo_se_fisher": 159.34,
+          "elo_ci_low": 1249.89,
+          "elo_ci_high": 1618.14,
+          "rank_low": 3,
+          "rank_high": 10,
+          "prob_rank_1": 0.001,
+          "threads_n": 22,
+          "largest_thread_id": "43340662",
+          "largest_thread_n": 1,
+          "rank_without_largest_thread": 7,
+          "thread_rank_low": 7,
+          "thread_rank_high": 9,
+          "raw_n": 22,
+          "authors_n": 21,
+          "weighted_wins": 1.3372,
+          "weighted_losses": 3.1979,
+          "weighted_n": 4.5351,
+          "win_rate": 0.2949
+        },
+        {
+          "rank": 9,
+          "observed": true,
+          "id": "windsurf",
+          "label": "Windsurf",
+          "beta": -0.554821,
+          "elo": 1403.62,
+          "elo_se_fisher": 138.76,
+          "elo_ci_low": 1258.19,
+          "elo_ci_high": 1567.73,
+          "rank_low": 4,
+          "rank_high": 10,
+          "prob_rank_1": 0.0,
+          "threads_n": 25,
+          "largest_thread_id": "43755321",
+          "largest_thread_n": 3,
+          "rank_without_largest_thread": 9,
+          "thread_rank_low": 7,
+          "thread_rank_high": 9,
+          "raw_n": 34,
+          "authors_n": 25,
+          "weighted_wins": 2.0677,
+          "weighted_losses": 3.5712,
+          "weighted_n": 5.6389,
+          "win_rate": 0.3667
+        },
+        {
+          "rank": 10,
+          "observed": true,
+          "id": "antigravity",
+          "label": "Antigravity",
+          "beta": -1.812525,
+          "elo": 1185.13,
+          "elo_se_fisher": 142.49,
+          "elo_ci_low": 882.86,
+          "elo_ci_high": 1375.51,
+          "rank_low": 8,
+          "rank_high": 10,
+          "prob_rank_1": 0.0,
+          "threads_n": 17,
+          "largest_thread_id": "46991240",
+          "largest_thread_n": 2,
+          "rank_without_largest_thread": 10,
+          "thread_rank_low": 10,
+          "thread_rank_high": 10,
+          "raw_n": 19,
+          "authors_n": 17,
+          "weighted_wins": 1.2398,
+          "weighted_losses": 9.5352,
+          "weighted_n": 10.775,
+          "win_rate": 0.1151
+        }
+      ],
+      "h2h": {
+        "claude-code": {
+          "claude-code": null,
+          "codex": {
+            "w": 2,
+            "t": 0,
+            "l": 3,
+            "n": 5,
+            "emp": 0.5031,
+            "bt": 0.5832
+          },
+          "antigravity": {
+            "w": 6,
+            "t": 0,
+            "l": 2,
+            "n": 8,
+            "emp": 0.7759,
+            "bt": 0.8907
+          },
+          "pi": {
+            "w": 2,
+            "t": 0,
+            "l": 23,
+            "n": 25,
+            "emp": 0.1035,
+            "bt": 0.1665
+          },
+          "opencode": {
+            "w": 7,
+            "t": 1,
+            "l": 4,
+            "n": 12,
+            "emp": 0.6421,
+            "bt": 0.381
+          },
+          "cursor": {
+            "w": 14,
+            "t": 1,
+            "l": 9,
+            "n": 24,
+            "emp": 0.5289,
+            "bt": 0.5458
+          },
+          "windsurf": {
+            "w": 6,
+            "t": 0,
+            "l": 0,
+            "n": 6,
+            "emp": 1.0,
+            "bt": 0.6984
+          },
+          "aider": {
+            "w": 4,
+            "t": 1,
+            "l": 0,
+            "n": 5,
+            "emp": 0.957,
+            "bt": 0.6868
+          },
+          "cline": {
+            "w": 2,
+            "t": 0,
+            "l": 3,
+            "n": 5,
+            "emp": 0.5554,
+            "bt": 0.4828
+          },
+          "copilot": {
+            "w": 5,
+            "t": 0,
+            "l": 3,
+            "n": 8,
+            "emp": 0.6715,
+            "bt": 0.6841
+          }
+        },
+        "codex": {
+          "claude-code": {
+            "w": 3,
+            "t": 0,
+            "l": 2,
+            "n": 5,
+            "emp": 0.4969,
+            "bt": 0.4168
+          },
+          "codex": null,
+          "antigravity": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.8534
+          },
+          "pi": {
+            "w": 1,
+            "t": 0,
+            "l": 8,
+            "n": 9,
+            "emp": 0.1143,
+            "bt": 0.125
+          },
+          "opencode": {
+            "w": 1,
+            "t": 0,
+            "l": 3,
+            "n": 4,
+            "emp": 0.3002,
+            "bt": 0.3055
+          },
+          "cursor": {
+            "w": 5,
+            "t": 0,
+            "l": 3,
+            "n": 8,
+            "emp": 0.2077,
+            "bt": 0.462
+          },
+          "windsurf": {
+            "w": 5,
+            "t": 0,
+            "l": 0,
+            "n": 5,
+            "emp": 1.0,
+            "bt": 0.6234
+          },
+          "aider": {
+            "w": 2,
+            "t": 0,
+            "l": 1,
+            "n": 3,
+            "emp": 0.8539,
+            "bt": 0.6104
+          },
+          "cline": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.4002
+          },
+          "copilot": {
+            "w": 3,
+            "t": 0,
+            "l": 2,
+            "n": 5,
+            "emp": 0.5756,
+            "bt": 0.6075
+          }
+        },
+        "antigravity": {
+          "claude-code": {
+            "w": 2,
+            "t": 0,
+            "l": 6,
+            "n": 8,
+            "emp": 0.2241,
+            "bt": 0.1093
+          },
+          "codex": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.1466
+          },
+          "antigravity": null,
+          "pi": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0239
+          },
+          "opencode": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.0702
+          },
+          "cursor": {
+            "w": 0,
+            "t": 0,
+            "l": 5,
+            "n": 5,
+            "emp": 0.0,
+            "bt": 0.1285
+          },
+          "windsurf": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2214
+          },
+          "aider": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2121
+          },
+          "cline": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1028
+          },
+          "copilot": {
+            "w": 0,
+            "t": 0,
+            "l": 3,
+            "n": 3,
+            "emp": 0.0,
+            "bt": 0.21
+          }
+        },
+        "pi": {
+          "claude-code": {
+            "w": 23,
+            "t": 0,
+            "l": 2,
+            "n": 25,
+            "emp": 0.8965,
+            "bt": 0.8335
+          },
+          "codex": {
+            "w": 8,
+            "t": 0,
+            "l": 1,
+            "n": 9,
+            "emp": 0.8857,
+            "bt": 0.875
+          },
+          "antigravity": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9761
+          },
+          "pi": null,
+          "opencode": {
+            "w": 10,
+            "t": 0,
+            "l": 5,
+            "n": 15,
+            "emp": 0.6595,
+            "bt": 0.7549
+          },
+          "cursor": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8574
+          },
+          "windsurf": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.9206
+          },
+          "aider": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.9165
+          },
+          "cline": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.8237
+          },
+          "copilot": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.9155
+          }
+        },
+        "opencode": {
+          "claude-code": {
+            "w": 4,
+            "t": 1,
+            "l": 7,
+            "n": 12,
+            "emp": 0.3579,
+            "bt": 0.619
+          },
+          "codex": {
+            "w": 3,
+            "t": 0,
+            "l": 1,
+            "n": 4,
+            "emp": 0.6998,
+            "bt": 0.6945
+          },
+          "antigravity": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.9298
+          },
+          "pi": {
+            "w": 5,
+            "t": 0,
+            "l": 10,
+            "n": 15,
+            "emp": 0.3405,
+            "bt": 0.2451
+          },
+          "opencode": null,
+          "cursor": {
+            "w": 4,
+            "t": 0,
+            "l": 1,
+            "n": 5,
+            "emp": 0.7897,
+            "bt": 0.6613
+          },
+          "windsurf": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7901
+          },
+          "aider": {
+            "w": 2,
+            "t": 1,
+            "l": 0,
+            "n": 3,
+            "emp": 0.9184,
+            "bt": 0.7808
+          },
+          "cline": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.6027
+          },
+          "copilot": {
+            "w": 5,
+            "t": 0,
+            "l": 0,
+            "n": 5,
+            "emp": 1.0,
+            "bt": 0.7787
+          }
+        },
+        "cursor": {
+          "claude-code": {
+            "w": 9,
+            "t": 1,
+            "l": 14,
+            "n": 24,
+            "emp": 0.4711,
+            "bt": 0.4542
+          },
+          "codex": {
+            "w": 3,
+            "t": 0,
+            "l": 5,
+            "n": 8,
+            "emp": 0.7923,
+            "bt": 0.538
+          },
+          "antigravity": {
+            "w": 5,
+            "t": 0,
+            "l": 0,
+            "n": 5,
+            "emp": 1.0,
+            "bt": 0.8715
+          },
+          "pi": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.1426
+          },
+          "opencode": {
+            "w": 1,
+            "t": 0,
+            "l": 4,
+            "n": 5,
+            "emp": 0.2103,
+            "bt": 0.3387
+          },
+          "cursor": null,
+          "windsurf": {
+            "w": 3,
+            "t": 0,
+            "l": 8,
+            "n": 11,
+            "emp": 0.4767,
+            "bt": 0.6584
+          },
+          "aider": {
+            "w": 3,
+            "t": 1,
+            "l": 6,
+            "n": 10,
+            "emp": 0.3396,
+            "bt": 0.646
+          },
+          "cline": {
+            "w": 8,
+            "t": 1,
+            "l": 6,
+            "n": 15,
+            "emp": 0.5551,
+            "bt": 0.4372
+          },
+          "copilot": {
+            "w": 9,
+            "t": 1,
+            "l": 4,
+            "n": 14,
+            "emp": 0.6296,
+            "bt": 0.6431
+          }
+        },
+        "windsurf": {
+          "claude-code": {
+            "w": 0,
+            "t": 0,
+            "l": 6,
+            "n": 6,
+            "emp": 0.0,
+            "bt": 0.3016
+          },
+          "codex": {
+            "w": 0,
+            "t": 0,
+            "l": 5,
+            "n": 5,
+            "emp": 0.0,
+            "bt": 0.3766
+          },
+          "antigravity": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7786
+          },
+          "pi": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.0794
+          },
+          "opencode": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2099
+          },
+          "cursor": {
+            "w": 8,
+            "t": 0,
+            "l": 3,
+            "n": 11,
+            "emp": 0.5233,
+            "bt": 0.3416
+          },
+          "windsurf": null,
+          "aider": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.4863
+          },
+          "cline": {
+            "w": 2,
+            "t": 0,
+            "l": 4,
+            "n": 6,
+            "emp": 0.3725,
+            "bt": 0.2873
+          },
+          "copilot": {
+            "w": 3,
+            "t": 0,
+            "l": 3,
+            "n": 6,
+            "emp": 0.3961,
+            "bt": 0.4832
+          }
+        },
+        "aider": {
+          "claude-code": {
+            "w": 0,
+            "t": 1,
+            "l": 4,
+            "n": 5,
+            "emp": 0.043,
+            "bt": 0.3132
+          },
+          "codex": {
+            "w": 1,
+            "t": 0,
+            "l": 2,
+            "n": 3,
+            "emp": 0.1461,
+            "bt": 0.3896
+          },
+          "antigravity": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7879
+          },
+          "pi": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.0835
+          },
+          "opencode": {
+            "w": 0,
+            "t": 1,
+            "l": 2,
+            "n": 3,
+            "emp": 0.0816,
+            "bt": 0.2192
+          },
+          "cursor": {
+            "w": 6,
+            "t": 1,
+            "l": 3,
+            "n": 10,
+            "emp": 0.6604,
+            "bt": 0.354
+          },
+          "windsurf": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.5137
+          },
+          "aider": null,
+          "cline": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.2986
+          },
+          "copilot": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.4969
+          }
+        },
+        "cline": {
+          "claude-code": {
+            "w": 3,
+            "t": 0,
+            "l": 2,
+            "n": 5,
+            "emp": 0.4446,
+            "bt": 0.5172
+          },
+          "codex": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.5998
+          },
+          "antigravity": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.8972
+          },
+          "pi": {
+            "w": 0,
+            "t": 0,
+            "l": 1,
+            "n": 1,
+            "emp": 0.0,
+            "bt": 0.1763
+          },
+          "opencode": {
+            "w": 1,
+            "t": 0,
+            "l": 0,
+            "n": 1,
+            "emp": 1.0,
+            "bt": 0.3973
+          },
+          "cursor": {
+            "w": 6,
+            "t": 1,
+            "l": 8,
+            "n": 15,
+            "emp": 0.4449,
+            "bt": 0.5628
+          },
+          "windsurf": {
+            "w": 4,
+            "t": 0,
+            "l": 2,
+            "n": 6,
+            "emp": 0.6275,
+            "bt": 0.7127
+          },
+          "aider": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.7014
+          },
+          "cline": null,
+          "copilot": {
+            "w": 2,
+            "t": 0,
+            "l": 0,
+            "n": 2,
+            "emp": 1.0,
+            "bt": 0.6987
+          }
+        },
+        "copilot": {
+          "claude-code": {
+            "w": 3,
+            "t": 0,
+            "l": 5,
+            "n": 8,
+            "emp": 0.3285,
+            "bt": 0.3159
+          },
+          "codex": {
+            "w": 2,
+            "t": 0,
+            "l": 3,
+            "n": 5,
+            "emp": 0.4244,
+            "bt": 0.3925
+          },
+          "antigravity": {
+            "w": 3,
+            "t": 0,
+            "l": 0,
+            "n": 3,
+            "emp": 1.0,
+            "bt": 0.79
+          },
+          "pi": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.0845
+          },
+          "opencode": {
+            "w": 0,
+            "t": 0,
+            "l": 5,
+            "n": 5,
+            "emp": 0.0,
+            "bt": 0.2213
+          },
+          "cursor": {
+            "w": 4,
+            "t": 1,
+            "l": 9,
+            "n": 14,
+            "emp": 0.3704,
+            "bt": 0.3569
+          },
+          "windsurf": {
+            "w": 3,
+            "t": 0,
+            "l": 3,
+            "n": 6,
+            "emp": 0.6039,
+            "bt": 0.5168
+          },
+          "aider": {
+            "w": 0,
+            "t": 0,
+            "l": 0,
+            "n": 0,
+            "emp": null,
+            "bt": 0.5031
+          },
+          "cline": {
+            "w": 0,
+            "t": 0,
+            "l": 2,
+            "n": 2,
+            "emp": 0.0,
+            "bt": 0.3013
+          },
+          "copilot": null
+        }
+      }
+    }
+  },
   "default_mode": "model_adjusted",
   "default_half_life": "180",
   "fits": {

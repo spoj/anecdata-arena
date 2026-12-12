@@ -1114,7 +1114,18 @@ def run_harness_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[s
             "h2h": fits_raw[hl_key]["h2h"],
         }
 
-    # 4-point trajectory (All -> 1y -> 6m -> 3m) for sparkline
+    # Keep the historical combined slice in the exports. In the explorer
+    # distinguish a controlled same-model comparison from a report about UX.
+    scope_fits = {
+        scope: serialize_bt_fit(
+            [r for r in records if r.get("comparison_scope") == scope],
+            HARNESS_MODELS, HARNESS_META, lam=SUBSET_LAMBDA, half_life_days=180.0,
+            B=B, seed=BOOTSTRAP_SEED + 400 + index,
+        )
+        for index, scope in enumerate(("same_model", "harness_ux"))
+    }
+
+    # 4-point trajectory (All -> 1y -> 6m -> 3m)
     trajectory_adj = {
         h: [fits_adj[k]["elo_by_id"][h] for k in ("inf", "365", "180", "90")]
         for h in HARNESS_MODELS
@@ -1134,6 +1145,7 @@ def run_harness_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[s
         "meta": HARNESS_META,
         "ecosystems": LLM_ECOSYSTEMS,
         "scope_counts": dict(sorted(scope_counts.items())),
+        "scope_fits_180": scope_fits,
         "default_mode": "model_adjusted",
         "default_half_life": "180",
         "fits": {
