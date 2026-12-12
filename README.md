@@ -10,22 +10,25 @@ Anecdata Arena harvests hands-on head-to-head comparisons strictly from organic 
 
 ---
 
-## 1. LLMs (`llm/` · 384 HN Comparisons · 263 Authors · Sep–Dec 2026)
+## 1. LLMs (`llm/` · 460 HN comparisons · 307 authors · Sep–Dec 2026)
 
-Decomposed strictly along **3 axes: Quality, Speed, and Cost** (Two-Step Random Utility Model; no quality sub-axes) using curated per-quote axis labels. Isolating pure untimed quality (`n = 283`) separates capability from speed/cost-driven quotes (`n = 101`: `52` cost, `24` speed, `25` speed + cost), yielding effective task-cost elasticity ($\gamma_{\text{cost}} = +0.852$, $p = 4.9 \times 10^{-9}$) and wall-clock latency elasticity ($\gamma_{\text{lat}} = +3.128$, $p = 9.9 \times 10^{-9}$).
+**Gemini 4 Neon leads observed preference. Gemini 4 Carbon leads on quality alone.** [GPT-6.3 Astra](llm/README.md#astra-63) enters at #2 overall and #3 on quality, with only 15 comparisons from 11 authors. There are no direct 6.3 vs Neon comparisons yet.
+
+The three-axis model estimates quality from 343 comparisons. The other 117 address cost (65), speed (25) or both (27). The [LLM report](llm/README.md) covers the estimates and the assumptions behind task cost and wait time.
 
 | Rank | Model | Observed HN Elo (95% CI) | Pure Quality Elo | Task Cost · Wait | Quotes |
 |---:|---|---:|---:|---:|---:|
-| 01 | **Gemini 4 Neon** | **1771.8** `[1686.3, 1892.6]` | 1808.2 | $15.8 · 9.7s | 90 |
-| 02 | **Gemini 4 Hydrogen** | **1655.5** `[1466.5, 1845.9]` | 1620.9 | $6.8 · 6.0s | 21 |
-| 03 | **Gemini 4 Carbon** | **1585.3** `[1478.6, 1703.3]` | 1814.1 | $34.0 · 44.7s | 50 |
-| 04 | **Claude Opus 5.5** | **1563.6** `[1512.1, 1621.8]` | 1578.6 | $24.0 · 14.5s | 229 |
-| 05 | **Claude Fable 5.2** | **1459.8** `[1387.8, 1532.5]` | 1555.8 | $74.0 · 19.5s | 120 |
-| 06 | **Claude Sonnet 5.5** | **1431.6** `[1319.9, 1540.7]` | 1417.4 | $10.0 · 9.3s | 46 |
-| 07 | **DeepSeek-V4.1-Flash** | **1417.6** `[1312.2, 1517.2]` | 1276.7 | $1.2 · 7.3s | 55 |
-| 08 | **GPT-6.2 Astra** | **1407.0** `[1314.6, 1496.9]` | 1438.4 | $62.0 · 35.2s | 75 |
-| 09 | **GPT-6.2 Sol** | **1403.1** `[1274.8, 1514.9]` | 1375.9 | $11.5 · 19.2s | 52 |
-| 10 | **GPT-6 Luna** | **1304.7** `[1130.9, 1424.4]` | 1113.9 | $0.5 · 10.3s | 30 |
+| 01 | **Gemini 4 Neon** | **1723.7** `[1639.9, 1818.9]` | 1770.8 | $15.8 · 9.7s | 123 |
+| 02 | **GPT-6.3 Astra** | **1657.5** `[1459.4, 2215.2]` | 1670.4 | $62.0 · 28.2s | 15 |
+| 03 | **Gemini 4 Hydrogen** | **1641.1** `[1474.4, 1816.6]` | 1641.5 | $6.8 · 6.0s | 25 |
+| 04 | **Gemini 4 Carbon** | **1599.5** `[1489.3, 1719.8]` | 1827.7 | $34.0 · 44.7s | 55 |
+| 05 | **Claude Opus 5.5** | **1539.5** `[1479.6, 1588.7]` | 1547.7 | $24.0 · 14.5s | 261 |
+| 06 | **Claude Fable 5.2** | **1445.4** `[1373.8, 1507.4]` | 1529.0 | $74.0 · 19.5s | 143 |
+| 07 | **GPT-6.2 Astra** | **1409.8** `[1308.3, 1489.1]` | 1438.3 | $62.0 · 35.2s | 91 |
+| 08 | **DeepSeek-V4.1-Flash** | **1408.5** `[1292.4, 1509.0]` | 1234.4 | $1.2 · 7.3s | 64 |
+| 09 | **Claude Sonnet 5.5** | **1398.5** `[1275.2, 1488.8]` | 1381.9 | $10.0 · 9.3s | 52 |
+| 10 | **GPT-6.2 Sol** | **1368.5** `[1239.0, 1468.4]` | 1343.4 | $11.5 · 19.2s | 59 |
+| 11 | **GPT-6 Luna** | **1308.1** `[1140.1, 1417.7]` | 1115.1 | $0.5 · 10.3s | 32 |
 
 ---
 
