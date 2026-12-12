@@ -346,6 +346,13 @@ function renderArena() {
   el("views").innerHTML = Object.keys(data.views).map(key =>
     `<button type="button" data-view="${key}">${views[state.arena][key][0]}</button>`
   ).join("");
+  const [from, through] = data.window.map(day => new Date(day + "T00:00:00Z"));
+  const month = date => date.toLocaleString("en-US", {month: "short", timeZone: "UTC"});
+  const sameYear = from.getUTCFullYear() === through.getUTCFullYear();
+  const fromLabel = month(from) + (sameYear ? "" : " " + from.getUTCFullYear());
+  const throughLabel = month(through) + " " + through.getUTCFullYear();
+  el("period").textContent = "· " + (sameYear && month(from) === month(through) ?
+    throughLabel : fromLabel + "–" + throughLabel);
   el("window").textContent = "Hacker News · " + data.window.join(" to ");
   el("report").href = `https://github.com/spoj/anecdata-arena/tree/main/${state.arena}`;
   el("how").open = false;

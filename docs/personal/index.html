@@ -40,6 +40,7 @@ header, .section-title, footer, #toolbar, #pager, .legend {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
 }
 header p, #question { color: var(--muted); font-size: 14px; margin-top: 4px }
+#period { white-space: nowrap }
 header a, .text-button, footer { font-size: 14px }
 nav { display: flex; flex-wrap: wrap; gap: 34px; border-bottom: 1px solid #b7c0cb; margin-top: 14px }
 nav a {
@@ -203,7 +204,7 @@ footer { padding-top: 16px; border-top: 1px solid #b7c0cb; color: var(--muted); 
   <header>
     <div>
       <h1>Anecdata Arena</h1>
-      <p>Rankings from selected Hacker News comments</p>
+      <p>Selected Hacker News comments <span id="period"></span></p>
     </div>
     <a href="https://github.com/spoj/anecdata-arena" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   </header>
@@ -623,6 +624,13 @@ function renderArena() {
   el("views").innerHTML = Object.keys(data.views).map(key =>
     `<button type="button" data-view="${key}">${views[state.arena][key][0]}</button>`
   ).join("");
+  const [from, through] = data.window.map(day => new Date(day + "T00:00:00Z"));
+  const month = date => date.toLocaleString("en-US", {month: "short", timeZone: "UTC"});
+  const sameYear = from.getUTCFullYear() === through.getUTCFullYear();
+  const fromLabel = month(from) + (sameYear ? "" : " " + from.getUTCFullYear());
+  const throughLabel = month(through) + " " + through.getUTCFullYear();
+  el("period").textContent = "· " + (sameYear && month(from) === month(through) ?
+    throughLabel : fromLabel + "–" + throughLabel);
   el("window").textContent = "Hacker News · " + data.window.join(" to ");
   el("report").href = `https://github.com/spoj/anecdata-arena/tree/main/${state.arena}`;
   el("how").open = false;
