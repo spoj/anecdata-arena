@@ -74,7 +74,11 @@ for (const [name, arena] of Object.entries(DATA)) {
     assert.equal((ids.leaders.innerHTML.match(/<tr /g) || []).length,
                  fit.leaderboard.filter(r => r.rank != null).length);
     assert.ok(!ids.leaders.innerHTML.match(/NaN|undefined/));
-    assert.ok(ids.headline.innerHTML.includes(fit.leaderboard[0].id === undefined ? "Too few" : "%"));
+    assert.ok(ids.headline.innerHTML.includes(fit.bootstrap_kept ? "%" : "Too few"));
+    if (fit.bootstrap_kept < fit.bootstrap_B) {
+      assert.ok(ids.question.textContent.includes(fit.bootstrap_kept.toLocaleString("en-US")));
+      assert.ok(ids.question.textContent.includes(fit.bootstrap_B.toLocaleString("en-US")));
+    }
     for (const row of fit.leaderboard) {
       const selected = rows.filter(r => [r.a, r.b].includes(row.id));
       assert.equal(selected.length, row.raw_n);

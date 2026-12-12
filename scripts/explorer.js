@@ -168,20 +168,25 @@ function renderRanking() {
   const stats = fit.sample_counts;
   const first = fit.leaderboard.find(row => row.rank === 1);
   const choices = views[state.arena];
+  const partial = fit.bootstrap_kept < fit.bootstrap_B;
+  const scope = partial ? "of comparable author resamples" : "of the time when we resampled authors";
   document.title = `${group().title} · ${choices[state.key][0]} · Anecdata Arena`;
   el("sample").textContent = [
     count(stats.raw_quotes, "comparison"), count(stats.unique_authors, "author"), count(stats.threads, "thread"),
   ].join(" · ");
   el("headline").innerHTML = first && first.prob_rank_1 != null ?
-    `${label(first.id)} came first <strong>${escapeHTML(percentage(first.prob_rank_1))}</strong> of the time when we resampled authors.` :
+    `${label(first.id)} came first ${partial ? "in " : ""}<strong>${escapeHTML(percentage(first.prob_rank_1))}</strong> ${scope}.` :
     "Too few linked comparisons for a stable ranking.";
-  el("question").textContent = choices[state.key][1];
+  const usable = partial ?
+    ` We could rank the same group in ${fit.bootstrap_kept.toLocaleString("en-US")} of ${count(fit.bootstrap_B, "resample")}.` : "";
+  el("question").textContent = choices[state.key][1] + usable;
   el("column").textContent = names[state.arena];
   el("leaders").innerHTML = rankingRows(fit);
   const missing = fit.leaderboard.filter(r => !r.raw_n).map(r => label(r.id));
   el("missing").hidden = !missing.length;
   el("missing").innerHTML = missing.length ? `No comparisons in this view for ${missing.join(", ")}.` : "";
-  el("key").textContent = `Ranges show the middle 95% of ranks across ${count(fit.bootstrap_kept, "resample")}. Select a name to read comments.`;
+  const source = partial ? "those resamples" : count(fit.bootstrap_kept, "resample");
+  el("key").textContent = `Ranges show the middle 95% of ranks across ${source}. Select a name to read comments.`;
   el("method").innerHTML = methodText(fit);
   for (const button of el("views").querySelectorAll("button")) {
     button.setAttribute("aria-pressed", String(button.dataset.view === state.key));
@@ -220,7 +225,7 @@ function matchup(pairs) {
     const fit = current();
     const row = fit.leaderboard.find(r => r.id === state.first);
     const note = [];
-    if (row.prob_rank_1 != null) note.push(`First in ${escapeHTML(percentage(row.prob_rank_1))} of author resamples.`);
+    if (row.prob_rank_1 != null) note.push(`First in ${escapeHTML(percentage(row.prob_rank_1))} of ${count(fit.bootstrap_kept, "comparable resample")}.`);
     if (row.thread_rank_low != null) {
       const place = range(row.thread_rank_low, row.thread_rank_high);
       const total = fit.sample_counts.threads;
