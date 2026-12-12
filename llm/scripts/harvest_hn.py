@@ -40,13 +40,14 @@ NOV_12_2026_TS = 1794441600
 NOV_17_2026_TS = 1794873600
 NOV_18_2026_TS = 1794960000
 NOV_19_2026_TS = 1795046400
+ASTRA_63_TS = 1797015468  # GPT-6.3 Astra launch thread (11 Dec 2026, UTC)
 
 ALGOLIA_SEARCH = "https://hn.algolia.com/api/v1/search_by_date"
 ALGOLIA_ITEM = "https://hn.algolia.com/api/v1/items/{item_id}"
 
 # (query, min_ts, max_ts_or_None)
 SEARCH_SPECS: list[tuple[str, int, int | None]] = [
-    # Pairwise queries across all 10 model pairs
+    # Pairwise queries
     ('"Astra" "Opus"', NOV_1_2026_TS, None),
     ('"Astra" "Neon"', NOV_1_2026_TS, None),
     ('"Astra" "Fable"', NOV_1_2026_TS, None),
@@ -72,6 +73,10 @@ SEARCH_SPECS: list[tuple[str, int, int | None]] = [
     ('"Fable 52"', NOV_1_2026_TS, None),
     ('"Claude Fable"', NOV_1_2026_TS, None),
     ('"claude-fable-5-2"', NOV_1_2026_TS, None),
+    ('"GPT-6.3"', ASTRA_63_TS, None),
+    ('"6.3 Astra"', ASTRA_63_TS, None),
+    ('"Astra 6.3"', ASTRA_63_TS, None),
+    ('"gpt-6.3-astra"', ASTRA_63_TS, None),
     ('"GPT-6.2"', NOV_1_2026_TS, None),
     ('"6.2 Astra"', NOV_1_2026_TS, None),
     ('"Astra 6.2"', NOV_1_2026_TS, None),
@@ -90,6 +95,8 @@ SEARCH_SPECS: list[tuple[str, int, int | None]] = [
 STORY_IDS: list[int] = [
     50429068,  # Claude Fable 5.2 and Mythos 5.2
     50535230,  # GPT-6.2 Astra and Sol
+    50857431,  # GPT-6.3 Astra
+    50859326,  # GPT-6.3 Astra vs Claude Fable 5.2
     50552424,  # Gemini 4 Neon
     50422069,  # Is Opus 5.5 nerfed? Thinking patterns changed on November 3
     50433659,  # Fable 5.2 one-shotted my nephew's dream game
@@ -283,7 +290,7 @@ def ts_to_iso(ts: int) -> str:
     )
 
 
-def detect_models_in_text(text: str, full_context: str) -> list[str]:
+def detect_models_in_text(text: str, full_context: str, created_i: int | None = None) -> list[str]:
     """Conservative candidate detector for triaging (final judgment is manual)."""
     found: set[str] = set()
     has_llm_ctx = bool(LLM_CONTEXT_RE.search(full_context))
@@ -325,16 +332,21 @@ def detect_models_in_text(text: str, full_context: str) -> list[str]:
         if has_llm_ctx:
             found.add("claude-fable-5.2")
 
-    # 4. gpt-6.2-astra
-    if re.search(
-        r"\b(gpt[- ]?6\.2[- ]?astra|6\.2\s*astra|astra\s*6\.2|astra\s*62|gpt-6\.2-astra)\b",
-        text,
-        re.I,
+    # Astra versions can co-occur. After the 6.3 launch, leave bare "Astra"
+    # for manual review instead of silently treating it as a 6.2 endorsement.
+    for minor in ("2", "3"):
+        if re.search(
+            rf"\b(?:(?:gpt[- ]?)?6[.-]{minor}[- ]*astra|astra[- ]*6[.-]?{minor})\b",
+            text, re.I,
+        ):
+            found.add(f"gpt-6.{minor}-astra")
+    if (
+        created_i is not None and NOV_17_2026_TS <= created_i < ASTRA_63_TS
+        and "gpt-6.3-astra" not in found and re.search(r"\bastra\b", text, re.I)
+        and has_llm_ctx and not NON_LLM_ASTRA_RE.search(text)
+        and not re.search(r"\b(?:6(?:\.\d+)?[- ]*astra|astra[- ]*6)\b", text, re.I)
     ):
         found.add("gpt-6.2-astra")
-    elif re.search(r"\bastra\b", text, re.I):
-        if has_llm_ctx and not NON_LLM_ASTRA_RE.search(text):
-            found.add("gpt-6.2-astra")
 
     # 5. gpt-6.2-sol
     if re.search(
@@ -661,9 +673,9 @@ def run_wave2_carbon() -> None:
         ptext = rec.get("parent_text") or ""
         full_ctx = f"{stitle}\n{ptext}\n{text}"
 
-        self_models = detect_models_in_text(text, full_ctx)
-        story_models = detect_models_in_text(stitle, full_ctx)
-        parent_models = detect_models_in_text(ptext, full_ctx)
+        self_models = detect_models_in_text(text, full_ctx, rec["created_at_i"])
+        story_models = detect_models_in_text(stitle, full_ctx, rec["created_at_i"])
+        parent_models = detect_models_in_text(ptext, full_ctx, rec["created_at_i"])
         all_ctx_models = sorted(set(self_models) | set(story_models) | set(parent_models))
 
         # Keep if text or story/parent context references gemini-4-carbon AND at least one model is detected in text
@@ -692,9 +704,9 @@ def run_wave2_carbon() -> None:
         ptext = rec.get("parent_text") or ""
         full_ctx = f"{stitle}\n{ptext}\n{text}"
         all_m = sorted(
-            set(detect_models_in_text(text, full_ctx))
-            | set(detect_models_in_text(stitle, full_ctx))
-            | set(detect_models_in_text(ptext, full_ctx))
+            set(detect_models_in_text(text, full_ctx, rec["created_at_i"]))
+            | set(detect_models_in_text(stitle, full_ctx, rec["created_at_i"]))
+            | set(detect_models_in_text(ptext, full_ctx, rec["created_at_i"]))
         )
         if "gemini-4-carbon" in all_m and len(all_m) >= 2:
             carbon_multi += 1
@@ -798,21 +810,13 @@ def main() -> None:
         ptext = rec.get("parent_text") or ""
         full_ctx = f"{stitle}\n{ptext}\n{text}"
 
-        self_models = detect_models_in_text(text, full_ctx)
-        story_models = detect_models_in_text(stitle, full_ctx)
-        parent_models = detect_models_in_text(ptext, full_ctx)
+        self_models = detect_models_in_text(text, full_ctx, rec["created_at_i"])
+        story_models = detect_models_in_text(stitle, full_ctx, rec["created_at_i"])
+        parent_models = detect_models_in_text(ptext, full_ctx, rec["created_at_i"])
         all_ctx_models = sorted(set(self_models) | set(story_models) | set(parent_models))
 
-        # Keep item as raw candidate if:
-        #   - text itself mentions >= 1 target model (with LLM context), OR
-        #   - it came from a pairwise/model search query AND has LLM context (excludes pure non-LLM hits)
-        is_search = rec["source"] in ("search", "both")
-        has_llm = bool(LLM_CONTEXT_RE.search(full_ctx))
-
-        if not self_models and not (is_search and has_llm):
-            continue
-        # Exclude obvious Neon Postgres / Solana / AstraZeneca non-LLM items with 0 target models
-        if not self_models:
+        # Launch replies may compare "this model" to "6.2" without naming Astra.
+        if not self_models and "gpt-6.3-astra" not in all_ctx_models:
             continue
 
         rec["detected_models_self"] = self_models
@@ -946,9 +950,9 @@ def run_wave3_10model() -> None:
         ptext = rec.get("parent_text") or ""
         full_ctx = f"{stitle}\n{ptext}\n{text}"
 
-        self_models = detect_models_in_text(text, full_ctx)
-        story_models = detect_models_in_text(stitle, full_ctx)
-        parent_models = detect_models_in_text(ptext, full_ctx)
+        self_models = detect_models_in_text(text, full_ctx, rec["created_at_i"])
+        story_models = detect_models_in_text(stitle, full_ctx, rec["created_at_i"])
+        parent_models = detect_models_in_text(ptext, full_ctx, rec["created_at_i"])
         all_ctx_models = sorted(set(self_models) | set(story_models) | set(parent_models))
 
         if not (set(all_ctx_models) & WAVE3_MODELS):
