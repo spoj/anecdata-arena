@@ -1,0 +1,129 @@
+"""Regression cases for the ranking and evidence rules.
+
+Run with python -m unittest discover -s scripts in the build environment.
+"""
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+import build_arena as arena
+
+
+def record(pid, a="a", b="b", author="alice", story="1", winner="a"):
+    pair = sorted((a, b))
+    return dict(
+        pair_id=pid, model_a=a, model_b=b, sorted_pair=pair,
+        outcome=float(winner == a), canonical_outcome=float(winner == pair[0]),
+        age_days=0, url=f"https://news.ycombinator.com/item?id={pid}",
+        story_id=story, author_cluster_id=author, dedup_group_id=f"{author}:{pair}",
+    )
+
+
+def answers(pid, **changes):
+    return dict({"pair_id": pid, "quality": "a", "speed": None, "cost": "b", "preference": "b"}, **changes)
+
+
+def fit(rows, entities=("a", "b")):
+    return arena.serialize_bt_fit(rows, list(entities), {e: {"label": e} for e in entities}, B=150)
+
+
+class Judgments(unittest.TestCase):
+    def attach(self, rows, labels):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "judgments.jsonl"
+            path.write_text("".join(json.dumps(row) + "\n" for row in labels))
+            arena.attach_judgments(rows, path)
+
+    def test_invalid_sidecars(self):
+        partial = answers("1")
+        del partial["cost"]
+        for labels in (
+            [], [answers("1"), answers("1")], [answers("2")], [partial],
+            [answers("1", quality="c")], [answers("1", preference=0)],
+            [answers("1", overall="a")],
+        ):
+            with self.subTest(labels=labels), self.assertRaises(ValueError):
+                self.attach([record("1")], labels)
+
+    def test_orientation_missing_ties_and_independent_caps(self):
+        rows = [record("1", "b", "a"), record("2")]
+        self.attach(rows, [
+            answers("2", quality="tie", speed="mixed", preference=None),
+            answers("1"),
+        ])
+        quality = arena.llm_criterion(rows, "quality")
+        self.assertEqual([r["outcome"] for r in quality], [0., .5])
+        self.assertEqual([r["canonical_outcome"] for r in quality], [1., .5])
+        self.assertEqual(fit(quality)["h2h"]["a"]["b"]["emp"], .75)
+        for key in ("cost", "preference"):
+            subset = fit(arena.llm_criterion(rows, key))
+            self.assertEqual(subset["sample_counts"]["net_votes"], 1)
+            self.assertEqual(subset["h2h"]["a"]["b"]["emp"], 0.)
+        self.assertEqual(arena.llm_criterion(rows, "speed"), [])
+        self.assertEqual(fit(rows)["h2h"]["a"]["b"]["emp"], 1.)
+
+    def test_scenario_depends_only_on_the_assumed_proxy(self):
+        models = ["gemini-4-neon", "gemini-4-carbon"]
+        fixture = {"elo_by_id": dict.fromkeys(models, 1500)}
+        result = arena.llm_scenarios(fixture)
+        for key, metric in (("price", "output_usd_per_1k_equivalent"), ("wait", "seconds_per_1k_equivalent")):
+            a, b = models
+            scores = result["scores"][key]
+            ratio = arena.LLM_META[b][metric] / arena.LLM_META[a][metric]
+            self.assertAlmostEqual(scores[a] - scores[b], 50 * np.log2(ratio), delta=.011)
+            self.assertAlmostEqual(scores[a] + scores[b], 3000, delta=.011)
+        self.assertEqual(fixture["elo_by_id"], dict.fromkeys(models, 1500))
+
+
+class RankStability(unittest.TestCase):
+    def test_absences_and_disconnected_components_are_unranked(self):
+        for rows, universe, n in [
+            ([], "abc", 0),
+            ([record("1")], "abc", 2),
+            ([record("1"), record("2", "c", "d", winner="c")], "abcd", 0),
+        ]:
+            result = fit(rows, universe)
+            ranked = [r for r in result["leaderboard"] if r["rank"]]
+            self.assertEqual(len(ranked), n)
+            for row in result["leaderboard"]:
+                if not row["rank"]:
+                    for key in ("elo", "prob_rank_1", "rank_low", "rank_high"):
+                        self.assertIsNone(row[key])
+                    self.assertIsNone(result["elo_by_id"][row["id"]])
+            if n:
+                self.assertEqual(sum(r["prob_rank_1"] for r in ranked), 1)
+            else:
+                self.assertEqual(result["bootstrap_kept"], 0)
+
+    def test_draws_keep_a_comparable_field(self):
+        rows = [record("1"), record("2", "b", "c", author="bob", winner="b")]
+        result = fit(rows, "abc")
+        self.assertGreater(result["bootstrap_kept"], 0)
+        self.assertLess(result["bootstrap_kept"], result["bootstrap_B"])
+        self.assertEqual(result["leaderboard"][0]["prob_rank_1"], 1)
+        self.assertEqual(result["thread_fits"], 0)
+        self.assertIsNone(result["leaderboard"][0]["rank_without_largest_thread"])
+        self.assertEqual(result, fit(rows, "abc"))
+
+    def test_removing_a_thread_reweights_the_surviving_author(self):
+        rows = [
+            record("1"), record("2", story="2", winner="b"),
+            record("3", author="bob"), record("4", author="carol", story="2"),
+            record("5", author="dan"),
+        ]
+        result = fit(rows)
+        a = result["leaderboard"][0]
+        self.assertEqual(result["sample_counts"]["net_votes"], 4)
+        self.assertEqual(a["largest_thread_n"], 3)
+        # After removing story 1 Alice's remaining vote has full weight.
+        # Carol and Alice now split the pair, so both share first.
+        self.assertEqual([r["rank_without_largest_thread"] for r in result["leaderboard"]], [1, 1])
+        self.assertEqual(result["thread_fits"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

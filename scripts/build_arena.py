@@ -2,7 +2,7 @@
 """Unified HN-Only Anecdata Arena statistical pipeline & editorial HTML generator.
 
 Builds 4 independent HN-only arenas with domain-tailored statistical models:
-  1. llm/      — 11 Dec-2026 LLMs: Bradley-Terry + Two-Step 3-Factor (Quality, Speed, Cost) RUM
+  1. llm/      — LLMs: pooled comparisons plus independent quality, speed, cost and preference fits
   2. harness/  — 10 Coding Agent Harnesses: Exponential Time Decay + Model-Halo Conditional Logit
   3. personal/ — 7 Personal / Always-On Agents: Criterion Slicing + Recency Decay + Deployment Views
   4. lang/     — 10 Programming Languages: Bradley-Terry + Criterion Slicing & Recency Decay
@@ -30,7 +30,6 @@ from typing import Any
 
 import numpy as np
 from scipy.special import expit, log_expit
-from scipy.stats import chi2
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,7 +37,7 @@ ELO_BASE = 1500.0
 ELO_SCALE = 400.0 / math.log(10.0)
 PRIMARY_LAMBDA = 0.02
 SUBSET_LAMBDA = 0.08
-PURE_QUALITY_LAMBDA = 0.05
+QUALITY_LAMBDA = 0.05
 MODEL_HALO_LAMBDA = 0.25
 BOOTSTRAP_B = 2000
 BOOTSTRAP_SEED = 20261208
@@ -75,66 +74,66 @@ LLM_MODELS = [
 LLM_META: dict[str, dict[str, Any]] = {
     "gemini-4-neon": {
         "label": "Gemini 4 Neon", "short": "Neon", "sub": "Google DeepMind",
-        "price_output": 15.00, "price_output_promo": 15.00, "promo_before_date": None,
+        "price_output": 15.00,
         "verbosity_mult": 1.05, "speed_tps": 108.0, "launch": "2026-11-18",
     },
     "gemini-4-carbon": {
         "label": "Gemini 4 Carbon", "short": "Carbon", "sub": "Google DeepMind",
-        "price_output": 20.00, "price_output_promo": 10.00, "promo_before_date": "2026-12-01",
+        "price_output": 20.00,
         "verbosity_mult": 1.70, "speed_tps": 38.0, "launch": "2026-10-28",
     },
     "gemini-4-hydrogen": {
         "label": "Gemini 4 Hydrogen", "short": "Hydrogen", "sub": "Google DeepMind",
-        "price_output": 7.50, "price_output_promo": 7.50, "promo_before_date": None,
+        "price_output": 7.50,
         "verbosity_mult": 0.90, "speed_tps": 150.0, "launch": "2026-11-12",
     },
     "claude-fable-5.2": {
         "label": "Claude Fable 5.2", "short": "Fable 5.2", "sub": "Anthropic",
-        "price_output": 40.00, "price_output_promo": 40.00, "promo_before_date": None,
+        "price_output": 40.00,
         "verbosity_mult": 1.85, "speed_tps": 95.0, "launch": "2026-11-09",
     },
     "claude-opus-5.5": {
         "label": "Claude Opus 5.5", "short": "Opus 5.5", "sub": "Anthropic",
-        "price_output": 20.00, "price_output_promo": 20.00, "promo_before_date": None,
+        "price_output": 20.00,
         "verbosity_mult": 1.20, "speed_tps": 83.0, "launch": "2026-09-22",
     },
     "claude-sonnet-5.5": {
         "label": "Claude Sonnet 5.5", "short": "Sonnet 5.5", "sub": "Anthropic",
-        "price_output": 10.00, "price_output_promo": 10.00, "promo_before_date": None,
+        "price_output": 10.00,
         "verbosity_mult": 1.00, "speed_tps": 107.0, "launch": "2026-09-28",
     },
     "gpt-6.3-astra": {
         "label": "GPT-6.3 Astra", "short": "6.3 Astra", "sub": "OpenAI",
-        "price_output": 40.00, "price_output_promo": 40.00, "promo_before_date": None,
+        "price_output": 40.00,
         # Launch-day proxies using 6.2 verbosity and announced 25% faster serving.
         "verbosity_mult": 1.55, "speed_tps": 55.0, "launch": "2026-12-11",
         "estimated_speed": True,
     },
     "gpt-6.2-astra": {
         "label": "GPT-6.2 Astra", "short": "6.2 Astra", "sub": "OpenAI",
-        "price_output": 40.00, "price_output_promo": 40.00, "promo_before_date": None,
+        "price_output": 40.00,
         "verbosity_mult": 1.55, "speed_tps": 44.0, "launch": "2026-11-17",
     },
     "gpt-6.2-sol": {
         "label": "GPT-6.2 Sol", "short": "6.2 Sol", "sub": "OpenAI",
-        "price_output": 10.00, "price_output_promo": 10.00, "promo_before_date": None,
+        "price_output": 10.00,
         "verbosity_mult": 1.15, "speed_tps": 60.0, "launch": "2026-11-17",
     },
     "gpt-6-luna": {
         "label": "GPT-6 Luna", "short": "6 Luna", "sub": "OpenAI",
-        "price_output": 0.50, "price_output_promo": 0.50, "promo_before_date": None,
+        "price_output": 0.50,
         "verbosity_mult": 0.95, "speed_tps": 92.0, "launch": "2026-09-22",
     },
     "deepseek-v4.1-flash-1017": {
         "label": "DeepSeek-V4.1-Flash", "short": "DS V4.1F", "sub": "DeepSeek",
-        "price_output": 1.20, "price_output_promo": 1.20, "promo_before_date": None,
+        "price_output": 1.20,
         "verbosity_mult": 1.00, "speed_tps": 137.0, "launch": "2026-10-17",
     },
 }
 
 for _m, _meta in LLM_META.items():
-    _meta["effective_task_cost"] = round(_meta["price_output"] * _meta["verbosity_mult"], 4)
-    _meta["latency_index"] = round(1000.0 * _meta["verbosity_mult"] / _meta["speed_tps"], 4)
+    _meta["output_usd_per_1k_equivalent"] = round(_meta["price_output"] * _meta["verbosity_mult"] / 1000, 7)
+    _meta["seconds_per_1k_equivalent"] = round(1000.0 * _meta["verbosity_mult"] / _meta["speed_tps"], 4)
 
 HARNESS_MODELS = [
     "claude-code",
@@ -215,13 +214,7 @@ PERSONAL_META: dict[str, dict[str, Any]] = {
     "claude-code": {"label": "Claude Code (DIY)", "short": "Claude Code", "sub": "Anthropic · DIY CLI · Cron / MCP", "deployment": "self_hosted", "launch": "2026-01-01"},
 }
 
-# Curated LLM axis -> (cost_w, lat_w, is_pure_quality)
-LLM_AXIS_WEIGHTS: dict[str, tuple[float, float, bool]] = {
-    "quality": (0.0, 0.0, True),
-    "cost": (1.0, 0.0, False),
-    "speed": (0.0, 1.0, False),
-    "speed_and_cost": (1.0, 1.0, False),
-}
+LLM_CRITERIA = ("quality", "speed", "cost", "preference")
 
 # ---------------------------------------------------------------------------
 # Helpers & General Bradley-Terry Math
@@ -716,257 +709,104 @@ def serialize_bt_fit(
 
 
 # ---------------------------------------------------------------------------
-# Arena 1: LLMs (HN-Only, 3 Axes: Quality · Speed · Cost)
+# Arena 1: LLMs
 # ---------------------------------------------------------------------------
 
 
-def resolve_llm_axis(rec: dict[str, Any]) -> tuple[float, float, bool, str]:
-    axis = rec.get("axis")
-    if not isinstance(axis, str) or axis not in LLM_AXIS_WEIGHTS:
-        pid = rec.get("pair_id", "<unknown>")
-        raise ValueError(
-            f"LLM pair {pid!r} has missing or invalid curated axis {axis!r}; "
-            f"expected one of {sorted(LLM_AXIS_WEIGHTS)}"
-        )
-    c_w, l_w, is_pure = LLM_AXIS_WEIGHTS[axis]
-    return c_w, l_w, is_pure, axis
+def attach_judgments(records: list[dict[str, Any]], path: Path) -> None:
+    """Validate a one-to-one join. Never fall back to the primary verdict."""
+    pairs = {r["pair_id"]: r for r in records}
+    if len(pairs) != len(records):
+        raise ValueError("Duplicate LLM pair ID")
+    expected = {"pair_id", *LLM_CRITERIA}
+    with path.open(encoding="utf-8") as file:
+        for line_no, line in enumerate(file, 1):
+            if not line.strip():
+                continue
+            obj = json.loads(line)
+            if not isinstance(obj, dict) or set(obj) != expected:
+                raise ValueError(f"{path}:{line_no}: expected {sorted(expected)}")
+            pid = obj.pop("pair_id")
+            if not isinstance(pid, str) or pid not in pairs:
+                raise ValueError(f"{path}:{line_no}: duplicate or unknown pair {pid!r}")
+            row = pairs.pop(pid)
+            valid = (row["model_a"], row["model_b"], "tie", "mixed", None)
+            for key, verdict in obj.items():
+                if verdict not in valid:
+                    raise ValueError(f"{path}:{line_no}: {pid} invalid {key} verdict {verdict!r}")
+            row["judgments"] = obj
+    if pairs:
+        raise ValueError(f"Missing judgments for {len(pairs)} pairs including {next(iter(pairs))}")
 
 
-def _llm_date_price(model_id: str, created_at: str) -> float:
-    meta = LLM_META[model_id]
-    cutoff = meta.get("promo_before_date")
-    if cutoff and str(created_at)[:10] < cutoff:
-        return float(meta["price_output_promo"])
-    return float(meta["price_output"])
+def llm_criterion(records: list[dict[str, Any]], criterion: str) -> list[dict[str, Any]]:
+    """Orient a single question in both original and canonical pair order."""
+    rows = []
+    for row in records:
+        decision = row["judgments"][criterion]
+        if decision is None or decision == "mixed":
+            continue
+        rows.append({
+            **row,
+            "outcome": 0.5 if decision == "tie" else float(decision == row["model_a"]),
+            "canonical_outcome": 0.5 if decision == "tie" else float(decision == row["sorted_pair"][0]),
+        })
+    return rows
 
 
-def step2_eval(gammas: np.ndarray, alpha: np.ndarray, ia: np.ndarray, ib: np.ndarray, y: np.ndarray, w: np.ndarray, Xc: np.ndarray, Xl: np.ndarray):
-    gc, gl = float(gammas[0]), float(gammas[1])
-    eta = (alpha[ia] - alpha[ib]) - gc * Xc - gl * Xl
-    ll = float(np.sum(w * (y * log_expit(eta) + (1.0 - y) * log_expit(-eta))))
-    p = expit(eta)
-    resid = w * (y - p)
-    grad = np.array([-float(np.dot(resid, Xc)), -float(np.dot(resid, Xl))], dtype=np.float64)
-    v = w * p * (1.0 - p)
-    H = np.array([
-        [float(np.dot(v, Xc * Xc)), float(np.dot(v, Xc * Xl))],
-        [float(np.dot(v, Xc * Xl)), float(np.dot(v, Xl * Xl))],
-    ], dtype=np.float64)
-    return ll, grad, H
-
-
-def fit_step2_newton(alpha: np.ndarray, ia: np.ndarray, ib: np.ndarray, y: np.ndarray, w: np.ndarray, Xc: np.ndarray, Xl: np.ndarray, fix_idx: int | None = None) -> dict[str, Any]:
-    g = np.zeros(2, dtype=np.float64)
-    for _ in range(80):
-        ll, grad, H = step2_eval(g, alpha, ia, ib, y, w, Xc, Xl)
-        if fix_idx is not None:
-            free = 1 - fix_idx
-            if abs(float(grad[free])) < 1e-12:
-                break
-            step = np.zeros(2)
-            step[free] = float(grad[free]) / max(float(H[free, free]), 1e-12)
-        else:
-            if float(np.max(np.abs(grad))) < 1e-12:
-                break
-            step = np.linalg.solve(H + 1e-12 * np.eye(2), grad)
-        slope = float(np.dot(grad, step))
-        a = 1.0
-        while a > 1e-12:
-            cand = g + a * step
-            ll_new, _, _ = step2_eval(cand, alpha, ia, ib, y, w, Xc, Xl)
-            if ll_new >= ll + 1e-4 * a * slope - 1e-12 * (1.0 + abs(ll)):
-                g = cand
-                break
-            a *= 0.5
-        else:
-            g = g + a * step
-    ll, grad, H = step2_eval(g, alpha, ia, ib, y, w, Xc, Xl)
-    return {"gamma_cost": float(g[0]), "gamma_lat": float(g[1]), "ll": ll, "grad_inf": float(np.max(np.abs(grad)))}
-
-
-def fit_step2_fast(alpha: np.ndarray, ia: np.ndarray, ib: np.ndarray, y: np.ndarray, w: np.ndarray, Xc: np.ndarray, Xl: np.ndarray) -> tuple[float, float]:
-    da = alpha[ia] - alpha[ib]
-    gc = gl = 0.0
-    for _ in range(25):
-        eta = da - gc * Xc - gl * Xl
-        p = expit(eta)
-        resid = w * (y - p)
-        g0, g1 = -float(np.dot(resid, Xc)), -float(np.dot(resid, Xl))
-        if max(abs(g0), abs(g1)) < 1e-10:
-            break
-        v = w * p * (1.0 - p)
-        h00 = float(np.dot(v, Xc * Xc)) + 1e-12
-        h01 = float(np.dot(v, Xc * Xl))
-        h11 = float(np.dot(v, Xl * Xl)) + 1e-12
-        det = h00 * h11 - h01 * h01
-        if abs(det) < 1e-14:
-            break
-        s0 = (h11 * g0 - h01 * g1) / det
-        s1 = (-h01 * g0 + h00 * g1) / det
-        ms = max(abs(s0), abs(s1))
-        if ms > 3.0:
-            s0 *= 3.0 / ms
-            s1 *= 3.0 / ms
-        gc += s0
-        gl += s1
-    return gc, gl
+def llm_scenarios(quality: dict[str, Any]) -> dict[str, Any]:
+    """Illustrate sensitivity to assumed tradeoffs, separate from the votes."""
+    # At this arbitrary weight, a doubling offsets a 50-Elo quality lead.
+    penalty = 50.0
+    scores = {}
+    for key, metric in (("price", "output_usd_per_1k_equivalent"), ("wait", "seconds_per_1k_equivalent")):
+        values = {
+            mid: elo - penalty * math.log2(LLM_META[mid][metric])
+            for mid, elo in quality["elo_by_id"].items() if elo is not None
+        }
+        offset = ELO_BASE - sum(values.values()) / len(values) if values else 0
+        scores[key] = {mid: round(v + offset, 2) for mid, v in values.items()}
+    return {
+        "description": "Illustrations only. Starting from quality, penalize price or wait separately.",
+        "assumed_elo_per_doubling": penalty,
+        "scores": scores,
+    }
 
 
 def run_llm_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    records = load_hn_pairs(REPO_ROOT / "llm" / "data" / "pairs_hn.jsonl", LLM_MODELS)
-    # LLMs have no time decay. Report ages relative to the last LLM observation.
+    folder = REPO_ROOT / "llm" / "data"
+    records = load_hn_pairs(folder / "pairs_hn.jsonl", LLM_MODELS)
+    attach_judgments(records, folder / "judgments.jsonl")
     last_ts = max(r["created_ts"] for r in records)
     for r in records:
         r["age_days"] = round((last_ts - r["created_ts"]) / 86400.0, 4)
-    # Tag author-pair effective weight & 3-axis classification
-    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for r in records:
-        groups[r["dedup_group_id"]].append(r)
-    for rows in groups.values():
-        per_row_w = 1.0 / len(rows)
-        for r in rows:
-            r["effective_vote_weight"] = per_row_w
-            c_w, l_w, is_pure, axis = resolve_llm_axis(r)
-            r["cost_w"] = c_w
-            r["lat_w"] = l_w
-            r["is_pure_quality"] = is_pure
-            r["axis"] = axis
 
-    obs_fit = serialize_bt_fit(records, LLM_MODELS, LLM_META, lam=PRIMARY_LAMBDA, B=B, seed=BOOTSTRAP_SEED, check_unpenalized=True)
-
-    # Two-Step 3-Factor RUM (Quality, Speed, Cost)
-    M = len(LLM_MODELS)
-    idx_map = {m: i for i, m in enumerate(LLM_MODELS)}
-    verbs = np.array([LLM_META[m]["verbosity_mult"] for m in LLM_MODELS], dtype=np.float64)
-    tps = np.array([LLM_META[m]["speed_tps"] for m in LLM_MODELS], dtype=np.float64)
-    lats = 1000.0 * verbs / tps
-    prices = np.array([LLM_META[m]["price_output"] for m in LLM_MODELS], dtype=np.float64)
-
-    cids = sorted({r["author_cluster_id"] for r in records})
-    cid_idx = {c: i for i, c in enumerate(cids)}
-    C_n = len(cids)
-    W_pure = np.zeros((M, M), dtype=np.float64)
-    W_pure_cl = np.zeros((C_n, M, M), dtype=np.float64)
-
-    fr_ia, fr_ib, fr_y, fr_w, fr_xc, fr_xl, fr_cidx = [], [], [], [], [], [], []
-    axis_counts = Counter()
-    sum_w = sum_wc = sum_wl = 0.0
-    promo_rows = 0
-
-    for r in records:
-        w = float(r["effective_vote_weight"])
-        ma, mb = r["model_a"], r["model_b"]
-        ia, ib = idx_map[ma], idx_map[mb]
-        y = float(r["outcome"])
-        c_w, l_w = float(r["cost_w"]), float(r["lat_w"])
-        dt = str(r["created_at"])[:10]
-        pa, pb = _llm_date_price(ma, dt), _llm_date_price(mb, dt)
-        if dt < "2026-12-01" and ("gemini-4-carbon" in (ma, mb)):
-            promo_rows += 1
-        dlc = math.log((pa * verbs[ia]) / (pb * verbs[ib]))
-        dll = math.log(lats[ia] / lats[ib])
-
-        axis_counts[r["axis"]] += 1
-        sum_w += w
-        sum_wc += w * c_w
-        sum_wl += w * l_w
-
-        ci = cid_idx[r["author_cluster_id"]]
-        if r["is_pure_quality"]:
-            W_pure[ia, ib] += w * y
-            W_pure[ib, ia] += w * (1.0 - y)
-            W_pure_cl[ci, ia, ib] += w * y
-            W_pure_cl[ci, ib, ia] += w * (1.0 - y)
-        else:
-            fr_ia.append(ia); fr_ib.append(ib); fr_y.append(y); fr_w.append(w)
-            fr_xc.append(c_w * dlc); fr_xl.append(l_w * dll); fr_cidx.append(ci)
-
-    step1 = fit_bt_newton(W_pure, lam=PURE_QUALITY_LAMBDA)
-    alpha_pure = step1["beta"]
-    alpha_pure_elo = step1["elo"]
-
-    ia_a = np.array(fr_ia, dtype=np.int64)
-    ib_a = np.array(fr_ib, dtype=np.int64)
-    y_a = np.array(fr_y, dtype=np.float64)
-    w_a = np.array(fr_w, dtype=np.float64)
-    xc_a = np.array(fr_xc, dtype=np.float64)
-    xl_a = np.array(fr_xl, dtype=np.float64)
-    cidx_a = np.array(fr_cidx, dtype=np.int64)
-
-    ll0, _, _ = step2_eval(np.zeros(2), alpha_pure, ia_a, ib_a, y_a, w_a, xc_a, xl_a)
-    s2 = fit_step2_newton(alpha_pure, ia_a, ib_a, y_a, w_a, xc_a, xl_a)
-    s2_nc = fit_step2_newton(alpha_pure, ia_a, ib_a, y_a, w_a, xc_a, xl_a, fix_idx=0)
-    s2_nl = fit_step2_newton(alpha_pure, ia_a, ib_a, y_a, w_a, xc_a, xl_a, fix_idx=1)
-
-    gc, gl = s2["gamma_cost"], s2["gamma_lat"]
-    lr2 = max(0.0, 2.0 * (s2["ll"] - ll0))
-    lrc = max(0.0, 2.0 * (s2["ll"] - s2_nc["ll"]))
-    lrl = max(0.0, 2.0 * (s2["ll"] - s2_nl["ll"]))
-
-    # Joint 2-step author-clustered bootstrap
-    rng = np.random.default_rng(BOOTSTRAP_SEED + 888)
-    counts = rng.multinomial(C_n, np.full(C_n, 1.0 / C_n), size=B).astype(np.float64)
-    W_p_boot = counts @ W_pure_cl.reshape(C_n, M * M)
-    alpha_b = np.empty((B, M), dtype=np.float64)
-    gc_b = np.empty(B, dtype=np.float64)
-    gl_b = np.empty(B, dtype=np.float64)
-    for b in range(B):
-        ab = fit_bt_fast(W_p_boot[b].reshape(M, M), PURE_QUALITY_LAMBDA)
-        alpha_b[b] = ab
-        gc_b[b], gl_b[b] = fit_step2_fast(ab, ia_a, ib_a, y_a, w_a * counts[b, cidx_a], xc_a, xl_a)
-
-    ae_lo, ae_hi = np.percentile(ELO_BASE + ELO_SCALE * alpha_b, [2.5, 97.5], axis=0)
-    gc_lo, gc_hi = np.percentile(gc_b, [2.5, 97.5])
-    gl_lo, gl_hi = np.percentile(gl_b, [2.5, 97.5])
-    c_bar = sum_wc / sum_w
-    l_bar = sum_wl / sum_w
-
-    def scenario_elo(w_cost: float, w_speed: float) -> dict[str, float]:
-        u = alpha_pure - w_cost * gc * np.log(prices * verbs) - w_speed * gl * np.log(lats)
-        u -= np.mean(u)
-        e = ELO_BASE + ELO_SCALE * u
-        return {LLM_MODELS[i]: round(float(e[i]), 2) for i in range(M)}
+    # All counts each historical verdict once. A comment may answer several
+    # questions, so projecting first and pooling the answers would overcount it.
+    observed = serialize_bt_fit(records, LLM_MODELS, LLM_META, B=B, check_unpenalized=True)
+    fits = {}
+    for i, key in enumerate(LLM_CRITERIA, 1):
+        sub = llm_criterion(records, key)
+        fits[key] = serialize_bt_fit(
+            sub, LLM_MODELS, LLM_META, B=B, seed=BOOTSTRAP_SEED + i,
+            lam=QUALITY_LAMBDA if key == "quality" else SUBSET_LAMBDA,
+        )
+        answers = Counter(r["judgments"][key] for r in records)
+        fits[key]["sample_counts"].update({
+            "ties": answers["tie"], "mixed": answers["mixed"], "unreported": answers[None]
+        })
 
     dates = sorted(str(r["created_at"])[:10] for r in records)
-    res = {
+    return {
         "arena": "llm",
         "title": "LLMs",
         "window": [dates[0], dates[-1]],
         "entities": LLM_MODELS,
         "meta": LLM_META,
-        "observed": obs_fit,
-        "rum_3factor": {
-            "pure_quality_n": int(axis_counts["quality"]),
-            "friction_n": int(len(records) - axis_counts["quality"]),
-            "axis_counts": dict(sorted(axis_counts.items())),
-            "carbon_promo_rows": promo_rows,
-            "c_bar": round(c_bar, 6),
-            "l_bar": round(l_bar, 6),
-            "step1_lambda": PURE_QUALITY_LAMBDA,
-            "step1_grad_inf": step1["grad_inf_norm"],
-            "alpha_by_id": {LLM_MODELS[i]: round(float(alpha_pure[i]), 6) for i in range(M)},
-            "alpha_elo_by_id": {LLM_MODELS[i]: round(float(alpha_pure_elo[i]), 2) for i in range(M)},
-            "alpha_elo_ci_low": {LLM_MODELS[i]: round(float(ae_lo[i]), 2) for i in range(M)},
-            "alpha_elo_ci_high": {LLM_MODELS[i]: round(float(ae_hi[i]), 2) for i in range(M)},
-            "gamma_cost": round(gc, 6),
-            "gamma_cost_ci": [round(float(gc_lo), 4), round(float(gc_hi), 4)],
-            "elo_per_2x_cost": round(ELO_SCALE * gc * math.log(2.0), 2),
-            "lr_cost_p": float(chi2.sf(lrc, df=1)),
-            "gamma_lat": round(gl, 6),
-            "gamma_lat_ci": [round(float(gl_lo), 4), round(float(gl_hi), 4)],
-            "elo_per_2x_lat": round(ELO_SCALE * gl * math.log(2.0), 2),
-            "lr_lat_p": float(chi2.sf(lrl, df=1)),
-            "lr_joint_chi2": round(lr2, 3),
-            "lr_joint_p": float(chi2.sf(lr2, df=2)),
-            "scenarios": {
-                "pure_quality": scenario_elo(0.0, 0.0),
-                "interactive_free": scenario_elo(0.0, l_bar),
-                "balanced_api": scenario_elo(c_bar, l_bar),
-                "cost_sensitive": scenario_elo(1.0, 1.0),
-            },
-        },
-    }
-    return res, records
+        "observed": observed,
+        "fits": fits,
+        "scenarios": llm_scenarios(fits["quality"]),
+    }, records
 
 
 # ---------------------------------------------------------------------------
@@ -1186,7 +1026,7 @@ def run_harness_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[s
         )
         fits_ux[hl_key] = serialize_bt_fit(
             ux_records, HARNESS_MODELS, HARNESS_META,
-            lam=PURE_QUALITY_LAMBDA, half_life_days=hl_val, B=min(B, 1000),
+            lam=QUALITY_LAMBDA, half_life_days=hl_val, B=min(B, 1000),
             seed=BOOTSTRAP_SEED + 200 + idx_hl * 13,
         )
 
@@ -1407,35 +1247,47 @@ def run_personal_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[
 # ---------------------------------------------------------------------------
 
 
+STABILITY_FIELDS = (
+    "rank_low", "rank_high", "prob_rank_1", "threads_n", "largest_thread_id",
+    "largest_thread_n", "rank_without_largest_thread", "thread_rank_low", "thread_rank_high",
+)
+
+
 def write_llm_outputs(llm_res: dict[str, Any]) -> None:
-    llm_out = REPO_ROOT / "llm" / "outputs"
-    llm_out.mkdir(parents=True, exist_ok=True)
-    (llm_out / "arena_results.json").write_text(json.dumps(llm_res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    with (llm_out / "arena_leaderboard.csv").open("w", encoding="utf-8", newline="") as fh:
+    folder = REPO_ROOT / "llm" / "outputs"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "arena_results.json").write_text(json.dumps(llm_res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    with (folder / "arena_leaderboard.csv").open("w", encoding="utf-8", newline="") as fh:
         cols = [
             "rank", "model_id", "label", "vendor", "observed_elo", "elo_ci_low", "elo_ci_high",
-            "pure_quality_elo", "interactive_free_elo", "balanced_api_elo", "cost_sensitive_elo",
-            "price_output", "verbosity_mult", "effective_task_cost", "speed_tps", "latency_index_s",
-            "raw_quotes_n", "unique_authors_n", "win_rate",
+            *(f"{key}_{suffix}" for key in LLM_CRITERIA for suffix in ("elo", "n")),
+            "raw_quotes_n", "unique_authors_n", "win_rate", *STABILITY_FIELDS,
         ]
-        w = csv.DictWriter(fh, fieldnames=cols)
+        w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
         w.writeheader()
-        rum = llm_res["rum_3factor"]
+        by_view = {
+            key: {r["id"]: r for r in fit["leaderboard"]}
+            for key, fit in llm_res["fits"].items()
+        }
         for r in llm_res["observed"]["leaderboard"]:
             mid = r["id"]
-            m = LLM_META[mid]
             w.writerow({
-                "rank": r["rank"], "model_id": mid, "label": r["label"], "vendor": m["sub"],
+                "rank": r["rank"], "model_id": mid, "label": r["label"], "vendor": LLM_META[mid]["sub"],
                 "observed_elo": r["elo"], "elo_ci_low": r["elo_ci_low"], "elo_ci_high": r["elo_ci_high"],
-                "pure_quality_elo": rum["alpha_elo_by_id"][mid],
-                "interactive_free_elo": rum["scenarios"]["interactive_free"][mid],
-                "balanced_api_elo": rum["scenarios"]["balanced_api"][mid],
-                "cost_sensitive_elo": rum["scenarios"]["cost_sensitive"][mid],
-                "price_output": m["price_output"], "verbosity_mult": m["verbosity_mult"],
-                "effective_task_cost": m["effective_task_cost"], "speed_tps": m["speed_tps"],
-                "latency_index_s": m["latency_index"],
+                **{f"{key}_elo": rows[mid]["elo"] for key, rows in by_view.items()},
+                **{f"{key}_n": rows[mid]["raw_n"] for key, rows in by_view.items()},
                 "raw_quotes_n": r["raw_n"], "unique_authors_n": r["authors_n"], "win_rate": r["win_rate"],
+                **{field: r[field] for field in STABILITY_FIELDS},
             })
+    with (folder / "scenarios.csv").open("w", encoding="utf-8", newline="") as fh:
+        inputs = ("price_output", "verbosity_mult", "speed_tps", "output_usd_per_1k_equivalent", "seconds_per_1k_equivalent")
+        scenario = llm_res["scenarios"]
+        writer = csv.writer(fh, lineterminator="\n")
+        writer.writerow(["model_id", *inputs, "assumed_elo_per_doubling", "quality_elo", "price_scenario", "wait_scenario"])
+        for r in llm_res["fits"]["quality"]["leaderboard"]:
+            mid = r["id"]
+            writer.writerow([mid, *(LLM_META[mid][k] for k in inputs), scenario["assumed_elo_per_doubling"],
+                             r["elo"], scenario["scores"]["price"].get(mid), scenario["scores"]["wait"].get(mid)])
 
 
 def write_arena_outputs(
@@ -1455,9 +1307,9 @@ def write_arena_outputs(
             "rank", "harness_id", "label", "model_adj_180d_elo", "elo_ci_low", "elo_ci_high",
             "raw_180d_elo", "delta_vs_raw", "same_model_ux_180d_elo",
             "adj_90d_elo", "adj_365d_elo", "adj_all_elo",
-            "raw_quotes_n", "unique_authors_n", "win_rate",
+            "raw_quotes_n", "unique_authors_n", "win_rate", *STABILITY_FIELDS,
         ]
-        w = csv.DictWriter(fh, fieldnames=cols)
+        w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
         w.writeheader()
         adj180 = harness_res["fits"]["model_adjusted"]["180"]
         raw180 = harness_res["fits"]["raw_bundled"]["180"]["elo_by_id"]
@@ -1472,6 +1324,7 @@ def write_arena_outputs(
                 "adj_90d_elo": harness_res["fits"]["model_adjusted"]["90"]["elo_by_id"][hid],
                 "adj_365d_elo": harness_res["fits"]["model_adjusted"]["365"]["elo_by_id"][hid],
                 "adj_all_elo": harness_res["fits"]["model_adjusted"]["inf"]["elo_by_id"][hid],
+                **{field: r[field] for field in STABILITY_FIELDS},
                 "raw_quotes_n": r["raw_n"], "unique_authors_n": r["authors_n"], "win_rate": r["win_rate"],
             })
 
@@ -1483,9 +1336,9 @@ def write_arena_outputs(
         cols = [
             "rank", "agent_id", "label", "deployment", "all_elo", "elo_ci_low", "elo_ci_high",
             "recent_90d_elo", "tier_only_elo", "capability_elo", "polish_elo", "trust_elo",
-            "raw_quotes_n", "unique_authors_n", "win_rate",
+            "raw_quotes_n", "unique_authors_n", "win_rate", *STABILITY_FIELDS,
         ]
-        w = csv.DictWriter(fh, fieldnames=cols)
+        w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
         w.writeheader()
         f_all = personal_res["fits"]["all_all_inf"]
         for r in f_all["leaderboard"]:
@@ -1499,6 +1352,7 @@ def write_arena_outputs(
                 "capability_elo": personal_res["fits"]["all_capability_inf"]["elo_by_id"][aid],
                 "polish_elo": personal_res["fits"]["all_polish_inf"]["elo_by_id"][aid],
                 "trust_elo": personal_res["fits"]["all_trust_inf"]["elo_by_id"][aid],
+                **{field: r[field] for field in STABILITY_FIELDS},
                 "raw_quotes_n": r["raw_n"], "unique_authors_n": r["authors_n"], "win_rate": r["win_rate"],
             })
 
@@ -1510,9 +1364,9 @@ def write_arena_outputs(
         cols = [
             "rank", "lang_id", "label", "all_elo", "elo_ci_low", "elo_ci_high",
             "recent_1y_elo", "velocity_elo", "performance_elo", "safety_elo",
-            "raw_quotes_n", "unique_authors_n", "win_rate",
+            "raw_quotes_n", "unique_authors_n", "win_rate", *STABILITY_FIELDS,
         ]
-        w = csv.DictWriter(fh, fieldnames=cols)
+        w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
         w.writeheader()
         f_all = lang_res["fits"]["all_inf"]
         for r in f_all["leaderboard"]:
@@ -1524,6 +1378,7 @@ def write_arena_outputs(
                 "velocity_elo": lang_res["fits"]["velocity_inf"]["elo_by_id"][lid],
                 "performance_elo": lang_res["fits"]["performance_inf"]["elo_by_id"][lid],
                 "safety_elo": lang_res["fits"]["safety_inf"]["elo_by_id"][lid],
+                **{field: r[field] for field in STABILITY_FIELDS},
                 "raw_quotes_n": r["raw_n"], "unique_authors_n": r["authors_n"], "win_rate": r["win_rate"],
             })
 
@@ -1588,7 +1443,7 @@ def render_editorial_html(
         "elo_scale": ELO_SCALE,
         "primary_lambda": PRIMARY_LAMBDA,
         "subset_lambda": SUBSET_LAMBDA,
-        "pure_lambda": PURE_QUALITY_LAMBDA,
+        "pure_lambda": QUALITY_LAMBDA,
         "halo_lambda": MODEL_HALO_LAMBDA,
         "llm": {**llm_res, "pairs": [_lean_pair_llm(r) for r in llm_rows]},
         "harness": {**harness_res, "pairs": [_lean_pair_harness(r) for r in harness_rows]},
@@ -3350,11 +3205,13 @@ def main() -> None:
     parser.add_argument("--bootstrap-b", type=int, default=BOOTSTRAP_B, help="Bootstrap resamples (default 2000).")
     args = parser.parse_args()
 
-    print("[1/5] Fitting LLM Arena (HN-only, 3 axes: Quality · Speed · Cost)...")
+    if args.bootstrap_b < 1:
+        parser.error("--bootstrap-b must be positive")
+
+    print("[1/5] Fitting pooled and criterion-specific LLM rankings...")
     llm_res, llm_rows = run_llm_arena(B=args.bootstrap_b)
-    print(f"  LLMs: {len(llm_rows)} HN quotes, pure={llm_res['rum_3factor']['pure_quality_n']}, "
-          f"gamma_cost={llm_res['rum_3factor']['gamma_cost']:+.3f} (p={llm_res['rum_3factor']['lr_cost_p']:.1e}), "
-          f"gamma_lat={llm_res['rum_3factor']['gamma_lat']:+.3f} (p={llm_res['rum_3factor']['lr_lat_p']:.1e})")
+    sizes = {k: f["sample_counts"]["raw_quotes"] for k, f in llm_res["fits"].items()}
+    print(f"  LLMs: {len(llm_rows)} comparisons, by question {sizes}")
 
     print("[2/5] Fitting Agent Harness Arena (HN-only, Time Decay + Model-Halo Conditional Logit)...")
     harness_res, harness_rows = run_harness_arena(B=args.bootstrap_b)
