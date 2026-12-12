@@ -347,7 +347,7 @@
 {"pair_id": "hn_50784226_2", "quality": "gpt-6.2-astra", "speed": null, "cost": null, "preference": null}
 {"pair_id": "hn_50784797_1", "quality": "gpt-6.2-astra", "speed": null, "cost": null, "preference": null}
 {"pair_id": "hn_50785669_3", "quality": null, "speed": null, "cost": null, "preference": null}
-{"pair_id": "hn_50785954_1", "quality": "claude-opus-5.5", "speed": null, "cost": "deepseek-v4.1-flash-1017", "preference": "claude-opus-5.5"}
+{"pair_id": "hn_50785954_1", "quality": "claude-opus-5.5", "speed": null, "cost": "deepseek-v4.1-flash-1017", "preference": null}
 {"pair_id": "hn_50792932_1", "quality": null, "speed": null, "cost": "claude-opus-5.5", "preference": "claude-opus-5.5"}
 {"pair_id": "hn_49882502_1", "quality": null, "speed": "claude-sonnet-5.5", "cost": null, "preference": null}
 {"pair_id": "hn_49882900_1", "quality": "claude-sonnet-5.5", "speed": null, "cost": null, "preference": null}
