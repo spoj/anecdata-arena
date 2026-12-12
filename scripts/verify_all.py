@@ -490,6 +490,7 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
         return
     checked = json.loads(proc.stdout)
     report["explorer_rows"] = checked["checked"]
+    report["explorer_matchups"] = checked["matchups"]
     ref = {}
     for name, arena in data.items():
         for key in arena["views"]:

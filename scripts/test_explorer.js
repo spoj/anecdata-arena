@@ -60,6 +60,7 @@ const page = loadPage("");
 const {api, ids, go, choose, select, window} = page;
 const {DATA, viewPairs} = api;
 const checked = {};
+const matchups = {tested: 0, no_direct_evidence: 0};
 for (const [name, arena] of Object.entries(DATA)) {
   assert.equal(loadPage(name).payload, page.payload);
   go("#" + name);
@@ -85,6 +86,31 @@ for (const [name, arena] of Object.entries(DATA)) {
       assert.equal(ids.leaders.innerHTML.includes('data-id="' + row.id + '"'), row.rank != null);
     }
     assert.ok(!groups.map(api.commentCard).join("").match(/<script\b|<img\b/i));
+    // Test both orders. Changing the order may change the labels on the
+    // tally, but should never change the winner or the source comments.
+    for (const a of arena.entities) {
+      ids.leaders.fire("click", {dataset: {id: a}});
+      for (const b of arena.entities) {
+        if (a === b) continue;
+        select("second", b);
+        const direct = rows.filter(r => (r.a === a && r.b === b) || (r.a === b && r.b === a));
+        matchups.tested++;
+        if (!direct.length) {
+          matchups.no_direct_evidence++;
+          assert.match(ids.matchup.innerHTML, /No direct comparisons/);
+          assert.equal(ids.comments.innerHTML, "");
+          continue;
+        }
+        const tally = [...ids.matchup.innerHTML.matchAll(/<strong>(\d+)<\/strong>/g)].map(m => +m[1]);
+        const winners = direct.map(r => r.y === 1 ? r.a : r.y === 0 ? r.b : null);
+        assert.deepEqual(tally, [a, b].map(id => winners.filter(w => w === id).length));
+        const nTies = winners.filter(w => !w).length;
+        if (nTies) assert.ok(ids.matchup.innerHTML.includes(nTies + " tie"));
+        assert.equal(api.selectedPairs().length, direct.length);
+        assert.equal((ids.comments.innerHTML.match(/<article>/g) || []).length, Math.min(direct.length, 8));
+      }
+    }
+    ids.clear.fire("click");
     checked[name + "/" + key] = rows.length;
   }
 }
@@ -161,4 +187,4 @@ const adjusted = solvers.fitHarnessJointJS(
 );
 betas["harness/adjusted"] = adjusted.beta;
 betas["harness/theta"] = adjusted.theta;
-console.log(JSON.stringify({checked, betas}));
+console.log(JSON.stringify({checked, matchups, betas}));
