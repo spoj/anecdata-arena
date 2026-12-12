@@ -195,7 +195,9 @@ def scipy_difference(
     return max_diff
 
 
-def audit_llm_judgments(pairs, result, errors, report):
+def audit_llm_judgments(
+    pairs: list[dict[str, Any]], result: dict[str, Any], errors: list[str], report: dict[str, Any],
+) -> None:
     raw = load_jsonl(REPO_ROOT / "llm" / "data" / "judgments.jsonl")
     entries = {row["pair_id"]: row for row in raw}
     if len(raw) != len(entries) or entries.keys() != {p["pair_id"] for p in pairs}:
@@ -228,6 +230,32 @@ def audit_llm_judgments(pairs, result, errors, report):
             errors.append(f"LLM {key} SciPy Elo difference {difference:.6f}")
         audit[key] = {**expected, "scipy_max_elo_diff": round(difference, 6)}
     report["llm_judgments"] = audit
+
+
+def audit_report_rows(arena: str, fit: dict[str, Any], errors: list[str]) -> None:
+    """Keep the published count, score and uncertainty columns in sync."""
+    rows = fit["leaderboard"]
+    report = (REPO_ROOT / arena / "README.md").read_text(encoding="utf-8")
+    summary = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+
+    def interval(row):
+        if row["rank_low"] == row["rank_high"]:
+            return str(row["rank_low"])
+        return f"{row['rank_low']}–{row['rank_high']}"
+
+    counts = fit["sample_counts"]
+    leader = rows[0]
+    expected = (
+        f"]({arena}/README.md) | {counts['raw_quotes']} | {counts['unique_authors']} | {counts['threads']} "
+        f"| {leader['label']} | {interval(leader)} | {leader['prob_rank_1']:.0%} |"
+    )
+    if expected not in summary:
+        errors.append(f"[{arena}] stale summary in README.md")
+    for row in rows:
+        expected = (f"| {row['rank']} | {row['label']} | {row['raw_n']} | {row['authors_n']} "
+                    f"| {row['threads_n']} | {row['elo']:.0f} | {interval(row)} |")
+        if expected not in report:
+            errors.append(f"[{arena}] stale leaderboard row for {row['id']} in report")
 
 
 def audit_arena(arena: str, report: dict[str, Any]) -> None:
@@ -304,8 +332,8 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
                     errors.append(f"[{arena}] {pid} disambiguation flag {e} /{pat}/")
 
         if arena == "llm":
-            if r.get("axis") not in VALID_LLM_AXES:
-                errors.append(f"[llm] {pid} bad or missing axis {r.get('axis')!r}")
+            if r.get("axis") is not None and r["axis"] not in VALID_LLM_AXES:
+                errors.append(f"[llm] {pid} invalid historical axis {r['axis']!r}")
         elif arena == "harness":
             if r.get("comparison_scope") not in ("same_model", "harness_ux", "bundled"):
                 errors.append(f"[harness] {pid} bad comparison_scope {r.get('comparison_scope')}")
@@ -361,6 +389,8 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
     # The harness export is ordered by the adjusted model. Its independent
     # Bradley–Terry check below uses the unadjusted data.
     exported_fit = adj180 if arena == "harness" else fit_blk
+    if exported_fit["bootstrap_B"] == 2000:
+        audit_report_rows(arena, exported_fit, errors)
     if len(exported) != len(exported_fit["leaderboard"]):
         errors.append(f"[{arena}] CSV row count differs from JSON")
     for row, entry in zip(exported, exported_fit["leaderboard"]):
@@ -487,6 +517,13 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
         parity[key] = diff
         if not math.isfinite(diff) or diff > 1e-8:
             report["errors"].append(f"JS vs Python beta parity failed for {key}: {diff:.3g}")
+        name, view_name = key.split("/")
+        if view_name in data[name]["views"]:
+            by_id = dict(zip(data[name]["entities"], beta))
+            for row in data[name]["views"][view_name]["leaderboard"]:
+                expected = ELO_BASE + ELO_SCALE * by_id[row["id"]]
+                if row["rank"] is not None and abs(row["elo"] - expected) > .00501:
+                    report["errors"].append(f"{key}/{row['id']} displayed Elo differs from recomputed fit")
     report["js_parity"] = {
         "max_beta_diff_by_view": parity,
         "llm_max_beta_diff": parity["llm/all"],

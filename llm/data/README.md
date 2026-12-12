@@ -15,4 +15,6 @@ Enter the **winning model ID**, `"tie"` for explicit parity, `"mixed"` for confl
 
 For example, [HN 50787676](https://news.ycombinator.com/item?id=50787676) credits Fable on quality and Opus on cost and choice. It contributes once to each of those views and zero times to speed. **All** still gets just one comparison. Each view independently caps a given author's influence at one vote per pair. A tie awards half a win to each side. Mixed and missing answers sit out that view.
 
+When adding a pair, use a new `pair_id` in both files. Keep one primary `outcome` for All, with 1 for model A, 0 for model B and 0.5 for an explicit tie. New rows can omit the historical `axis`. The build rejects duplicate IDs, missing judgment rows, incomplete fields and winners outside the pair.
+
 These are editorial readings of selected comments. The initial pass had access to the original labels. Quote verification checks the source text and cannot establish agreement between readers. For an agreement check, have another reader label a sample from the archive without seeing the verdicts. Include rejected candidates when auditing selection.

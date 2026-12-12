@@ -33,5 +33,42 @@
     ],
     "mismatches": 0
   },
-  "overall_passed": true
+  "overall_passed": true,
+  "judgments": {
+    "quality": {
+      "raw_quotes": 360,
+      "ties": 55,
+      "mixed": 18,
+      "unreported": 97,
+      "scipy_max_elo_diff": 0.003815
+    },
+    "speed": {
+      "raw_quotes": 64,
+      "ties": 0,
+      "mixed": 0,
+      "unreported": 411,
+      "scipy_max_elo_diff": 0.004549
+    },
+    "cost": {
+      "raw_quotes": 97,
+      "ties": 1,
+      "mixed": 2,
+      "unreported": 376,
+      "scipy_max_elo_diff": 0.004721
+    },
+    "preference": {
+      "raw_quotes": 142,
+      "ties": 2,
+      "mixed": 10,
+      "unreported": 323,
+      "scipy_max_elo_diff": 0.004666
+    }
+  },
+  "max_js_beta_diff_by_view": {
+    "all": 2.220446049250313e-16,
+    "quality": 2.220446049250313e-16,
+    "preference": 3.2095538348254527e-15,
+    "speed": 8.881784197001252e-16,
+    "cost": 1.7763568394002505e-15
+  }
 }
