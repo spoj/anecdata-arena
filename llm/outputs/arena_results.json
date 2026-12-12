@@ -168,46 +168,46 @@
     "lambda": 0.02,
     "half_life_days": null,
     "sample_counts": {
-      "raw_quotes": 460,
-      "net_votes": 454,
-      "unique_authors": 307,
-      "effective_weight": 454.0
+      "raw_quotes": 475,
+      "net_votes": 468,
+      "unique_authors": 316,
+      "effective_weight": 468.0
     },
     "diagnostics": {
       "converged": true,
       "strongly_connected": true,
-      "grad_inf_norm": 1.0234868508263162e-14,
+      "grad_inf_norm": 5.008146675145042e-15,
       "beta_sum": -2.220446049250313e-16,
-      "mcfadden_r2": 0.13493,
+      "mcfadden_r2": 0.13941,
       "unpenalized_finite": true,
-      "unpenalized_grad_inf": 1.2212453270876722e-14
+      "unpenalized_grad_inf": 5.329070518200751e-15
     },
     "bootstrap_B": 2000,
     "beta_by_id": {
-      "gemini-4-neon": 1.287869,
-      "gemini-4-carbon": 0.572558,
-      "gemini-4-hydrogen": 0.812013,
-      "claude-fable-5.2": -0.314599,
-      "claude-opus-5.5": 0.227391,
-      "claude-sonnet-5.5": -0.58429,
-      "gpt-6.3-astra": 0.906341,
-      "gpt-6.2-astra": -0.519013,
-      "gpt-6.2-sol": -0.756891,
-      "gpt-6-luna": -1.104655,
-      "deepseek-v4.1-flash-1017": -0.526725
+      "gemini-4-neon": 1.272893,
+      "gemini-4-carbon": 0.568332,
+      "gemini-4-hydrogen": 0.812184,
+      "claude-fable-5.2": -0.313551,
+      "claude-opus-5.5": 0.234722,
+      "claude-sonnet-5.5": -0.588487,
+      "gpt-6.3-astra": 1.004633,
+      "gpt-6.2-astra": -0.539064,
+      "gpt-6.2-sol": -0.809653,
+      "gpt-6-luna": -1.114655,
+      "deepseek-v4.1-flash-1017": -0.527355
     },
     "elo_by_id": {
-      "gemini-4-neon": 1723.73,
-      "gemini-4-carbon": 1599.46,
-      "gemini-4-hydrogen": 1641.06,
-      "claude-fable-5.2": 1445.35,
-      "claude-opus-5.5": 1539.5,
-      "claude-sonnet-5.5": 1398.5,
-      "gpt-6.3-astra": 1657.45,
-      "gpt-6.2-astra": 1409.84,
-      "gpt-6.2-sol": 1368.51,
-      "gpt-6-luna": 1308.1,
-      "deepseek-v4.1-flash-1017": 1408.5
+      "gemini-4-neon": 1721.12,
+      "gemini-4-carbon": 1598.73,
+      "gemini-4-hydrogen": 1641.09,
+      "claude-fable-5.2": 1445.53,
+      "claude-opus-5.5": 1540.78,
+      "claude-sonnet-5.5": 1397.77,
+      "gpt-6.3-astra": 1674.52,
+      "gpt-6.2-astra": 1406.36,
+      "gpt-6.2-sol": 1359.35,
+      "gpt-6-luna": 1306.36,
+      "deepseek-v4.1-flash-1017": 1408.39
     },
     "leaderboard": [
       {
@@ -215,48 +215,48 @@
         "observed": true,
         "id": "gemini-4-neon",
         "label": "Gemini 4 Neon",
-        "beta": 1.287869,
-        "elo": 1723.73,
-        "elo_ci_low": 1639.89,
-        "elo_ci_high": 1818.85,
-        "elo_se_fisher": 39.0,
-        "prob_rank_1": 0.5275,
-        "raw_n": 123,
-        "authors_n": 93,
-        "weighted_wins": 94.25,
-        "weighted_losses": 25.75,
-        "weighted_n": 120.0,
-        "win_rate": 0.7854
+        "beta": 1.272893,
+        "elo": 1721.12,
+        "elo_ci_low": 1648.32,
+        "elo_ci_high": 1816.7,
+        "elo_se_fisher": 38.25,
+        "prob_rank_1": 0.5425,
+        "raw_n": 125,
+        "authors_n": 94,
+        "weighted_wins": 94.75,
+        "weighted_losses": 26.25,
+        "weighted_n": 121.0,
+        "win_rate": 0.7831
       },
       {
         "rank": 2,
         "observed": true,
         "id": "gpt-6.3-astra",
         "label": "GPT-6.3 Astra",
-        "beta": 0.906341,
-        "elo": 1657.45,
-        "elo_ci_low": 1459.35,
-        "elo_ci_high": 2215.2,
-        "elo_se_fisher": 100.07,
-        "prob_rank_1": 0.3385,
-        "raw_n": 15,
-        "authors_n": 11,
-        "weighted_wins": 10.5,
-        "weighted_losses": 3.5,
-        "weighted_n": 14.0,
-        "win_rate": 0.75
+        "beta": 1.004633,
+        "elo": 1674.52,
+        "elo_ci_low": 1528.02,
+        "elo_ci_high": 1914.32,
+        "elo_se_fisher": 79.36,
+        "prob_rank_1": 0.2945,
+        "raw_n": 25,
+        "authors_n": 18,
+        "weighted_wins": 18.5,
+        "weighted_losses": 5.5,
+        "weighted_n": 24.0,
+        "win_rate": 0.7708
       },
       {
         "rank": 3,
         "observed": true,
         "id": "gemini-4-hydrogen",
         "label": "Gemini 4 Hydrogen",
-        "beta": 0.812013,
-        "elo": 1641.06,
-        "elo_ci_low": 1474.4,
-        "elo_ci_high": 1816.55,
-        "elo_se_fisher": 69.66,
-        "prob_rank_1": 0.1205,
+        "beta": 0.812184,
+        "elo": 1641.09,
+        "elo_ci_low": 1484.87,
+        "elo_ci_high": 1829.24,
+        "elo_se_fisher": 69.6,
+        "prob_rank_1": 0.149,
         "raw_n": 25,
         "authors_n": 19,
         "weighted_wins": 15.5,
@@ -269,12 +269,12 @@
         "observed": true,
         "id": "gemini-4-carbon",
         "label": "Gemini 4 Carbon",
-        "beta": 0.572558,
-        "elo": 1599.46,
-        "elo_ci_low": 1489.27,
-        "elo_ci_high": 1719.8,
-        "elo_se_fisher": 47.98,
-        "prob_rank_1": 0.0135,
+        "beta": 0.568332,
+        "elo": 1598.73,
+        "elo_ci_low": 1491.21,
+        "elo_ci_high": 1718.48,
+        "elo_se_fisher": 47.59,
+        "prob_rank_1": 0.014,
         "raw_n": 55,
         "authors_n": 43,
         "weighted_wins": 32.5,
@@ -287,65 +287,47 @@
         "observed": true,
         "id": "claude-opus-5.5",
         "label": "Claude Opus 5.5",
-        "beta": 0.227391,
-        "elo": 1539.5,
-        "elo_ci_low": 1479.63,
-        "elo_ci_high": 1588.7,
-        "elo_se_fisher": 24.9,
+        "beta": 0.234722,
+        "elo": 1540.78,
+        "elo_ci_low": 1489.24,
+        "elo_ci_high": 1589.04,
+        "elo_se_fisher": 23.83,
         "prob_rank_1": 0.0,
-        "raw_n": 261,
-        "authors_n": 222,
-        "weighted_wins": 146.0,
-        "weighted_losses": 113.0,
-        "weighted_n": 259.0,
-        "win_rate": 0.5637
+        "raw_n": 268,
+        "authors_n": 227,
+        "weighted_wins": 149.5,
+        "weighted_losses": 115.5,
+        "weighted_n": 265.0,
+        "win_rate": 0.5642
       },
       {
         "rank": 6,
         "observed": true,
         "id": "claude-fable-5.2",
         "label": "Claude Fable 5.2",
-        "beta": -0.314599,
-        "elo": 1445.35,
-        "elo_ci_low": 1373.76,
-        "elo_ci_high": 1507.39,
-        "elo_se_fisher": 32.38,
+        "beta": -0.313551,
+        "elo": 1445.53,
+        "elo_ci_low": 1377.9,
+        "elo_ci_high": 1508.58,
+        "elo_se_fisher": 31.66,
         "prob_rank_1": 0.0,
-        "raw_n": 143,
-        "authors_n": 123,
-        "weighted_wins": 51.75,
-        "weighted_losses": 89.25,
-        "weighted_n": 141.0,
-        "win_rate": 0.367
+        "raw_n": 146,
+        "authors_n": 126,
+        "weighted_wins": 52.75,
+        "weighted_losses": 91.25,
+        "weighted_n": 144.0,
+        "win_rate": 0.3663
       },
       {
         "rank": 7,
         "observed": true,
-        "id": "gpt-6.2-astra",
-        "label": "GPT-6.2 Astra",
-        "beta": -0.519013,
-        "elo": 1409.84,
-        "elo_ci_low": 1308.33,
-        "elo_ci_high": 1489.09,
-        "elo_se_fisher": 39.79,
-        "prob_rank_1": 0.0,
-        "raw_n": 91,
-        "authors_n": 78,
-        "weighted_wins": 29.5,
-        "weighted_losses": 59.5,
-        "weighted_n": 89.0,
-        "win_rate": 0.3315
-      },
-      {
-        "rank": 8,
-        "observed": true,
         "id": "deepseek-v4.1-flash-1017",
         "label": "DeepSeek-V4.1-Flash",
-        "beta": -0.526725,
-        "elo": 1408.5,
-        "elo_ci_low": 1292.35,
-        "elo_ci_high": 1509.0,
-        "elo_se_fisher": 45.0,
+        "beta": -0.527355,
+        "elo": 1408.39,
+        "elo_ci_low": 1296.87,
+        "elo_ci_high": 1504.89,
+        "elo_se_fisher": 44.56,
         "prob_rank_1": 0.0,
         "raw_n": 64,
         "authors_n": 52,
@@ -355,15 +337,33 @@
         "win_rate": 0.3968
       },
       {
+        "rank": 8,
+        "observed": true,
+        "id": "gpt-6.2-astra",
+        "label": "GPT-6.2 Astra",
+        "beta": -0.539064,
+        "elo": 1406.36,
+        "elo_ci_low": 1315.1,
+        "elo_ci_high": 1483.4,
+        "elo_se_fisher": 38.52,
+        "prob_rank_1": 0.0,
+        "raw_n": 97,
+        "authors_n": 84,
+        "weighted_wins": 30.5,
+        "weighted_losses": 64.5,
+        "weighted_n": 95.0,
+        "win_rate": 0.3211
+      },
+      {
         "rank": 9,
         "observed": true,
         "id": "claude-sonnet-5.5",
         "label": "Claude Sonnet 5.5",
-        "beta": -0.58429,
-        "elo": 1398.5,
-        "elo_ci_low": 1275.24,
-        "elo_ci_high": 1488.81,
-        "elo_se_fisher": 48.8,
+        "beta": -0.588487,
+        "elo": 1397.77,
+        "elo_ci_low": 1289.29,
+        "elo_ci_high": 1496.71,
+        "elo_se_fisher": 48.44,
         "prob_rank_1": 0.0,
         "raw_n": 52,
         "authors_n": 46,
@@ -377,29 +377,29 @@
         "observed": true,
         "id": "gpt-6.2-sol",
         "label": "GPT-6.2 Sol",
-        "beta": -0.756891,
-        "elo": 1368.51,
-        "elo_ci_low": 1238.99,
-        "elo_ci_high": 1468.36,
-        "elo_se_fisher": 49.17,
+        "beta": -0.809653,
+        "elo": 1359.35,
+        "elo_ci_low": 1245.88,
+        "elo_ci_high": 1454.82,
+        "elo_se_fisher": 48.31,
         "prob_rank_1": 0.0,
-        "raw_n": 59,
-        "authors_n": 55,
+        "raw_n": 61,
+        "authors_n": 57,
         "weighted_wins": 18.0,
-        "weighted_losses": 40.0,
-        "weighted_n": 58.0,
-        "win_rate": 0.3103
+        "weighted_losses": 42.0,
+        "weighted_n": 60.0,
+        "win_rate": 0.3
       },
       {
         "rank": 11,
         "observed": true,
         "id": "gpt-6-luna",
         "label": "GPT-6 Luna",
-        "beta": -1.104655,
-        "elo": 1308.1,
-        "elo_ci_low": 1140.1,
-        "elo_ci_high": 1417.66,
-        "elo_se_fisher": 63.91,
+        "beta": -1.114655,
+        "elo": 1306.36,
+        "elo_ci_low": 1151.83,
+        "elo_ci_high": 1419.37,
+        "elo_se_fisher": 63.8,
         "prob_rank_1": 0.0,
         "raw_n": 32,
         "authors_n": 29,
@@ -418,7 +418,7 @@
           "l": 5,
           "n": 9,
           "emp": 0.4444,
-          "bt": 0.6716
+          "bt": 0.6692
         },
         "gemini-4-hydrogen": {
           "w": 3,
@@ -426,7 +426,7 @@
           "l": 1,
           "n": 5,
           "emp": 0.7,
-          "bt": 0.6168
+          "bt": 0.6132
         },
         "claude-fable-5.2": {
           "w": 18,
@@ -434,15 +434,15 @@
           "l": 2,
           "n": 21,
           "emp": 0.9125,
-          "bt": 0.8324
+          "bt": 0.8301
         },
         "claude-opus-5.5": {
-          "w": 39,
+          "w": 40,
           "t": 5,
-          "l": 8,
-          "n": 52,
-          "emp": 0.8,
-          "bt": 0.7428
+          "l": 9,
+          "n": 54,
+          "emp": 0.7941,
+          "bt": 0.7385
         },
         "claude-sonnet-5.5": {
           "w": 2,
@@ -450,7 +450,7 @@
           "l": 0,
           "n": 2,
           "emp": 1.0,
-          "bt": 0.8667
+          "bt": 0.8655
         },
         "gpt-6.3-astra": {
           "w": 0,
@@ -458,7 +458,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.5942
+          "bt": 0.5667
         },
         "gpt-6.2-astra": {
           "w": 11,
@@ -466,7 +466,7 @@
           "l": 4,
           "n": 19,
           "emp": 0.6842,
-          "bt": 0.859
+          "bt": 0.8596
         },
         "gpt-6.2-sol": {
           "w": 12,
@@ -474,7 +474,7 @@
           "l": 1,
           "n": 14,
           "emp": 0.8929,
-          "bt": 0.8854
+          "bt": 0.8892
         },
         "gpt-6-luna": {
           "w": 0,
@@ -482,7 +482,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.9163
+          "bt": 0.9159
         },
         "deepseek-v4.1-flash-1017": {
           "w": 1,
@@ -490,7 +490,7 @@
           "l": 0,
           "n": 1,
           "emp": 1.0,
-          "bt": 0.8599
+          "bt": 0.8582
         }
       },
       "gemini-4-carbon": {
@@ -500,7 +500,7 @@
           "l": 4,
           "n": 9,
           "emp": 0.5556,
-          "bt": 0.3284
+          "bt": 0.3308
         },
         "gemini-4-carbon": null,
         "gemini-4-hydrogen": {
@@ -509,7 +509,7 @@
           "l": 3,
           "n": 5,
           "emp": 0.4,
-          "bt": 0.4404
+          "bt": 0.4393
         },
         "claude-fable-5.2": {
           "w": 6,
@@ -517,7 +517,7 @@
           "l": 3,
           "n": 11,
           "emp": 0.6364,
-          "bt": 0.7083
+          "bt": 0.7072
         },
         "claude-opus-5.5": {
           "w": 10,
@@ -525,7 +525,7 @@
           "l": 8,
           "n": 19,
           "emp": 0.5526,
-          "bt": 0.5854
+          "bt": 0.5826
         },
         "claude-sonnet-5.5": {
           "w": 1,
@@ -541,7 +541,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.4173
+          "bt": 0.3926
         },
         "gpt-6.2-astra": {
           "w": 5,
@@ -549,7 +549,7 @@
           "l": 1,
           "n": 6,
           "emp": 0.8333,
-          "bt": 0.7487
+          "bt": 0.7516
         },
         "gpt-6.2-sol": {
           "w": 2,
@@ -557,7 +557,7 @@
           "l": 2,
           "n": 4,
           "emp": 0.5,
-          "bt": 0.7907
+          "bt": 0.7987
         },
         "gpt-6-luna": {
           "w": 0,
@@ -565,7 +565,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.8425
+          "bt": 0.8433
         },
         "deepseek-v4.1-flash-1017": {
           "w": 0,
@@ -573,7 +573,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.7501
+          "bt": 0.7495
         }
       },
       "gemini-4-hydrogen": {
@@ -583,7 +583,7 @@
           "l": 3,
           "n": 5,
           "emp": 0.3,
-          "bt": 0.3832
+          "bt": 0.3868
         },
         "gemini-4-carbon": {
           "w": 3,
@@ -591,7 +591,7 @@
           "l": 2,
           "n": 5,
           "emp": 0.6,
-          "bt": 0.5596
+          "bt": 0.5607
         },
         "gemini-4-hydrogen": null,
         "claude-fable-5.2": {
@@ -600,7 +600,7 @@
           "l": 0,
           "n": 3,
           "emp": 1.0,
-          "bt": 0.7552
+          "bt": 0.7551
         },
         "claude-opus-5.5": {
           "w": 2,
@@ -608,7 +608,7 @@
           "l": 3,
           "n": 5,
           "emp": 0.4,
-          "bt": 0.6421
+          "bt": 0.6405
         },
         "claude-sonnet-5.5": {
           "w": 3,
@@ -616,7 +616,7 @@
           "l": 0,
           "n": 3,
           "emp": 1.0,
-          "bt": 0.8016
+          "bt": 0.8023
         },
         "gpt-6.3-astra": {
           "w": 1,
@@ -624,7 +624,7 @@
           "l": 0,
           "n": 1,
           "emp": 1.0,
-          "bt": 0.4764
+          "bt": 0.452
         },
         "gpt-6.2-astra": {
           "w": 0,
@@ -632,7 +632,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.791
+          "bt": 0.7943
         },
         "gpt-6.2-sol": {
           "w": 1,
@@ -640,7 +640,7 @@
           "l": 0,
           "n": 1,
           "emp": 1.0,
-          "bt": 0.8276
+          "bt": 0.835
         },
         "gpt-6-luna": {
           "w": 0,
@@ -648,7 +648,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.8718
+          "bt": 0.8729
         },
         "deepseek-v4.1-flash-1017": {
           "w": 1,
@@ -656,7 +656,7 @@
           "l": 1,
           "n": 2,
           "emp": 0.5,
-          "bt": 0.7923
+          "bt": 0.7924
         }
       },
       "claude-fable-5.2": {
@@ -666,7 +666,7 @@
           "l": 18,
           "n": 21,
           "emp": 0.0875,
-          "bt": 0.1676
+          "bt": 0.1699
         },
         "gemini-4-carbon": {
           "w": 3,
@@ -674,7 +674,7 @@
           "l": 6,
           "n": 11,
           "emp": 0.3636,
-          "bt": 0.2917
+          "bt": 0.2928
         },
         "gemini-4-hydrogen": {
           "w": 0,
@@ -682,7 +682,7 @@
           "l": 3,
           "n": 3,
           "emp": 0.0,
-          "bt": 0.2448
+          "bt": 0.2449
         },
         "claude-fable-5.2": null,
         "claude-opus-5.5": {
@@ -691,7 +691,7 @@
           "l": 40,
           "n": 72,
           "emp": 0.3958,
-          "bt": 0.3677
+          "bt": 0.3663
         },
         "claude-sonnet-5.5": {
           "w": 3,
@@ -699,23 +699,23 @@
           "l": 2,
           "n": 5,
           "emp": 0.6,
-          "bt": 0.567
+          "bt": 0.5683
         },
         "gpt-6.3-astra": {
-          "w": 0,
+          "w": 1,
           "t": 0,
-          "l": 5,
-          "n": 5,
-          "emp": 0.0,
-          "bt": 0.2278
+          "l": 6,
+          "n": 7,
+          "emp": 0.1429,
+          "bt": 0.2111
         },
         "gpt-6.2-astra": {
           "w": 8,
           "t": 3,
-          "l": 8,
-          "n": 19,
-          "emp": 0.4722,
-          "bt": 0.5509
+          "l": 9,
+          "n": 20,
+          "emp": 0.4474,
+          "bt": 0.5561
         },
         "gpt-6.2-sol": {
           "w": 4,
@@ -723,7 +723,7 @@
           "l": 0,
           "n": 4,
           "emp": 1.0,
-          "bt": 0.6088
+          "bt": 0.6215
         },
         "gpt-6-luna": {
           "w": 0,
@@ -731,7 +731,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.6878
+          "bt": 0.6902
         },
         "deepseek-v4.1-flash-1017": {
           "w": 2,
@@ -739,17 +739,17 @@
           "l": 1,
           "n": 3,
           "emp": 0.6667,
-          "bt": 0.5528
+          "bt": 0.5532
         }
       },
       "claude-opus-5.5": {
         "gemini-4-neon": {
-          "w": 8,
+          "w": 9,
           "t": 5,
-          "l": 39,
-          "n": 52,
-          "emp": 0.2,
-          "bt": 0.2572
+          "l": 40,
+          "n": 54,
+          "emp": 0.2059,
+          "bt": 0.2615
         },
         "gemini-4-carbon": {
           "w": 8,
@@ -757,7 +757,7 @@
           "l": 10,
           "n": 19,
           "emp": 0.4474,
-          "bt": 0.4146
+          "bt": 0.4174
         },
         "gemini-4-hydrogen": {
           "w": 3,
@@ -765,7 +765,7 @@
           "l": 2,
           "n": 5,
           "emp": 0.6,
-          "bt": 0.3579
+          "bt": 0.3595
         },
         "claude-fable-5.2": {
           "w": 40,
@@ -773,7 +773,7 @@
           "l": 25,
           "n": 72,
           "emp": 0.6042,
-          "bt": 0.6323
+          "bt": 0.6337
         },
         "claude-opus-5.5": null,
         "claude-sonnet-5.5": {
@@ -782,15 +782,15 @@
           "l": 5,
           "n": 19,
           "emp": 0.7368,
-          "bt": 0.6925
+          "bt": 0.6949
         },
         "gpt-6.3-astra": {
-          "w": 1,
+          "w": 2,
           "t": 0,
-          "l": 2,
-          "n": 3,
+          "l": 4,
+          "n": 6,
           "emp": 0.3333,
-          "bt": 0.3365
+          "bt": 0.3165
         },
         "gpt-6.2-astra": {
           "w": 24,
@@ -798,15 +798,15 @@
           "l": 5,
           "n": 29,
           "emp": 0.8276,
-          "bt": 0.6784
+          "bt": 0.6843
         },
         "gpt-6.2-sol": {
-          "w": 7,
+          "w": 9,
           "t": 3,
           "l": 5,
-          "n": 15,
-          "emp": 0.5667,
-          "bt": 0.728
+          "n": 17,
+          "emp": 0.6176,
+          "bt": 0.7397
         },
         "gpt-6-luna": {
           "w": 11,
@@ -814,7 +814,7 @@
           "l": 0,
           "n": 11,
           "emp": 1.0,
-          "bt": 0.7912
+          "bt": 0.794
         },
         "deepseek-v4.1-flash-1017": {
           "w": 22,
@@ -822,7 +822,7 @@
           "l": 13,
           "n": 36,
           "emp": 0.625,
-          "bt": 0.6801
+          "bt": 0.6818
         }
       },
       "claude-sonnet-5.5": {
@@ -832,7 +832,7 @@
           "l": 2,
           "n": 2,
           "emp": 0.0,
-          "bt": 0.1333
+          "bt": 0.1345
         },
         "gemini-4-carbon": {
           "w": 0,
@@ -848,7 +848,7 @@
           "l": 3,
           "n": 3,
           "emp": 0.0,
-          "bt": 0.1984
+          "bt": 0.1977
         },
         "claude-fable-5.2": {
           "w": 2,
@@ -856,7 +856,7 @@
           "l": 3,
           "n": 5,
           "emp": 0.4,
-          "bt": 0.433
+          "bt": 0.4317
         },
         "claude-opus-5.5": {
           "w": 5,
@@ -864,7 +864,7 @@
           "l": 14,
           "n": 19,
           "emp": 0.2632,
-          "bt": 0.3075
+          "bt": 0.3051
         },
         "claude-sonnet-5.5": null,
         "gpt-6.3-astra": {
@@ -873,7 +873,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.1838
+          "bt": 0.1689
         },
         "gpt-6.2-astra": {
           "w": 1,
@@ -881,7 +881,7 @@
           "l": 0,
           "n": 1,
           "emp": 1.0,
-          "bt": 0.4837
+          "bt": 0.4876
         },
         "gpt-6.2-sol": {
           "w": 3,
@@ -889,7 +889,7 @@
           "l": 1,
           "n": 4,
           "emp": 0.75,
-          "bt": 0.543
+          "bt": 0.5551
         },
         "gpt-6-luna": {
           "w": 3,
@@ -897,7 +897,7 @@
           "l": 3,
           "n": 7,
           "emp": 0.5,
-          "bt": 0.6272
+          "bt": 0.6286
         },
         "deepseek-v4.1-flash-1017": {
           "w": 6,
@@ -905,7 +905,7 @@
           "l": 3,
           "n": 10,
           "emp": 0.65,
-          "bt": 0.4856
+          "bt": 0.4847
         }
       },
       "gpt-6.3-astra": {
@@ -915,7 +915,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.4058
+          "bt": 0.4333
         },
         "gemini-4-carbon": {
           "w": 0,
@@ -923,7 +923,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.5827
+          "bt": 0.6074
         },
         "gemini-4-hydrogen": {
           "w": 0,
@@ -931,23 +931,23 @@
           "l": 1,
           "n": 1,
           "emp": 0.0,
-          "bt": 0.5236
+          "bt": 0.548
         },
         "claude-fable-5.2": {
-          "w": 5,
-          "t": 0,
-          "l": 0,
-          "n": 5,
-          "emp": 1.0,
-          "bt": 0.7722
-        },
-        "claude-opus-5.5": {
-          "w": 2,
+          "w": 6,
           "t": 0,
           "l": 1,
-          "n": 3,
+          "n": 7,
+          "emp": 0.8571,
+          "bt": 0.7889
+        },
+        "claude-opus-5.5": {
+          "w": 4,
+          "t": 0,
+          "l": 2,
+          "n": 6,
           "emp": 0.6667,
-          "bt": 0.6635
+          "bt": 0.6835
         },
         "claude-sonnet-5.5": {
           "w": 0,
@@ -955,16 +955,16 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.8162
+          "bt": 0.8311
         },
         "gpt-6.3-astra": null,
         "gpt-6.2-astra": {
-          "w": 3,
+          "w": 8,
           "t": 0,
           "l": 2,
-          "n": 5,
-          "emp": 0.75,
-          "bt": 0.8062
+          "n": 10,
+          "emp": 0.8889,
+          "bt": 0.824
         },
         "gpt-6.2-sol": {
           "w": 0,
@@ -972,7 +972,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.8407
+          "bt": 0.8599
         },
         "gpt-6-luna": {
           "w": 0,
@@ -980,7 +980,7 @@
           "l": 0,
           "n": 1,
           "emp": 0.5,
-          "bt": 0.8819
+          "bt": 0.8928
         },
         "deepseek-v4.1-flash-1017": {
           "w": 0,
@@ -988,7 +988,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.8074
+          "bt": 0.8223
         }
       },
       "gpt-6.2-astra": {
@@ -998,7 +998,7 @@
           "l": 11,
           "n": 19,
           "emp": 0.3158,
-          "bt": 0.141
+          "bt": 0.1404
         },
         "gemini-4-carbon": {
           "w": 1,
@@ -1006,7 +1006,7 @@
           "l": 5,
           "n": 6,
           "emp": 0.1667,
-          "bt": 0.2513
+          "bt": 0.2484
         },
         "gemini-4-hydrogen": {
           "w": 0,
@@ -1014,15 +1014,15 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.209
+          "bt": 0.2057
         },
         "claude-fable-5.2": {
-          "w": 8,
+          "w": 9,
           "t": 3,
           "l": 8,
-          "n": 19,
-          "emp": 0.5278,
-          "bt": 0.4491
+          "n": 20,
+          "emp": 0.5526,
+          "bt": 0.4439
         },
         "claude-opus-5.5": {
           "w": 5,
@@ -1030,7 +1030,7 @@
           "l": 24,
           "n": 29,
           "emp": 0.1724,
-          "bt": 0.3216
+          "bt": 0.3157
         },
         "claude-sonnet-5.5": {
           "w": 0,
@@ -1038,15 +1038,15 @@
           "l": 1,
           "n": 1,
           "emp": 0.0,
-          "bt": 0.5163
+          "bt": 0.5124
         },
         "gpt-6.3-astra": {
           "w": 2,
           "t": 0,
-          "l": 3,
-          "n": 5,
-          "emp": 0.25,
-          "bt": 0.1938
+          "l": 8,
+          "n": 10,
+          "emp": 0.1111,
+          "bt": 0.176
         },
         "gpt-6.2-astra": null,
         "gpt-6.2-sol": {
@@ -1055,7 +1055,7 @@
           "l": 4,
           "n": 8,
           "emp": 0.5,
-          "bt": 0.5592
+          "bt": 0.5672
         },
         "gpt-6-luna": {
           "w": 0,
@@ -1063,7 +1063,7 @@
           "l": 1,
           "n": 1,
           "emp": 0.0,
-          "bt": 0.6424
+          "bt": 0.6401
         },
         "deepseek-v4.1-flash-1017": {
           "w": 3,
@@ -1071,7 +1071,7 @@
           "l": 0,
           "n": 3,
           "emp": 1.0,
-          "bt": 0.5019
+          "bt": 0.4971
         }
       },
       "gpt-6.2-sol": {
@@ -1081,7 +1081,7 @@
           "l": 12,
           "n": 14,
           "emp": 0.1071,
-          "bt": 0.1146
+          "bt": 0.1108
         },
         "gemini-4-carbon": {
           "w": 2,
@@ -1089,7 +1089,7 @@
           "l": 2,
           "n": 4,
           "emp": 0.5,
-          "bt": 0.2093
+          "bt": 0.2013
         },
         "gemini-4-hydrogen": {
           "w": 0,
@@ -1097,7 +1097,7 @@
           "l": 1,
           "n": 1,
           "emp": 0.0,
-          "bt": 0.1724
+          "bt": 0.165
         },
         "claude-fable-5.2": {
           "w": 0,
@@ -1105,15 +1105,15 @@
           "l": 4,
           "n": 4,
           "emp": 0.0,
-          "bt": 0.3912
+          "bt": 0.3785
         },
         "claude-opus-5.5": {
           "w": 5,
           "t": 3,
-          "l": 7,
-          "n": 15,
-          "emp": 0.4333,
-          "bt": 0.272
+          "l": 9,
+          "n": 17,
+          "emp": 0.3824,
+          "bt": 0.2603
         },
         "claude-sonnet-5.5": {
           "w": 1,
@@ -1121,7 +1121,7 @@
           "l": 3,
           "n": 4,
           "emp": 0.25,
-          "bt": 0.457
+          "bt": 0.4449
         },
         "gpt-6.3-astra": {
           "w": 0,
@@ -1129,7 +1129,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.1593
+          "bt": 0.1401
         },
         "gpt-6.2-astra": {
           "w": 4,
@@ -1137,7 +1137,7 @@
           "l": 4,
           "n": 8,
           "emp": 0.5,
-          "bt": 0.4408
+          "bt": 0.4328
         },
         "gpt-6.2-sol": null,
         "gpt-6-luna": {
@@ -1146,7 +1146,7 @@
           "l": 4,
           "n": 6,
           "emp": 0.3333,
-          "bt": 0.5861
+          "bt": 0.5757
         },
         "deepseek-v4.1-flash-1017": {
           "w": 1,
@@ -1154,7 +1154,7 @@
           "l": 2,
           "n": 3,
           "emp": 0.5,
-          "bt": 0.4427
+          "bt": 0.4299
         }
       },
       "gpt-6-luna": {
@@ -1164,7 +1164,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.0837
+          "bt": 0.0841
         },
         "gemini-4-carbon": {
           "w": 0,
@@ -1172,7 +1172,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.1575
+          "bt": 0.1567
         },
         "gemini-4-hydrogen": {
           "w": 0,
@@ -1180,7 +1180,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.1282
+          "bt": 0.1271
         },
         "claude-fable-5.2": {
           "w": 0,
@@ -1188,7 +1188,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.3122
+          "bt": 0.3098
         },
         "claude-opus-5.5": {
           "w": 0,
@@ -1196,7 +1196,7 @@
           "l": 11,
           "n": 11,
           "emp": 0.0,
-          "bt": 0.2088
+          "bt": 0.206
         },
         "claude-sonnet-5.5": {
           "w": 3,
@@ -1204,7 +1204,7 @@
           "l": 3,
           "n": 7,
           "emp": 0.5,
-          "bt": 0.3728
+          "bt": 0.3714
         },
         "gpt-6.3-astra": {
           "w": 0,
@@ -1212,7 +1212,7 @@
           "l": 0,
           "n": 1,
           "emp": 0.5,
-          "bt": 0.1181
+          "bt": 0.1072
         },
         "gpt-6.2-astra": {
           "w": 1,
@@ -1220,7 +1220,7 @@
           "l": 0,
           "n": 1,
           "emp": 1.0,
-          "bt": 0.3576
+          "bt": 0.3599
         },
         "gpt-6.2-sol": {
           "w": 4,
@@ -1228,7 +1228,7 @@
           "l": 2,
           "n": 6,
           "emp": 0.6667,
-          "bt": 0.4139
+          "bt": 0.4243
         },
         "gpt-6-luna": null,
         "deepseek-v4.1-flash-1017": {
@@ -1237,7 +1237,7 @@
           "l": 5,
           "n": 6,
           "emp": 0.1667,
-          "bt": 0.3594
+          "bt": 0.3573
         }
       },
       "deepseek-v4.1-flash-1017": {
@@ -1247,7 +1247,7 @@
           "l": 1,
           "n": 1,
           "emp": 0.0,
-          "bt": 0.1401
+          "bt": 0.1418
         },
         "gemini-4-carbon": {
           "w": 0,
@@ -1255,7 +1255,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.2499
+          "bt": 0.2505
         },
         "gemini-4-hydrogen": {
           "w": 1,
@@ -1263,7 +1263,7 @@
           "l": 1,
           "n": 2,
           "emp": 0.5,
-          "bt": 0.2077
+          "bt": 0.2076
         },
         "claude-fable-5.2": {
           "w": 1,
@@ -1271,7 +1271,7 @@
           "l": 2,
           "n": 3,
           "emp": 0.3333,
-          "bt": 0.4472
+          "bt": 0.4468
         },
         "claude-opus-5.5": {
           "w": 13,
@@ -1279,7 +1279,7 @@
           "l": 22,
           "n": 36,
           "emp": 0.375,
-          "bt": 0.3199
+          "bt": 0.3182
         },
         "claude-sonnet-5.5": {
           "w": 3,
@@ -1287,7 +1287,7 @@
           "l": 6,
           "n": 10,
           "emp": 0.35,
-          "bt": 0.5144
+          "bt": 0.5153
         },
         "gpt-6.3-astra": {
           "w": 0,
@@ -1295,7 +1295,7 @@
           "l": 0,
           "n": 0,
           "emp": null,
-          "bt": 0.1926
+          "bt": 0.1777
         },
         "gpt-6.2-astra": {
           "w": 0,
@@ -1303,7 +1303,7 @@
           "l": 3,
           "n": 3,
           "emp": 0.0,
-          "bt": 0.4981
+          "bt": 0.5029
         },
         "gpt-6.2-sol": {
           "w": 2,
@@ -1311,7 +1311,7 @@
           "l": 1,
           "n": 3,
           "emp": 0.5,
-          "bt": 0.5573
+          "bt": 0.5701
         },
         "gpt-6-luna": {
           "w": 5,
@@ -1319,146 +1319,146 @@
           "l": 1,
           "n": 6,
           "emp": 0.8333,
-          "bt": 0.6406
+          "bt": 0.6427
         },
         "deepseek-v4.1-flash-1017": null
       }
     }
   },
   "rum_3factor": {
-    "pure_quality_n": 343,
-    "friction_n": 117,
+    "pure_quality_n": 354,
+    "friction_n": 121,
     "axis_counts": {
-      "cost": 65,
-      "quality": 343,
-      "speed": 25,
-      "speed_and_cost": 27
+      "cost": 67,
+      "quality": 354,
+      "speed": 26,
+      "speed_and_cost": 28
     },
     "carbon_promo_rows": 45,
-    "c_bar": 0.200441,
-    "l_bar": 0.114537,
+    "c_bar": 0.200855,
+    "l_bar": 0.115385,
     "step1_lambda": 0.05,
-    "step1_grad_inf": 7.005923619018972e-13,
+    "step1_grad_inf": 7.225331444260519e-13,
     "alpha_by_id": {
-      "gemini-4-neon": 1.558858,
-      "gemini-4-carbon": 1.886546,
-      "gemini-4-hydrogen": 0.81434,
-      "claude-fable-5.2": 0.16664,
-      "claude-opus-5.5": 0.274386,
-      "claude-sonnet-5.5": -0.680086,
-      "gpt-6.3-astra": 0.981057,
-      "gpt-6.2-astra": -0.355139,
-      "gpt-6.2-sol": -0.901724,
-      "gpt-6-luna": -2.215735,
-      "deepseek-v4.1-flash-1017": -1.529143
+      "gemini-4-neon": 1.535974,
+      "gemini-4-carbon": 1.877891,
+      "gemini-4-hydrogen": 0.810133,
+      "claude-fable-5.2": 0.156949,
+      "claude-opus-5.5": 0.275561,
+      "claude-sonnet-5.5": -0.682609,
+      "gpt-6.3-astra": 1.034583,
+      "gpt-6.2-astra": -0.356047,
+      "gpt-6.2-sol": -0.906013,
+      "gpt-6-luna": -2.216235,
+      "deepseek-v4.1-flash-1017": -1.530187
     },
     "alpha_elo_by_id": {
-      "gemini-4-neon": 1770.8,
-      "gemini-4-carbon": 1827.73,
-      "gemini-4-hydrogen": 1641.47,
-      "claude-fable-5.2": 1528.95,
-      "claude-opus-5.5": 1547.67,
-      "claude-sonnet-5.5": 1381.86,
-      "gpt-6.3-astra": 1670.43,
-      "gpt-6.2-astra": 1438.31,
-      "gpt-6.2-sol": 1343.35,
-      "gpt-6-luna": 1115.09,
-      "deepseek-v4.1-flash-1017": 1234.36
+      "gemini-4-neon": 1766.83,
+      "gemini-4-carbon": 1826.22,
+      "gemini-4-hydrogen": 1640.73,
+      "claude-fable-5.2": 1527.26,
+      "claude-opus-5.5": 1547.87,
+      "claude-sonnet-5.5": 1381.42,
+      "gpt-6.3-astra": 1679.73,
+      "gpt-6.2-astra": 1438.15,
+      "gpt-6.2-sol": 1342.61,
+      "gpt-6-luna": 1115.0,
+      "deepseek-v4.1-flash-1017": 1234.18
     },
     "alpha_elo_ci_low": {
-      "gemini-4-neon": 1684.79,
-      "gemini-4-carbon": 1699.23,
-      "gemini-4-hydrogen": 1463.04,
-      "claude-fable-5.2": 1451.51,
-      "claude-opus-5.5": 1483.29,
-      "claude-sonnet-5.5": 1231.04,
-      "gpt-6.3-astra": 1444.15,
-      "gpt-6.2-astra": 1336.81,
-      "gpt-6.2-sol": 1204.46,
-      "gpt-6-luna": 681.6,
-      "deepseek-v4.1-flash-1017": 1080.58
+      "gemini-4-neon": 1680.33,
+      "gemini-4-carbon": 1705.94,
+      "gemini-4-hydrogen": 1471.07,
+      "claude-fable-5.2": 1452.79,
+      "claude-opus-5.5": 1485.47,
+      "claude-sonnet-5.5": 1223.66,
+      "gpt-6.3-astra": 1507.17,
+      "gpt-6.2-astra": 1336.98,
+      "gpt-6.2-sol": 1207.33,
+      "gpt-6-luna": 670.18,
+      "deepseek-v4.1-flash-1017": 1078.18
     },
     "alpha_elo_ci_high": {
-      "gemini-4-neon": 1897.14,
-      "gemini-4-carbon": 2029.8,
-      "gemini-4-hydrogen": 1821.14,
-      "claude-fable-5.2": 1621.4,
-      "claude-opus-5.5": 1623.04,
-      "claude-sonnet-5.5": 1514.14,
-      "gpt-6.3-astra": 2140.42,
-      "gpt-6.2-astra": 1543.63,
-      "gpt-6.2-sol": 1463.05,
-      "gpt-6-luna": 1297.16,
-      "deepseek-v4.1-flash-1017": 1348.49
+      "gemini-4-neon": 1889.0,
+      "gemini-4-carbon": 2046.81,
+      "gemini-4-hydrogen": 1810.91,
+      "claude-fable-5.2": 1616.4,
+      "claude-opus-5.5": 1618.97,
+      "claude-sonnet-5.5": 1516.25,
+      "gpt-6.3-astra": 1938.43,
+      "gpt-6.2-astra": 1532.79,
+      "gpt-6.2-sol": 1461.46,
+      "gpt-6-luna": 1298.01,
+      "deepseek-v4.1-flash-1017": 1348.63
     },
-    "gamma_cost": 0.842614,
+    "gamma_cost": 0.835968,
     "gamma_cost_ci": [
-      0.4545,
-      1.6605
+      0.4498,
+      1.6071
     ],
-    "elo_per_2x_cost": 101.46,
-    "lr_cost_p": 2.1686932511440107e-09,
-    "gamma_lat": 3.277373,
+    "elo_per_2x_cost": 100.66,
+    "lr_cost_p": 2.7164178525878124e-09,
+    "gamma_lat": 3.298046,
     "gamma_lat_ci": [
-      1.9131,
-      5.4648
+      1.9385,
+      5.5353
     ],
-    "elo_per_2x_lat": 394.64,
-    "lr_lat_p": 7.525360557184787e-10,
-    "lr_joint_chi2": 90.42,
-    "lr_joint_p": 2.3204806064325378e-20,
+    "elo_per_2x_lat": 397.12,
+    "lr_lat_p": 5.649234238334612e-10,
+    "lr_joint_chi2": 90.518,
+    "lr_joint_p": 2.2089406073590605e-20,
     "scenarios": {
       "pure_quality": {
-        "gemini-4-neon": 1770.8,
-        "gemini-4-carbon": 1827.73,
-        "gemini-4-hydrogen": 1641.47,
-        "claude-fable-5.2": 1528.95,
-        "claude-opus-5.5": 1547.67,
-        "claude-sonnet-5.5": 1381.86,
-        "gpt-6.3-astra": 1670.43,
-        "gpt-6.2-astra": 1438.31,
-        "gpt-6.2-sol": 1343.35,
-        "gpt-6-luna": 1115.09,
-        "deepseek-v4.1-flash-1017": 1234.36
+        "gemini-4-neon": 1766.83,
+        "gemini-4-carbon": 1826.22,
+        "gemini-4-hydrogen": 1640.73,
+        "claude-fable-5.2": 1527.26,
+        "claude-opus-5.5": 1547.87,
+        "claude-sonnet-5.5": 1381.42,
+        "gpt-6.3-astra": 1679.73,
+        "gpt-6.2-astra": 1438.15,
+        "gpt-6.2-sol": 1342.61,
+        "gpt-6-luna": 1115.0,
+        "deepseek-v4.1-flash-1017": 1234.18
       },
       "interactive_free": {
-        "gemini-4-neon": 1799.85,
-        "gemini-4-carbon": 1757.24,
-        "gemini-4-hydrogen": 1701.99,
-        "claude-fable-5.2": 1512.7,
-        "claude-opus-5.5": 1550.84,
+        "gemini-4-neon": 1796.27,
+        "gemini-4-carbon": 1754.76,
+        "gemini-4-hydrogen": 1702.09,
+        "claude-fable-5.2": 1510.79,
+        "claude-opus-5.5": 1551.08,
         "claude-sonnet-5.5": 1413.48,
-        "gpt-6.3-astra": 1630.07,
-        "gpt-6.2-astra": 1383.4,
-        "gpt-6.2-sol": 1328.14,
-        "gpt-6-luna": 1140.2,
-        "deepseek-v4.1-flash-1017": 1282.1
+        "gpt-6.3-astra": 1638.82,
+        "gpt-6.2-astra": 1382.49,
+        "gpt-6.2-sol": 1327.18,
+        "gpt-6-luna": 1140.46,
+        "deepseek-v4.1-flash-1017": 1282.57
       },
       "balanced_api": {
-        "gemini-4-neon": 1793.94,
-        "gemini-4-carbon": 1728.76,
-        "gemini-4-hydrogen": 1720.94,
-        "claude-fable-5.2": 1461.4,
-        "claude-opus-5.5": 1532.57,
-        "claude-sonnet-5.5": 1420.9,
-        "gpt-6.3-astra": 1583.97,
-        "gpt-6.2-astra": 1337.29,
-        "gpt-6.2-sol": 1331.46,
-        "gpt-6-luna": 1237.03,
-        "deepseek-v4.1-flash-1017": 1351.73
+        "gemini-4-neon": 1790.4,
+        "gemini-4-carbon": 1726.45,
+        "gemini-4-hydrogen": 1720.93,
+        "claude-fable-5.2": 1459.79,
+        "claude-opus-5.5": 1532.93,
+        "claude-sonnet-5.5": 1420.86,
+        "gpt-6.3-astra": 1592.98,
+        "gpt-6.2-astra": 1336.65,
+        "gpt-6.2-sol": 1330.49,
+        "gpt-6-luna": 1236.72,
+        "deepseek-v4.1-flash-1017": 1351.8
       },
       "cost_sensitive": {
-        "gemini-4-neon": 1994.95,
-        "gemini-4-carbon": 1070.21,
-        "gemini-4-hydrogen": 2264.43,
-        "claude-fable-5.2": 1131.13,
-        "claude-opus-5.5": 1484.23,
-        "claude-sonnet-5.5": 1694.98,
-        "gpt-6.3-astra": 1088.07,
-        "gpt-6.2-astra": 728.91,
-        "gpt-6.2-sol": 1227.1,
-        "gpt-6-luna": 1817.44,
-        "deepseek-v4.1-flash-1017": 1998.56
+        "gemini-4-neon": 1992.81,
+        "gemini-4-carbon": 1065.94,
+        "gemini-4-hydrogen": 2266.29,
+        "claude-fable-5.2": 1130.57,
+        "claude-opus-5.5": 1485.33,
+        "claude-sonnet-5.5": 1695.99,
+        "gpt-6.3-astra": 1096.96,
+        "gpt-6.2-astra": 727.54,
+        "gpt-6.2-sol": 1225.38,
+        "gpt-6-luna": 1814.92,
+        "deepseek-v4.1-flash-1017": 1998.26
       }
     }
   }
