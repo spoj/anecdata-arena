@@ -23,6 +23,7 @@ import json
 import math
 import re
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -247,6 +248,14 @@ def normalize_author(author: str, url: str) -> str:
 
 
 def load_hn_pairs(path: Path, entities: list[str], t_ref_ts: float = T_REF_TS) -> list[dict[str, Any]]:
+    # Titles can change. Use the story ID on the exact archived comment.
+    stories = {}
+    evidence_path = path.parents[1] / "evidence" / "hn_raw.jsonl"
+    with evidence_path.open(encoding="utf-8") as evidence:
+        for line in evidence:
+            if line.strip():
+                item = json.loads(line)
+                stories[item["url"]] = item["story_id"]
     ent_set = set(entities)
     rows: list[dict[str, Any]] = []
     seen_url_pair: set[tuple[str, str, str]] = set()
@@ -275,6 +284,9 @@ def load_hn_pairs(path: Path, entities: list[str], t_ref_ts: float = T_REF_TS) -
             age_days = max(0.0, (t_ref_ts - ts) / 86400.0)
             ak = normalize_author(str(obj.get("author") or ""), url)
             rec = dict(obj)
+            if not str(stories.get(url)).isdigit():
+                raise ValueError(f"{path}:{lineno}: missing archived thread for {url}")
+            rec["story_id"] = str(stories[url])
             rec["outcome"] = outcome
             rec["sorted_pair"] = [m1, m2]
             rec["canonical_outcome"] = canon_y
@@ -505,43 +517,98 @@ def fit_bt_fast(W: np.ndarray, lam: float) -> np.ndarray:
     return beta
 
 
-def bootstrap_bt(
-    cluster_W: dict[str, np.ndarray],
-    n_entities: int,
-    lam: float = PRIMARY_LAMBDA,
-    B: int = BOOTSTRAP_B,
-    seed: int = BOOTSTRAP_SEED,
-) -> dict[str, Any]:
-    cids = sorted(cluster_W.keys())
-    C = len(cids)
-    if C == 0 or B <= 0:
-        return {
-            "B": 0, "n_clusters": 0,
-            "elo_ci_low": np.full(n_entities, ELO_BASE),
-            "elo_ci_high": np.full(n_entities, ELO_BASE),
-            "beta_ci_low": np.zeros(n_entities),
-            "beta_ci_high": np.zeros(n_entities),
-            "prob_rank_1": np.full(n_entities, 1.0 / n_entities),
+def connected_draws(matrices: np.ndarray, field: np.ndarray) -> np.ndarray:
+    """A rank is comparable only when the entire observed field is connected.
+
+    A path of comparisons suffices, even if the wins all go one way. The
+    stronger directed condition for an unpenalized fit is checked separately.
+    """
+    if field.sum() < 2:
+        return np.zeros(len(matrices), dtype=bool)
+    edges = matrices[:, field][:, :, field] > 0
+    edges |= edges.transpose(0, 2, 1)
+    seen = np.zeros(edges.shape[:2], dtype=bool)
+    seen[:, 0] = True
+    for _ in range(edges.shape[1] - 1):
+        step = (edges & seen[:, :, None]).any(axis=1)
+        if not (step & ~seen).any():
+            break
+        seen |= step
+    return seen.all(axis=1)
+
+
+def position_summary(
+    betas: np.ndarray, field: np.ndarray, rng: np.random.Generator,
+) -> list[dict[str, Any]]:
+    """Summarize comparable author draws. Break exact ties reproducibly."""
+    summary = [dict(elo_ci_low=None, elo_ci_high=None, rank_low=None,
+                    rank_high=None, prob_rank_1=None) for _ in field]
+    if not len(betas):
+        return summary
+    scores = betas[:, field]
+    jitter = rng.normal(0.0, 1e-13, size=scores.shape)
+    ranks = np.argsort(np.argsort(-scores - jitter, axis=1), axis=1) + 1
+    low, high = np.percentile(ranks, [2.5, 97.5], axis=0, method="inverted_cdf")
+    elo_low, elo_high = np.percentile(ELO_BASE + ELO_SCALE * scores, [2.5, 97.5], axis=0)
+    for k, i in enumerate(np.flatnonzero(field)):
+        summary[i] = {
+            "elo_ci_low": round(float(elo_low[k]), 2),
+            "elo_ci_high": round(float(elo_high[k]), 2),
+            "rank_low": int(low[k]),
+            "rank_high": int(high[k]),
+            "prob_rank_1": round(float((ranks[:, k] == 1).mean()), 6),
         }
-    W_stack = np.stack([cluster_W[c].reshape(-1) for c in cids], axis=0)
-    rng = np.random.default_rng(seed)
-    counts = rng.multinomial(C, np.full(C, 1.0 / C), size=B).astype(np.float64)
-    W_boot = counts @ W_stack
-    beta_boot = np.empty((B, n_entities), dtype=np.float64)
-    for b in range(B):
-        beta_boot[b] = fit_bt_fast(W_boot[b].reshape(n_entities, n_entities), lam)
-    elo_boot = ELO_BASE + ELO_SCALE * beta_boot
-    b_lo, b_hi = np.percentile(beta_boot, [2.5, 97.5], axis=0)
-    e_lo, e_hi = np.percentile(elo_boot, [2.5, 97.5], axis=0)
-    jitter = rng.normal(0.0, 1e-13, size=beta_boot.shape)
-    top1 = np.argmax(beta_boot + jitter, axis=1)
-    p1 = np.bincount(top1, minlength=n_entities) / float(B)
-    return {
-        "B": B, "n_clusters": C, "seed": seed,
-        "beta_ci_low": b_lo, "beta_ci_high": b_hi,
-        "elo_ci_low": e_lo, "elo_ci_high": e_hi,
-        "prob_rank_1": p1,
-    }
+    return summary
+
+
+def author_draws(
+    clusters: dict[str, np.ndarray], B: int, rng: np.random.Generator,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Draw whole authors and return their multiplicities and win matrices."""
+    stack = np.stack([clusters[key] for key in sorted(clusters)])
+    n, m, _ = stack.shape
+    counts = rng.multinomial(n, np.full(n, 1.0 / n), size=B)
+    matrices = (counts @ stack.reshape(n, -1)).reshape(B, m, m)
+    field = (stack.sum(axis=(0, 1)) + stack.sum(axis=(0, 2))) > 0
+    keep = connected_draws(matrices, field)
+    return counts[keep], matrices[keep]
+
+
+def thread_sensitivity(
+    records: list[dict[str, Any]], entities: list[str],
+    refit: Callable[[list[dict[str, Any]]], tuple[np.ndarray, np.ndarray]],
+) -> tuple[int, list[dict[str, Any]]]:
+    """Drop each story once, reapplying the author cap to surviving rows."""
+    counts: dict[str, Counter[str]] = {e: Counter() for e in entities}
+    for r in records:
+        for e in r["sorted_pair"]:
+            counts[e][r["story_id"]] += 1
+    field = np.array([bool(counts[e]) for e in entities])
+    results = {}
+    for story in sorted({r["story_id"] for r in records}):
+        retained = [r for r in records if r["story_id"] != story]
+        if not retained:
+            continue
+        W, beta = refit(retained)
+        if connected_draws(W[None, :, :], field)[0]:
+            # Tied scores share a place.
+            results[story] = {
+                e: 1 + int(np.sum(beta[field] > beta[i] + 1e-10))
+                for i, e in enumerate(entities) if field[i]
+            }
+    summary = []
+    for e, by_story in counts.items():
+        largest = min(by_story, key=lambda key: (-by_story[key], key), default=None)
+        ranks = [trial[e] for trial in results.values()] if by_story else []
+        summary.append({
+            "threads_n": len(by_story),
+            "largest_thread_id": largest,
+            "largest_thread_n": by_story[largest] if largest else 0,
+            "rank_without_largest_thread": results.get(largest, {}).get(e),
+            "thread_rank_low": min(ranks, default=None),
+            "thread_rank_high": max(ranks, default=None),
+        })
+    return len(results), summary
 
 
 def serialize_bt_fit(
@@ -556,37 +623,40 @@ def serialize_bt_fit(
 ) -> dict[str, Any]:
     W, cluster_W, stats = build_win_matrix(records, entities, half_life_days=half_life_days)
     fit = fit_bt_newton(W, lam=lam)
-    boot = bootstrap_bt(cluster_W, len(entities), lam=lam, B=B, seed=seed)
     unpen = fit_bt_newton(W, lam=0.0) if check_unpenalized else None
     M = len(entities)
     beta, elo = fit["beta"], fit["elo"]
 
-    obs_flags = [int(stats["model_raw_n"][i]) > 0 for i in range(M)]
-    order = sorted(range(M), key=lambda i: (0 if obs_flags[i] else 1, -float(beta[i]), i))
+    field = stats["model_raw_n"] > 0
+    connected = bool(connected_draws(W[None, :, :], field)[0])
+    order = sorted(range(M), key=lambda i: (not field[i], -float(beta[i]), i))
+    rng = np.random.default_rng(seed)
+    draws = author_draws(cluster_W, B, rng)[1] if connected else []
+    positions = position_summary(np.array([fit_bt_fast(m, lam) for m in draws]), field, rng)
+
+    def refit(retained: list[dict[str, Any]]) -> tuple[np.ndarray, np.ndarray]:
+        matrix, _, _ = build_win_matrix(retained, entities, half_life_days)
+        return matrix, fit_bt_fast(matrix, lam)
+
+    thread_fits, sensitivity = thread_sensitivity(records, entities, refit)
 
     leaderboard = []
-    rank = 0
     for i in order:
         eid = entities[i]
         w_win = float(np.sum(W[i, :]))
         w_loss = float(np.sum(W[:, i]))
         w_tot = w_win + w_loss
-        if obs_flags[i]:
-            rank += 1
-            r_val: int | None = rank
-        else:
-            r_val = None
+        ranked = connected and field[i]
         leaderboard.append({
-            "rank": r_val,
-            "observed": obs_flags[i],
+            "rank": 1 + int(np.sum(beta[field] > beta[i] + 1e-10)) if ranked else None,
+            "observed": bool(field[i]),
             "id": eid,
             "label": meta_map[eid]["label"],
-            "beta": round(float(beta[i]), 6),
-            "elo": round(float(elo[i]), 2),
-            "elo_ci_low": round(float(boot["elo_ci_low"][i]), 2),
-            "elo_ci_high": round(float(boot["elo_ci_high"][i]), 2),
-            "elo_se_fisher": round(float(fit["elo_se_fisher"][i]), 2) if np.isfinite(fit["elo_se_fisher"][i]) else None,
-            "prob_rank_1": round(float(boot["prob_rank_1"][i]), 4),
+            "beta": round(float(beta[i]), 6) if ranked else None,
+            "elo": round(float(elo[i]), 2) if ranked else None,
+            "elo_se_fisher": round(float(fit["elo_se_fisher"][i]), 2) if ranked and np.isfinite(fit["elo_se_fisher"][i]) else None,
+            **positions[i],
+            **sensitivity[i],
             "raw_n": int(stats["model_raw_n"][i]),
             "authors_n": int(stats["model_unique_authors"][i]),
             "weighted_wins": round(w_win, 4),
@@ -611,7 +681,7 @@ def serialize_bt_fit(
                 "w": int(rc[0]), "t": int(rc[1]), "l": int(rc[2]),
                 "n": int(rc[0] + rc[1] + rc[2]),
                 "emp": round(emp, 4) if emp is not None else None,
-                "bt": round(bt_p, 4),
+                "bt": round(bt_p, 4) if connected and field[i] and field[j] else None,
             }
 
     return {
@@ -619,12 +689,15 @@ def serialize_bt_fit(
         "half_life_days": half_life_days,
         "sample_counts": {
             "raw_quotes": stats["active_raw_rows"],
+            "comments": len({r["url"] for r in records}),
+            "threads": len({r["story_id"] for r in records}),
             "net_votes": stats["active_author_pair_votes"],
             "unique_authors": stats["active_unique_authors"],
             "effective_weight": stats["total_effective_weight"],
         },
         "diagnostics": {
             "converged": fit["converged"],
+            "connected": connected,
             "strongly_connected": fit["strongly_connected"],
             "grad_inf_norm": fit["grad_inf_norm"],
             "beta_sum": fit["beta_sum"],
@@ -632,9 +705,11 @@ def serialize_bt_fit(
             "unpenalized_finite": bool(unpen and unpen.get("mle_finite")) if unpen else None,
             "unpenalized_grad_inf": unpen.get("grad_inf_norm") if (unpen and unpen.get("mle_finite")) else None,
         },
-        "bootstrap_B": boot["B"],
-        "beta_by_id": {entities[i]: round(float(beta[i]), 6) for i in range(M)},
-        "elo_by_id": {entities[i]: round(float(elo[i]), 2) for i in range(M)},
+        "bootstrap_B": B,
+        "bootstrap_kept": len(draws),
+        "thread_fits": thread_fits,
+        "beta_by_id": {r["id"]: r["beta"] for r in leaderboard},
+        "elo_by_id": {r["id"]: r["elo"] for r in leaderboard},
         "leaderboard": leaderboard,
         "h2h": h2h,
     }
@@ -1118,25 +1193,32 @@ def run_harness_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[s
         # Joint 14-param model-adjusted fit + author-clustered bootstrap
         arr = _harness_group_arrays(records, half_life_days=hl_val)
         jfit = fit_joint_harness_newton(arr, lam_b=PRIMARY_LAMBDA, lam_t=MODEL_HALO_LAMBDA)
-        W_raw, _, stats = build_win_matrix(records, HARNESS_MODELS, half_life_days=hl_val)
+        W_raw, clusters, stats = build_win_matrix(records, HARNESS_MODELS, half_life_days=hl_val)
 
         rng = np.random.default_rng(BOOTSTRAP_SEED + 300 + idx_hl * 13)
-        C_n = arr["n_clusters"]
-        counts = rng.multinomial(C_n, np.full(C_n, 1.0 / C_n), size=b_runs).astype(np.float64)
+        # _harness_group_arrays and author_draws use the same sorted author IDs.
+        counts, _ = author_draws(clusters, b_runs, rng)
         M = len(HARNESS_MODELS)
-        b_boot = np.empty((b_runs, M), dtype=np.float64)
-        t_boot = np.empty((b_runs, E_ECO), dtype=np.float64)
-        for b in range(b_runs):
-            wb = arr["w"] * counts[b, arr["cidx"]]
-            bb, tb = fit_joint_harness_fast(arr["ia"], arr["ib"], arr["y"], wb, arr["X"], PRIMARY_LAMBDA, MODEL_HALO_LAMBDA)
-            b_boot[b] = bb
-            t_boot[b] = tb
-
-        e_lo, e_hi = np.percentile(ELO_BASE + ELO_SCALE * b_boot, [2.5, 97.5], axis=0)
+        b_boot = np.empty((len(counts), M))
+        t_boot = np.empty((len(counts), E_ECO))
+        for b, draw in enumerate(counts):
+            wb = arr["w"] * draw[arr["cidx"]]
+            b_boot[b], t_boot[b] = fit_joint_harness_fast(
+                arr["ia"], arr["ib"], arr["y"], wb, arr["X"], PRIMARY_LAMBDA, MODEL_HALO_LAMBDA
+            )
+        positions = position_summary(b_boot, stats["model_raw_n"] > 0, rng)
         te_lo, te_hi = np.percentile(ELO_SCALE * t_boot, [2.5, 97.5], axis=0)
-        top1 = np.argmax(b_boot + rng.normal(0.0, 1e-13, size=b_boot.shape), axis=1)
-        p1 = np.bincount(top1, minlength=M) / float(b_runs)
 
+        def refit(retained: list[dict[str, Any]]) -> tuple[np.ndarray, np.ndarray]:
+            sub = _harness_group_arrays(retained, hl_val)
+            scores, _ = fit_joint_harness_fast(
+                sub["ia"], sub["ib"], sub["y"], sub["w"], sub["X"], PRIMARY_LAMBDA, MODEL_HALO_LAMBDA
+            )
+            W = np.zeros((M, M))
+            W[sub["ia"], sub["ib"]] = 1
+            return W, scores
+
+        thread_fits, sensitivity = thread_sensitivity(records, HARNESS_MODELS, refit)
         beta, elo = jfit["beta"], jfit["elo"]
         raw_elo_map = fits_raw[hl_key]["elo_by_id"]
         order = sorted(range(M), key=lambda i: (-float(beta[i]), i))
@@ -1153,11 +1235,10 @@ def run_harness_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[s
                 "label": HARNESS_META[hid]["label"],
                 "beta": round(float(beta[i]), 6),
                 "elo": round(float(elo[i]), 2),
-                "elo_ci_low": round(float(e_lo[i]), 2),
-                "elo_ci_high": round(float(e_hi[i]), 2),
+                **positions[i],
+                **sensitivity[i],
                 "elo_se_fisher": round(float(jfit["elo_se_fisher"][i]), 2),
                 "delta_vs_raw": round(float(elo[i] - raw_elo_map[hid]), 2),
-                "prob_rank_1": round(float(p1[i]), 4),
                 "raw_n": int(stats["model_raw_n"][i]),
                 "authors_n": int(stats["model_unique_authors"][i]),
                 "weighted_n": round(w_tot, 4),
@@ -1184,6 +1265,8 @@ def run_harness_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[s
                 "beta_sum": jfit["beta_sum"],
             },
             "bootstrap_B": b_runs,
+            "bootstrap_kept": len(counts),
+            "thread_fits": thread_fits,
             "model_halo": halo_report,
             "beta_by_id": {HARNESS_MODELS[i]: round(float(beta[i]), 6) for i in range(M)},
             "elo_by_id": {HARNESS_MODELS[i]: round(float(elo[i]), 2) for i in range(M)},
