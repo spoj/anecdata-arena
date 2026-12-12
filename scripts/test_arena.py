@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 import build_arena as arena
+import check_predictions
 
 
 def record(pid, a="a", b="b", author="alice", story="1", winner="a"):
@@ -123,6 +124,30 @@ class RankStability(unittest.TestCase):
         # Carol and Alice now split the pair, so both share first.
         self.assertEqual([r["rank_without_largest_thread"] for r in result["leaderboard"]], [1, 1])
         self.assertEqual(result["thread_fits"], 2)
+
+
+class PredictionChecks(unittest.TestCase):
+    def test_holdout_removes_the_entire_author_and_discards_disconnected_pairs(self):
+        rows = [
+            record("1", story="1"),
+            record("2", story="2"),
+            record("3", "b", "c", author="bob", story="3", winner="b"),
+        ]
+        report = check_predictions.by_thread(rows, list("abc"), .02)
+        self.assertEqual(report["decisive_rows_scored"], 0)
+        self.assertEqual(report["disconnected_rows_skipped"], 3)
+        self.assertIsNone(report["bradley_terry"])
+
+    def test_indirect_predictions_use_shared_opponents(self):
+        rows = [
+            record("1"),
+            record("2", "b", "c", author="bob", story="2", winner="b"),
+            record("3", "a", "c", author="carol", story="3", winner="a"),
+        ]
+        report = check_predictions.by_pair(rows, list("abc"))
+        self.assertEqual(report["decisive"], 3)
+        self.assertEqual(report["disconnected"], 0)
+        self.assertEqual(report["correct"], 1)
 
 
 if __name__ == "__main__":
