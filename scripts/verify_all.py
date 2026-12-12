@@ -39,13 +39,14 @@ ARENA_SPECS: dict[str, dict[str, Any]] = {
         "entities": [
             "gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen",
             "claude-fable-5.2", "claude-opus-5.5", "claude-sonnet-5.5",
-            "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-luna", "deepseek-v4.1-flash-1017",
+            "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-luna", "deepseek-v4.1-flash-1017",
         ],
         "launch_dates": {
             "claude-opus-5.5": "2026-09-22", "gpt-6-luna": "2026-09-22",
             "claude-sonnet-5.5": "2026-09-28", "deepseek-v4.1-flash-1017": "2026-10-17",
             "gemini-4-carbon": "2026-10-28", "claude-fable-5.2": "2026-11-09",
             "gemini-4-hydrogen": "2026-11-12", "gpt-6.2-astra": "2026-11-17",
+            "gpt-6.3-astra": "2026-12-11",
             "gpt-6.2-sol": "2026-11-17", "gemini-4-neon": "2026-11-18",
         },
         "red_flags": {
@@ -213,14 +214,19 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
         q = r.get("quote", "")
         if len(q) > 500 or not q.strip():
             errors.append(f"[{arena}] {pid} bad quote length {len(q)}")
-        # Check exact objectID provenance first (fallback to corpus blob only for legacy llm items if story vs comment)
+        # The LLM corpus has item-level evidence, including the original timestamps.
         raw_item = raw_by_id.get(oid or "")
         ok_prov = False
+        if arena == "llm":
+            if raw_item is None or raw_item["url"] != r["url"]:
+                errors.append(f"[llm] {pid} missing exact HN item")
+            elif parse_ts(raw_item["created_at"]) != parse_ts(r["created_at"]):
+                errors.append(f"[llm] {pid} timestamp differs from evidence")
         if raw_item is not None:
             ok_prov = check_quote_in_text(q, raw_item.get("text", "") + " " + (raw_item.get("story_title") or ""))
             if raw_item.get("author") and r.get("author") and raw_item["author"].lower() != r["author"].lower():
                 errors.append(f"[{arena}] {pid} author mismatch {r['author']} vs raw {raw_item['author']}")
-        else:
+        elif arena != "llm":
             ok_prov = check_quote_in_text(q, raw_norm_blob)
         if not ok_prov:
             prov_misses += 1

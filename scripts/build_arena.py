@@ -2,7 +2,7 @@
 """Unified HN-Only Anecdata Arena statistical pipeline & editorial HTML generator.
 
 Builds 4 independent HN-only arenas with domain-tailored statistical models:
-  1. llm/      — 10 Dec-2026 LLMs: Bradley-Terry + Two-Step 3-Factor (Quality, Speed, Cost) RUM
+  1. llm/      — 11 Dec-2026 LLMs: Bradley-Terry + Two-Step 3-Factor (Quality, Speed, Cost) RUM
   2. harness/  — 10 Coding Agent Harnesses: Exponential Time Decay + Model-Halo Conditional Logit
   3. personal/ — 7 Personal / Always-On Agents: Criterion Slicing + Recency Decay + Deployment Views
   4. lang/     — 10 Programming Languages: Bradley-Terry + Criterion Slicing & Recency Decay
@@ -64,6 +64,7 @@ LLM_MODELS = [
     "claude-fable-5.2",
     "claude-opus-5.5",
     "claude-sonnet-5.5",
+    "gpt-6.3-astra",
     "gpt-6.2-astra",
     "gpt-6.2-sol",
     "gpt-6-luna",
@@ -100,6 +101,13 @@ LLM_META: dict[str, dict[str, Any]] = {
         "label": "Claude Sonnet 5.5", "short": "Sonnet 5.5", "sub": "Anthropic",
         "price_output": 10.00, "price_output_promo": 10.00, "promo_before_date": None,
         "verbosity_mult": 1.00, "speed_tps": 107.0, "launch": "2026-09-28",
+    },
+    "gpt-6.3-astra": {
+        "label": "GPT-6.3 Astra", "short": "6.3 Astra", "sub": "OpenAI",
+        "price_output": 40.00, "price_output_promo": 40.00, "promo_before_date": None,
+        # Launch-day proxies using 6.2 verbosity and announced 25% faster serving.
+        "verbosity_mult": 1.55, "speed_tps": 55.0, "launch": "2026-12-11",
+        "estimated_speed": True,
     },
     "gpt-6.2-astra": {
         "label": "GPT-6.2 Astra", "short": "6.2 Astra", "sub": "OpenAI",
@@ -731,6 +739,10 @@ def fit_step2_fast(alpha: np.ndarray, ia: np.ndarray, ib: np.ndarray, y: np.ndar
 
 def run_llm_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     records = load_hn_pairs(REPO_ROOT / "llm" / "data" / "pairs_hn.jsonl", LLM_MODELS)
+    # LLMs have no time decay. Report ages relative to the last LLM observation.
+    last_ts = max(r["created_ts"] for r in records)
+    for r in records:
+        r["age_days"] = round((last_ts - r["created_ts"]) / 86400.0, 4)
     # Tag author-pair effective weight & 3-axis classification
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for r in records:
@@ -1312,13 +1324,7 @@ def run_personal_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[
 # ---------------------------------------------------------------------------
 
 
-def write_arena_outputs(
-    llm_res: dict[str, Any],
-    harness_res: dict[str, Any],
-    personal_res: dict[str, Any],
-    lang_res: dict[str, Any],
-) -> None:
-    # 1. LLM
+def write_llm_outputs(llm_res: dict[str, Any]) -> None:
     llm_out = REPO_ROOT / "llm" / "outputs"
     llm_out.mkdir(parents=True, exist_ok=True)
     (llm_out / "arena_results.json").write_text(json.dumps(llm_res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -1347,6 +1353,15 @@ def write_arena_outputs(
                 "latency_index_s": m["latency_index"],
                 "raw_quotes_n": r["raw_n"], "unique_authors_n": r["authors_n"], "win_rate": r["win_rate"],
             })
+
+
+def write_arena_outputs(
+    llm_res: dict[str, Any],
+    harness_res: dict[str, Any],
+    personal_res: dict[str, Any],
+    lang_res: dict[str, Any],
+) -> None:
+    write_llm_outputs(llm_res)
 
     # 2. Harness
     har_out = REPO_ROOT / "harness" / "outputs"
@@ -1803,8 +1818,6 @@ def render_editorial_html(
   .elo-ci {{ font-size: 11.5px; color: var(--muted); margin-left: 5px; font-weight: 400; }}
   .scale-col {{ width: 235px; padding-left: 6px !important; padding-right: 6px !important; }}
   .scale-head-axis {{
-    display: flex;
-    justify-content: space-between;
     font-family: var(--mono);
     font-size: 10px;
     font-weight: 400;
@@ -1856,7 +1869,7 @@ def render_editorial_html(
     color: var(--muted);
   }}
 
-  /* Clean 10x10 Pairwise Win Matrix */
+  /* Pairwise Win Matrix */
   table.h2h {{
     width: 100%;
     border-collapse: collapse;
@@ -1958,6 +1971,9 @@ def render_editorial_html(
     .arena-tab {{ font-size: 13.5px; }}
     .ev-item {{ grid-template-columns: 1fr; gap: 4px; }}
     .scale-col {{ display: none; }}
+    .llm-board td:nth-child(2) {{ min-width: 142px; }}
+    .llm-board .elo-ci {{ display: block; margin-left: 0; }}
+    .llm-board th.num, .llm-board td.num {{ padding-inline: 6px; }}
     table.lb th.scale-col {{ display: none; }}
   }}
   .ev-verdict {{
@@ -2406,9 +2422,13 @@ def render_editorial_html(
   }};
 
   // -------------------- Inline SVG Generators (Tufte Scale & Sparkline) --------------------
+  const scaleWidth = 220, scalePad = 10;
+  function scaleX(v, minE, maxE) {{
+    return scalePad + ((Math.max(minE, Math.min(maxE, v)) - minE) / (maxE - minE)) * (scaleWidth - 2 * scalePad);
+  }}
   function makeScaleSVG(elo, lo, hi, baseElo, minE, maxE, showGhost) {{
-    const w = 220, h = 24, pad = 10;
-    const x = v => pad + ((Math.max(minE, Math.min(maxE, v)) - minE) / (maxE - minE)) * (w - 2 * pad);
+    const w = scaleWidth, h = 24;
+    const x = v => scaleX(v, minE, maxE);
     const x0 = x(1500), xc = x(elo);
     let svg = `<svg viewBox="0 0 ${{w}} ${{h}}" width="220" height="24" style="display:block;overflow:visible;">`;
     // 1500 baseline hairline
@@ -2462,11 +2482,20 @@ def render_editorial_html(
       const obsRank = Object.fromEntries(obs.leaderboard.map(r => [r.id, r.rank]));
       const obsElo = obs.elo_by_id;
       const isObs = (state.llmPreset === "observed");
+      const astra = obs.leaderboard.find(r => r.id === "gpt-6.3-astra");
+      const earlyNote = Date.parse(d.window[1]) - Date.parse(d.meta[astra.id].launch) < 2 * 86400000
+        ? `<strong>Early estimate.</strong> GPT-6.3 Astra has ${{astra.raw_n}} comparisons from ${{astra.authors_n}} authors (${{astra.weighted_n}} net votes). Its rank may shift as more reports come in. `
+        : "";
+      function modelSpecs(m, price, speed) {{
+        const meta = d.meta[m];
+        const approx = meta.estimated_speed && speed === meta.speed_tps ? "≈" : "";
+        return `${{meta.sub}} · $${{price}}/M · ${{approx}}${{speed}} t/s`;
+      }}
 
       let rows;
       if (isObs) {{
         rows = obs.leaderboard.map(r => ({{
-          id: r.id, label: r.label, sub: `${{d.meta[r.id].sub}} · $${{d.meta[r.id].price_output}}/M · ${{d.meta[r.id].speed_tps}} t/s`,
+          id: r.id, label: r.label, sub: modelSpecs(r.id, d.meta[r.id].price_output, d.meta[r.id].speed_tps),
           elo: r.elo, lo: r.elo_ci_low, hi: r.elo_ci_high, baseElo: r.elo, baseRank: r.rank,
           pureElo: rum.alpha_elo_by_id[r.id],
           effCost: d.meta[r.id].effective_task_cost, latS: d.meta[r.id].latency_index,
@@ -2490,7 +2519,7 @@ def render_editorial_html(
           const v = d.meta[m].verbosity_mult;
           const isPure = (state.llmPreset === "pure_quality" && Math.abs(p - d.meta[m].price_output) < 1e-6 && Math.abs(sp - d.meta[m].speed_tps) < 1e-6);
           return {{
-            id: m, label: d.meta[m].label, sub: `${{d.meta[m].sub}} · $${{p}}/M · ${{sp}} t/s`,
+            id: m, label: d.meta[m].label, sub: modelSpecs(m, p, sp),
             elo: cfElo[i],
             lo: isPure ? rum.alpha_elo_ci_low[m] : NaN,
             hi: isPure ? rum.alpha_elo_ci_high[m] : NaN,
@@ -2504,9 +2533,9 @@ def render_editorial_html(
       return {{
         rows, h2h: obs.h2h,
         corpusLine: `${{obs.sample_counts.raw_quotes}} HN comparisons · ${{obs.sample_counts.unique_authors}} unique authors · ${{d.window[0]}} → ${{d.window[1]}} · max 1 net vote / author-pair`,
-        note: isObs
+        note: earlyNote + (isObs
           ? `Observed HN Bradley-Terry fit (R²=${{obs.diagnostics.mcfadden_r2.toFixed(3)}}, λ=${{obs.lambda}}). Switch to Pure Quality or drag Speed / Cost weights to decompose observed preference along the 3 LLM axes.`
-          : `3-Factor RUM: α_quality − ${{(100*state.llmCostW).toFixed(0)}}%·γ_cost·ln(p·v) − ${{(100*state.llmSpeedW).toFixed(0)}}%·γ_lat·ln(wait). Open circle shows Observed HN Elo; filled dot shows adjusted Elo.`,
+          : `3-Factor RUM: α_quality − ${{(100*state.llmCostW).toFixed(0)}}%·γ_cost·ln(p·v) − ${{(100*state.llmSpeedW).toFixed(0)}}%·γ_lat·ln(wait). Open circle shows Observed HN Elo; filled dot shows adjusted Elo.`),
       }};
     }}
 
@@ -2685,6 +2714,7 @@ def render_editorial_html(
         </tr>`;
       }}).join("");
       customWrap.innerHTML = `<details class="llm-custom"><summary>Adjust per-model $/1M output price or serving tok/s (optional)</summary>
+        <p>GPT-6.3 Astra uses the 6.2 verbosity assumption and an estimated 55 tokens/s, based on <a href="https://github.com/spoj/anecdata-arena/tree/main/llm#astra-63">OpenAI’s announced 25% speed increase</a>. These settings affect the scenarios only.</p>
         <div style="margin-top:6px;"><button class="link-btn" id="reset-llm-specs">Reset to Dec 2026 specs</button></div>
         <table class="custom-spec-table"><thead><tr><th>Model</th><th class="num">Output $/1M</th><th class="num">Verbosity</th><th class="num">Speed (tok/s)</th></tr></thead><tbody>${{specRows}}</tbody></table>
       </details>`;
@@ -2818,12 +2848,16 @@ def render_editorial_html(
     let minE = Math.floor((Math.min(1360, ...allVals) - 20) / 50) * 50;
     let maxE = Math.ceil((Math.max(1640, ...allVals) + 20) / 50) * 50;
 
+    document.getElementById("lb-table").classList.toggle("llm-board", state.arena === "llm");
     const thead = document.getElementById("lb-thead");
     const tbody = document.getElementById("lb-tbody");
-    const scaleHead = `<th class="scale-col">Scale (95% CI)<div class="scale-head-axis"><span>${{minE}}</span><span>1500</span><span>${{maxE}}</span></div></th>`;
+    const ticks = [minE, 1500, maxE].map(v =>
+      `<span style="position:absolute;left:${{scaleX(v, minE, maxE)}}px;transform:translateX(-50%)">${{v}}</span>`
+    ).join("");
+    const scaleHead = `<th class="scale-col">Scale (95% CI)<div class="scale-head-axis" style="position:relative;height:1.4em">${{ticks}}</div></th>`;
 
     if (state.arena === "llm") {{
-      thead.innerHTML = `<tr><th>#</th><th>Model</th>${{scaleHead}}<th class="num">Elo</th><th class="num">Pure Qual</th><th class="num">Task Cost · Wait</th><th class="num">Quotes</th></tr>`;
+      thead.innerHTML = `<tr><th>#</th><th>Model</th>${{scaleHead}}<th class="num">Elo</th><th class="num">Pure Qual</th><th class="num">Task Cost · Wait</th><th class="num">Quotes / Authors</th></tr>`;
       tbody.innerHTML = rows.map((r, i) => {{
         const rk = i + 1;
         const shift = r.showGhost ? fmtShift(r.baseRank - rk) : "";
@@ -2960,7 +2994,8 @@ def render_editorial_html(
           const a = Math.min(0.15, (0.5 - c.emp) * 0.30);
           bg = `rgba(185, 28, 28, ${{a.toFixed(3)}})`;
         }}
-        const tip = `${{meta[ri].label}} vs ${{meta[ci].label}}: ${{(100*c.emp).toFixed(1)}}% (${{c.w}}W-${{c.t}}T-${{c.l}}L, n=${{c.n}}) · BT fitted ${{(100*c.bt).toFixed(0)}}%`;
+        const basis = state.arena === "llm" ? " after author cap (raw quotes " : " (";
+        const tip = `${{meta[ri].label}} vs ${{meta[ci].label}}: ${{(100*c.emp).toFixed(1)}}%${{basis}}${{c.w}}W-${{c.t}}T-${{c.l}}L, n=${{c.n}}) · BT fitted ${{(100*c.bt).toFixed(0)}}%`;
         html += `<td class="${{isSel ? "sel" : ""}}" style="background:${{bg}};" data-pa="${{ri}}" data-pb="${{ci}}" title="${{esc(tip)}}">
           <div class="h2h-p">${{(100 * c.emp).toFixed(0)}}%</div>
           <div class="h2h-n">${{c.n}}</div>
@@ -3063,7 +3098,9 @@ def render_editorial_html(
     const slice = groups.slice(start, start + state.evPageSize);
 
     const cWord = totalComments === 1 ? "comment" : "comments";
-    const vWord = totalVotes === 1 ? "pairwise vote" : "pairwise votes";
+    const vWord = state.arena === "llm"
+      ? (totalVotes === 1 ? "comparison" : "comparisons")
+      : (totalVotes === 1 ? "pairwise vote" : "pairwise votes");
     document.getElementById("ev-count").textContent = `Showing ${{totalComments}} ${{cWord}} (${{totalVotes}} ${{vWord}}) of ${{d.pairs.length}}`;
     document.getElementById("ev-page-info").textContent = totalComments
       ? `${{start + 1}}–${{Math.min(start + state.evPageSize, totalComments)}} of ${{totalComments}} ${{cWord}}`
