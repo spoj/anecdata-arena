@@ -32,7 +32,7 @@ header, .section-title, footer, #toolbar, #pager, .legend {
 }
 header p, #question { color: var(--muted); font-size: 14px; margin-top: 4px }
 header a, .text-button, footer { font-size: 14px }
-nav { display: flex; gap: 34px; border-bottom: 1px solid #b7c0cb; margin-top: 14px }
+nav { display: flex; flex-wrap: wrap; gap: 34px; border-bottom: 1px solid #b7c0cb; margin-top: 14px }
 nav a {
   padding: 10px 0 11px; color: var(--muted); font-weight: 600;
   border-bottom: 3px solid transparent; margin-bottom: -1px;
@@ -40,7 +40,7 @@ nav a {
 nav a:hover { text-decoration: none; color: var(--ink) }
 nav a[aria-current="page"] { border-color: var(--blue); color: var(--blue) }
 #toolbar { position: sticky; top: 0; z-index: 1; background: var(--paper); padding: 15px 0 }
-#views { display: flex; align-items: center; gap: 3px }
+#views { display: flex; flex-wrap: wrap; align-items: center; gap: 3px }
 #views button {
   font-size: 14px; padding: 7px 13px; line-height: 1.35; font-weight: 550;
   color: var(--muted); border-radius: 5px; white-space: nowrap;
@@ -99,7 +99,7 @@ input::placeholder { color: var(--muted) }
 #found { margin: 12px 0 9px }
 article { border-top: 1px solid var(--rule); padding: 18px 0; overflow-wrap: anywhere }
 .verdict { font-size: 15px; font-weight: 600 }
-.qualifiers { color: var(--muted); font-size: 13px }
+.qualifiers { color: var(--muted); font-size: 13px; font-weight: 400 }
 blockquote, .full p {
   font: 17px/1.55 var(--serif); white-space: pre-line; margin: 8px 0; max-width: 82ch;
 }
@@ -165,18 +165,18 @@ footer { padding-top: 16px; border-top: 1px solid #b7c0cb; color: var(--muted); 
   footer { font-size: 13px }
 }
 @media (max-width: 415px) {
+  #views button { padding-inline: 5px }
   .score { display: none }
   .count { width: 16% }
-  .range { width: 23% }
+  .range { width: 26% }
   .rank { width: 7% }
 }
 @media (max-width: 360px) {
   .wrap { padding-inline: 10px }
   nav a span { display: none }
   nav a { text-transform: capitalize }
-  #views button { padding-inline: 6px; font-size: 12px }
+  #views button { padding-inline: 4px; font-size: 12px }
   .section-title h2 { font-size: 19px }
-  .range { width: 25% }
   .count { width: 15% }
   .filters select { font-size: 14px }
 }

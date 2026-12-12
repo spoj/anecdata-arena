@@ -41,7 +41,7 @@ header, .section-title, footer, #toolbar, #pager, .legend {
 }
 header p, #question { color: var(--muted); font-size: 14px; margin-top: 4px }
 header a, .text-button, footer { font-size: 14px }
-nav { display: flex; gap: 34px; border-bottom: 1px solid #b7c0cb; margin-top: 14px }
+nav { display: flex; flex-wrap: wrap; gap: 34px; border-bottom: 1px solid #b7c0cb; margin-top: 14px }
 nav a {
   padding: 10px 0 11px; color: var(--muted); font-weight: 600;
   border-bottom: 3px solid transparent; margin-bottom: -1px;
@@ -49,7 +49,7 @@ nav a {
 nav a:hover { text-decoration: none; color: var(--ink) }
 nav a[aria-current="page"] { border-color: var(--blue); color: var(--blue) }
 #toolbar { position: sticky; top: 0; z-index: 1; background: var(--paper); padding: 15px 0 }
-#views { display: flex; align-items: center; gap: 3px }
+#views { display: flex; flex-wrap: wrap; align-items: center; gap: 3px }
 #views button {
   font-size: 14px; padding: 7px 13px; line-height: 1.35; font-weight: 550;
   color: var(--muted); border-radius: 5px; white-space: nowrap;
@@ -108,7 +108,7 @@ input::placeholder { color: var(--muted) }
 #found { margin: 12px 0 9px }
 article { border-top: 1px solid var(--rule); padding: 18px 0; overflow-wrap: anywhere }
 .verdict { font-size: 15px; font-weight: 600 }
-.qualifiers { color: var(--muted); font-size: 13px }
+.qualifiers { color: var(--muted); font-size: 13px; font-weight: 400 }
 blockquote, .full p {
   font: 17px/1.55 var(--serif); white-space: pre-line; margin: 8px 0; max-width: 82ch;
 }
@@ -174,18 +174,18 @@ footer { padding-top: 16px; border-top: 1px solid #b7c0cb; color: var(--muted); 
   footer { font-size: 13px }
 }
 @media (max-width: 415px) {
+  #views button { padding-inline: 5px }
   .score { display: none }
   .count { width: 16% }
-  .range { width: 23% }
+  .range { width: 26% }
   .rank { width: 7% }
 }
 @media (max-width: 360px) {
   .wrap { padding-inline: 10px }
   nav a span { display: none }
   nav a { text-transform: capitalize }
-  #views button { padding-inline: 6px; font-size: 12px }
+  #views button { padding-inline: 4px; font-size: 12px }
   .section-title h2 { font-size: 19px }
-  .range { width: 25% }
   .count { width: 15% }
   .filters select { font-size: 14px }
 }
@@ -284,10 +284,10 @@ const pageSize = 8;
 const names = {llm: "Model", harness: "Harness", personal: "Agent", lang: "Language"};
 const views = {
   llm: {
-    all: ["All", "Each comparison counts once, whatever the reason for the verdict."],
-    quality: ["Quality", "Which model did better work, including when the author chose something else?"],
+    all: ["All", "One verdict per comparison, including judgments about quality, speed, cost and personal preference."],
+    quality: ["Quality", "Which model did better work, regardless of price or speed?"],
     preference: ["Choice", "Which model did the author prefer, use by default or recommend?"],
-    speed: ["Speed", "Which responded or finished the work faster, according to the author?"],
+    speed: ["Speed", "Which model responded or finished the work faster?"],
     cost: ["Cost", "Which cost less or went further on the author’s plan?"],
   },
   harness: {
@@ -450,7 +450,7 @@ function renderRanking() {
     count(stats.raw_quotes, "comparison"), count(stats.unique_authors, "author"), count(stats.threads, "thread"),
   ].join(" · ");
   el("headline").innerHTML = first && first.prob_rank_1 != null ?
-    `${label(first.id)} came first in <strong>${escapeHTML(percentage(first.prob_rank_1))}</strong> of author resamples.` :
+    `${label(first.id)} came first <strong>${escapeHTML(percentage(first.prob_rank_1))}</strong> of the time when we resampled authors.` :
     "Too few linked comparisons for a stable ranking.";
   el("question").textContent = choices[state.key][1];
   el("column").textContent = names[state.arena];
@@ -458,7 +458,7 @@ function renderRanking() {
   const missing = fit.leaderboard.filter(r => !r.raw_n).map(r => label(r.id));
   el("missing").hidden = !missing.length;
   el("missing").innerHTML = missing.length ? `No comparisons in this view for ${missing.join(", ")}.` : "";
-  el("key").textContent = `Ranges cover the middle 95% of ranks in ${count(fit.bootstrap_kept, "resample")}. Select a name to read the comments.`;
+  el("key").textContent = `Ranges show the middle 95% of ranks across ${count(fit.bootstrap_kept, "resample")}. Select a name to read comments.`;
   el("method").innerHTML = methodText(fit);
   for (const button of el("views").querySelectorAll("button")) {
     button.setAttribute("aria-pressed", String(button.dataset.view === state.key));
@@ -513,11 +513,10 @@ function matchup(pairs) {
     else if ((r.y === 1 ? r.a : r.b) === state.first) wins++;
   }
   const other = pairs.length - ties - wins;
-  const tally = [`${short(state.first)} <strong>${wins}</strong>`];
+  const tally = [`<strong>${wins}</strong> for ${short(state.first)}`, `<strong>${other}</strong> for ${short(state.second)}`];
   if (ties) tally.push(count(ties, "tie"));
-  tally.push(`${short(state.second)} <strong>${other}</strong>`);
   const authors = new Set(pairs.map(r => r.gid)).size;
-  return `<p>${tally.join(" &nbsp;·&nbsp; ")}</p>
+  return `<p>${tally.join(" · ")}</p>
     <p>${count(pairs.length, "direct comment")} by ${count(authors, "author")}, before weighting.</p>`;
 }
 
@@ -543,18 +542,21 @@ function verdict(r) {
   const main = r.y === .5 ? `${short(r.a)} and ${short(r.b)} tied` :
     r.y === 1 ? `${short(r.a)} over ${short(r.b)}` : `${short(r.b)} over ${short(r.a)}`;
   const parts = [];
+  const primary = r.y === .5 ? "tie" : r.y === 1 ? r.a : r.b;
   if (r.judgments) {
     for (const key of ["quality", "preference", "speed", "cost"]) {
       const answer = r.judgments[key];
       if (answer == null) continue;
+      if (state.key !== "all" && answer === primary) continue;
       const name = views.llm[key][0];
       const decision = (answer === "tie" || answer === "mixed") ? answer : short(answer);
-      parts.push(`${name} → ${decision}`);
+      parts.push(answer === primary ? name : `${name} → ${decision}`);
     }
+  } else if ((state.key === "all" || state.key === "adjusted") && r.tag !== "overall") {
+    parts.push(r.tag === "bundled" ? "Bundled" : views[state.arena][r.tag][0]);
   }
-  const extra = parts.length > 1 || (parts.length && state.key === "all") ?
-    `<p class="qualifiers">${parts.join(" · ")}</p>` : "";
-  return `<p class="verdict">${main}</p>${extra}`;
+  const extra = parts.length ? `<span class="qualifiers"> · ${parts.join(" · ")}</span>` : "";
+  return `<p class="verdict">${main}${extra}</p>`;
 }
 
 function commentCard(rows) {

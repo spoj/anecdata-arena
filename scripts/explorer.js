@@ -7,10 +7,10 @@ const pageSize = 8;
 const names = {llm: "Model", harness: "Harness", personal: "Agent", lang: "Language"};
 const views = {
   llm: {
-    all: ["All", "Each comparison counts once, whatever the reason for the verdict."],
-    quality: ["Quality", "Which model did better work, including when the author chose something else?"],
+    all: ["All", "One verdict per comparison, including judgments about quality, speed, cost and personal preference."],
+    quality: ["Quality", "Which model did better work, regardless of price or speed?"],
     preference: ["Choice", "Which model did the author prefer, use by default or recommend?"],
-    speed: ["Speed", "Which responded or finished the work faster, according to the author?"],
+    speed: ["Speed", "Which model responded or finished the work faster?"],
     cost: ["Cost", "Which cost less or went further on the author’s plan?"],
   },
   harness: {
@@ -173,7 +173,7 @@ function renderRanking() {
     count(stats.raw_quotes, "comparison"), count(stats.unique_authors, "author"), count(stats.threads, "thread"),
   ].join(" · ");
   el("headline").innerHTML = first && first.prob_rank_1 != null ?
-    `${label(first.id)} came first in <strong>${escapeHTML(percentage(first.prob_rank_1))}</strong> of author resamples.` :
+    `${label(first.id)} came first <strong>${escapeHTML(percentage(first.prob_rank_1))}</strong> of the time when we resampled authors.` :
     "Too few linked comparisons for a stable ranking.";
   el("question").textContent = choices[state.key][1];
   el("column").textContent = names[state.arena];
@@ -181,7 +181,7 @@ function renderRanking() {
   const missing = fit.leaderboard.filter(r => !r.raw_n).map(r => label(r.id));
   el("missing").hidden = !missing.length;
   el("missing").innerHTML = missing.length ? `No comparisons in this view for ${missing.join(", ")}.` : "";
-  el("key").textContent = `Ranges cover the middle 95% of ranks in ${count(fit.bootstrap_kept, "resample")}. Select a name to read the comments.`;
+  el("key").textContent = `Ranges show the middle 95% of ranks across ${count(fit.bootstrap_kept, "resample")}. Select a name to read comments.`;
   el("method").innerHTML = methodText(fit);
   for (const button of el("views").querySelectorAll("button")) {
     button.setAttribute("aria-pressed", String(button.dataset.view === state.key));
@@ -236,11 +236,10 @@ function matchup(pairs) {
     else if ((r.y === 1 ? r.a : r.b) === state.first) wins++;
   }
   const other = pairs.length - ties - wins;
-  const tally = [`${short(state.first)} <strong>${wins}</strong>`];
+  const tally = [`<strong>${wins}</strong> for ${short(state.first)}`, `<strong>${other}</strong> for ${short(state.second)}`];
   if (ties) tally.push(count(ties, "tie"));
-  tally.push(`${short(state.second)} <strong>${other}</strong>`);
   const authors = new Set(pairs.map(r => r.gid)).size;
-  return `<p>${tally.join(" &nbsp;·&nbsp; ")}</p>
+  return `<p>${tally.join(" · ")}</p>
     <p>${count(pairs.length, "direct comment")} by ${count(authors, "author")}, before weighting.</p>`;
 }
 
@@ -266,18 +265,21 @@ function verdict(r) {
   const main = r.y === .5 ? `${short(r.a)} and ${short(r.b)} tied` :
     r.y === 1 ? `${short(r.a)} over ${short(r.b)}` : `${short(r.b)} over ${short(r.a)}`;
   const parts = [];
+  const primary = r.y === .5 ? "tie" : r.y === 1 ? r.a : r.b;
   if (r.judgments) {
     for (const key of ["quality", "preference", "speed", "cost"]) {
       const answer = r.judgments[key];
       if (answer == null) continue;
+      if (state.key !== "all" && answer === primary) continue;
       const name = views.llm[key][0];
       const decision = (answer === "tie" || answer === "mixed") ? answer : short(answer);
-      parts.push(`${name} → ${decision}`);
+      parts.push(answer === primary ? name : `${name} → ${decision}`);
     }
+  } else if ((state.key === "all" || state.key === "adjusted") && r.tag !== "overall") {
+    parts.push(r.tag === "bundled" ? "Bundled" : views[state.arena][r.tag][0]);
   }
-  const extra = parts.length > 1 || (parts.length && state.key === "all") ?
-    `<p class="qualifiers">${parts.join(" · ")}</p>` : "";
-  return `<p class="verdict">${main}</p>${extra}`;
+  const extra = parts.length ? `<span class="qualifiers"> · ${parts.join(" · ")}</span>` : "";
+  return `<p class="verdict">${main}${extra}</p>`;
 }
 
 function commentCard(rows) {
