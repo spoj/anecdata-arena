@@ -2,35 +2,35 @@
 
 [Explore the comparisons](https://spoj.github.io/anecdata-arena/llm/) · [Labeling guide](data/README.md) · [Data](data/pairs_hn.jsonl) · [Judgments](data/judgments.jsonl) · [Evidence](evidence/hn_raw.jsonl) · [CSV](outputs/arena_leaderboard.csv) · [Full results](outputs/arena_results.json)
 
-**Gemini 4 Neon leads across the original comparisons and on stated choice. GPT-6.3 Astra narrowly leads on quality.** The quality result depends heavily on one discussion.
+**Gemini 4 Neon leads across the original comparisons and on stated choice. GPT-6.3 Astra leads on quality.** Astra stays first on quality when we remove any one discussion.
 
-The December 12, 2026 snapshot covers 378 comments from 316 authors in 121 threads, starting September 23. The [All view](https://spoj.github.io/anecdata-arena/llm/#llm) keeps the original 475 comparisons and 468 author-pair votes. Its verdicts mix reasons. The four narrower views each ask one question of the same comments.
+The December 13, 2026 snapshot covers 391 comments from 327 authors in 124 threads, starting September 23. The [All view](https://spoj.github.io/anecdata-arena/llm/#llm) keeps the original 492 comparisons and 485 author-pair votes. Its verdicts mix reasons. The four narrower views each ask one question of the same comments.
 
 | View | Comparisons | Authors | Leader | Leader’s range | First | Usable resamples |
 | --- | ---: | ---: | --- | ---: | ---: | ---: |
-| All | 475 | 316 | Gemini 4 Neon | 1–3 | 54% | 2,000 |
-| [Quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality) | 360 | 249 | GPT-6.3 Astra | 1–4 | 49% | 2,000 |
-| [Choice](https://spoj.github.io/anecdata-arena/llm/#llm/preference) | 142 | 109 | Gemini 4 Neon | 1–2 | 97% | 1,983 |
-| [Speed](https://spoj.github.io/anecdata-arena/llm/#llm/speed) | 64 | 52 | Gemini 4 Neon | 1–3 | 60% | 1,718 |
-| [Cost](https://spoj.github.io/anecdata-arena/llm/#llm/cost) | 97 | 78 | DeepSeek-V4.1-Flash | 1–5 | 36% | 1,907 |
+| All | 492 | 327 | Gemini 4 Neon | 1–3 | 52% | 2,000 |
+| [Quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality) | 371 | 256 | GPT-6.3 Astra | 1–4 | 62% | 2,000 |
+| [Choice](https://spoj.github.io/anecdata-arena/llm/#llm/preference) | 145 | 112 | Gemini 4 Neon | 1–2 | 97% | 1,226 |
+| [Speed](https://spoj.github.io/anecdata-arena/llm/#llm/speed) | 65 | 53 | Gemini 4 Neon | 1–3 | 82% | 1,871 |
+| [Cost](https://spoj.github.io/anecdata-arena/llm/#llm/cost) | 104 | 84 | DeepSeek-V4.1-Flash | 1–5 | 37% | 1,986 |
 
-Each view starts with 2,000 [author resamples](../README.md#how-it-works). The last column counts those that could rank the same group. The range covers the middle 95% of those ranks. **First** shows how often the leader placed first in those runs. The sample contains no direct speed judgment for Hydrogen and no clear choice between Astra 6.3 and an opponent. Both are left unranked in the corresponding view.
+Each view starts with 2,000 [author resamples](../README.md#how-it-works). The last column counts those that could rank the same group. The range covers the middle 95% of those ranks. **First** shows how often the leader placed first in those runs. Hydrogen has no speed judgments and remains unranked for speed. Astra 6.3 ranks second on choice on the strength of [one comment](https://news.ycombinator.com/item?id=50867891). Resamples that miss that author cannot rank the full group.
 
 ## Original comparisons
 
 | Rank | Model | Comparisons | Authors | Threads | Elo | Rank range |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | Gemini 4 Neon | 125 | 94 | 35 | 1721 | 1–3 |
-| 2 | GPT-6.3 Astra | 25 | 18 | 2 | 1675 | 1–5 |
-| 3 | Gemini 4 Hydrogen | 25 | 19 | 14 | 1641 | 1–5 |
-| 4 | Gemini 4 Carbon | 55 | 43 | 24 | 1599 | 2–5 |
-| 5 | Claude Opus 5.5 | 268 | 227 | 103 | 1541 | 3–5 |
-| 6 | Claude Fable 5.2 | 146 | 126 | 61 | 1446 | 6–9 |
-| 7 | DeepSeek-V4.1-Flash | 64 | 52 | 34 | 1408 | 6–11 |
-| 8 | GPT-6.2 Astra | 97 | 84 | 41 | 1406 | 6–11 |
-| 9 | Claude Sonnet 5.5 | 52 | 46 | 32 | 1398 | 6–11 |
-| 10 | GPT-6.2 Sol | 61 | 57 | 27 | 1359 | 6–11 |
-| 11 | GPT-6 Luna | 32 | 29 | 26 | 1306 | 7–11 |
+| 1 | Gemini 4 Neon | 132 | 100 | 38 | 1716 | 1–3 |
+| 2 | GPT-6.3 Astra | 36 | 26 | 4 | 1674 | 1–5 |
+| 3 | Gemini 4 Hydrogen | 25 | 19 | 14 | 1638 | 1–6 |
+| 4 | Gemini 4 Carbon | 57 | 45 | 25 | 1585 | 2–5 |
+| 5 | Claude Opus 5.5 | 272 | 230 | 105 | 1543 | 3–5 |
+| 6 | Claude Fable 5.2 | 149 | 129 | 62 | 1452 | 6–9 |
+| 7 | DeepSeek-V4.1-Flash | 64 | 52 | 34 | 1410 | 6–11 |
+| 8 | GPT-6.2 Astra | 103 | 90 | 42 | 1404 | 6–11 |
+| 9 | Claude Sonnet 5.5 | 52 | 46 | 32 | 1400 | 6–11 |
+| 10 | GPT-6.2 Sol | 62 | 58 | 27 | 1368 | 6–11 |
+| 11 | GPT-6 Luna | 32 | 29 | 26 | 1310 | 7–11 |
 
 ## Fable and Opus
 
@@ -40,7 +40,9 @@ The sets overlap. [One author](https://news.ycombinator.com/item?id=50787676) ju
 
 ## Astra 6.3
 
-Astra ranks second in All. The [launch thread](https://news.ycombinator.com/item?id=50857431) supplies 21 of its 25 comparisons. Omitting that thread leaves four comparisons and moves Astra to fifth. On quality it supplies 18 of 22, and the same omission moves Astra from first to sixth. Neither Neon nor Carbon has a direct comparison with Astra 6.3 in the sample.
+Astra ranks second in All and first on quality. The [launch thread](https://news.ycombinator.com/item?id=50857431) supplies 24 of its 36 comparisons and 20 of its 30 quality judgments. Removing that discussion leaves both ranks unchanged, with only ten quality judgments left.
+
+[Astra and Neon](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gpt-6.3-astra/gemini-4-neon) tied on [web development](https://news.ycombinator.com/item?id=50865734). Two authors favored Astra, one for [reviewing a physics paper](https://news.ycombinator.com/item?id=50869664) and one for [mathematical writing](https://news.ycombinator.com/item?id=50871883). The physics review also supplies the only direct comparison with Carbon.
 
 For example, the author of a [game port](https://news.ycombinator.com/item?id=50865282) reported progress with Astra after both Fable and Opus failed. In [another test](https://news.ycombinator.com/item?id=50864237) Astra stopped early and Fable was still running. The original verdict credited Fable’s persistence. The separate judgments leave the result open.
 

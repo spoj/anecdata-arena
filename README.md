@@ -2,11 +2,11 @@
 
 [Open the explorer](https://spoj.github.io/anecdata-arena/) to see how people on Hacker News compare the tools they use. Pick a name, then an opponent, to read the comments behind a matchup.
 
-The December 12, 2026 snapshot contains **1,536 comparisons**. The results describe a selected set of comments. People decide what to try and what to write about, and an editor selects and interprets each comparison.
+The December 13, 2026 snapshot contains **1,553 comparisons**. The results describe a selected set of comments. People decide what to try and what to write about, and an editor selects and interprets each comparison.
 
 | Report | Comparisons | Authors | Threads | Leader | Rank range | Finished first |
 | --- | ---: | ---: | ---: | --- | ---: | ---: |
-| [LLMs](llm/README.md) | 475 | 316 | 121 | Gemini 4 Neon | 1–3 | 54% |
+| [LLMs](llm/README.md) | 492 | 327 | 124 | Gemini 4 Neon | 1–3 | 52% |
 | [Coding harnesses](harness/README.md) | 503 | 328 | 259 | Pi | 1–2 | 92% |
 | [Personal agents](personal/README.md) | 149 | 116 | 60 | Grok Bot | 1–5 | 48% |
 | [Programming languages](lang/README.md) | 409 | 266 | 251 | Zig | 1–5 | 47% |
@@ -16,7 +16,7 @@ The December 12, 2026 snapshot contains **1,536 comparisons**. The results descr
 ## What changes the answer?
 
 - **The question.** In the [Fable and Opus matchup](llm/README.md#fable-and-opus), Fable leads 25–18 on quality. Opus leads 18–4 on stated choice. A single comment can say both.
-- **The discussion.** [Astra 6.3](llm/README.md#astra-63) is second on the original LLM comparisons. Take out the launch thread and it falls to fifth, with just four comparisons left.
+- **The discussion.** [Astra 6.3](llm/README.md#astra-63) is second on the original LLM comparisons. It stays second without its launch thread, though only 12 of its 36 comparisons remain.
 - **The opponent.** Pi has a stable lead across the harness network. The [direct Pi–OpenCode count](harness/README.md) is 11–10.
 
 ## How it works
@@ -33,12 +33,12 @@ We withheld one discussion at a time, removed its authors’ other comments from
 
 | Selected comparisons | Bradley–Terry | Simple win rate |
 | --- | ---: | ---: |
-| LLMs | 67.4% | 65.8% |
+| LLMs | 67.8% | 65.3% |
 | Harnesses as used | 68.2% | 66.9% |
 | Personal agents | 70.5% | 62.7% |
 | Languages | 61.5% | 61.9% |
 
-Each author and pair split one unit of test weight across their rows. Tied predictions receive half credit. Harness training uses a 180-day half-life here. Withholding each LLM matchup in turn also predicted the majority winner for **29 of 38** pairs with a decisive majority. These checks measure agreement with other selected comments. The advantage over win rate varies by arena.
+Each author and pair split one unit of test weight across their rows. Tied predictions receive half credit. Harness training uses a 180-day half-life here. Withholding each LLM matchup in turn also predicted the majority winner for **30 of 41** pairs with a decisive majority. These checks measure agreement with other selected comments. The advantage over win rate varies by arena.
 
 ## Reproduce
 
