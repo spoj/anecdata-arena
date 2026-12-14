@@ -3,228 +3,337 @@
     "label": "GPT-4o",
     "launch": "2024-05-13",
     "announcement": "https://openai.com/index/hello-gpt-4o/",
-    "launch_thread": 40345775
+    "launch_thread": 40345775,
+    "sub": "OpenAI",
+    "short": "GPT-4o"
   },
   "claude-sonnet-3.5": {
     "label": "Claude 3.5 Sonnet",
     "launch": "2024-06-20",
     "announcement": "https://www.anthropic.com/news/claude-3-5-sonnet",
-    "launch_thread": 40738916
+    "launch_thread": 40738916,
+    "sub": "Anthropic",
+    "short": "3.5 Sonnet"
   },
   "openai-o1": {
     "label": "OpenAI o1",
     "launch": "2024-12-05",
     "announcement": "https://openai.com/index/openai-o1-system-card/",
-    "launch_thread": 42330666
+    "launch_thread": 42330666,
+    "sub": "OpenAI",
+    "short": "o1"
   },
   "deepseek-r1": {
     "label": "DeepSeek R1",
     "launch": "2025-01-20",
     "announcement": "https://github.com/deepseek-ai/DeepSeek-R1",
-    "launch_thread": 42768072
+    "launch_thread": 42768072,
+    "sub": "DeepSeek",
+    "short": "DeepSeek R1"
   },
   "openai-o3-mini": {
     "label": "OpenAI o3-mini",
     "launch": "2025-01-31",
     "announcement": "https://openai.com/index/openai-o3-mini/",
-    "launch_thread": 42890627
+    "launch_thread": 42890627,
+    "sub": "OpenAI",
+    "short": "o3-mini"
   },
   "claude-sonnet-3.7": {
     "label": "Claude 3.7 Sonnet",
     "launch": "2025-02-24",
     "announcement": "https://www.anthropic.com/news/claude-3-7-sonnet",
-    "launch_thread": 43163011
+    "launch_thread": 43163011,
+    "sub": "Anthropic",
+    "short": "3.7 Sonnet"
   },
   "gemini-2.5-pro": {
     "label": "Gemini 2.5 Pro",
     "launch": "2025-03-25",
     "announcement": "https://blog.google/technology/google-deepmind/gemini-model-thinking-updates-march-2025/",
-    "launch_thread": 43473489
+    "launch_thread": 43473489,
+    "sub": "Google DeepMind",
+    "short": "Gemini 2.5 Pro"
   },
   "openai-o3": {
     "label": "OpenAI o3",
     "launch": "2025-04-16",
     "announcement": "https://openai.com/index/introducing-o3-and-o4-mini/",
-    "launch_thread": 43707719
+    "launch_thread": 43707719,
+    "sub": "OpenAI",
+    "short": "o3"
   },
   "claude-opus-4": {
     "label": "Claude Opus 4",
     "launch": "2025-05-22",
     "announcement": "https://www.anthropic.com/news/claude-4",
-    "launch_thread": 44063703
+    "launch_thread": 44063703,
+    "sub": "Anthropic",
+    "short": "Opus 4"
   },
   "claude-sonnet-4": {
     "label": "Claude Sonnet 4",
     "launch": "2025-05-22",
     "announcement": "https://www.anthropic.com/news/claude-4",
-    "launch_thread": 44063703
+    "launch_thread": 44063703,
+    "sub": "Anthropic",
+    "short": "Sonnet 4"
   },
   "qwen3-coder-480b": {
     "label": "Qwen3-Coder 480B",
     "launch": "2025-07-22",
     "announcement": "https://qwenlm.github.io/blog/qwen3-coder/",
-    "launch_thread": 44653072
+    "launch_thread": 44653072,
+    "sub": "Alibaba",
+    "short": "Qwen3-Coder 480B"
   },
   "gpt-5": {
     "label": "GPT-5",
     "launch": "2025-08-07",
     "announcement": "https://openai.com/gpt-5/",
-    "launch_thread": 44826997
+    "launch_thread": 44826997,
+    "sub": "OpenAI",
+    "short": "GPT-5"
   },
   "claude-sonnet-4.5": {
     "label": "Claude Sonnet 4.5",
     "launch": "2025-09-29",
     "announcement": "https://www.anthropic.com/news/claude-sonnet-4-5",
-    "launch_thread": 45415962
+    "launch_thread": 45415962,
+    "sub": "Anthropic",
+    "short": "Sonnet 4.5"
   },
   "gemini-3-pro": {
     "label": "Gemini 3 Pro",
     "launch": "2025-11-18",
     "announcement": "https://blog.google/products/gemini/gemini-3/",
-    "launch_thread": 45967211
+    "launch_thread": 45967211,
+    "sub": "Google DeepMind",
+    "short": "Gemini 3 Pro"
   },
   "claude-opus-4.5": {
     "label": "Claude Opus 4.5",
     "launch": "2025-11-24",
     "announcement": "https://www.anthropic.com/news/claude-opus-4-5",
-    "launch_thread": 46037637
+    "launch_thread": 46037637,
+    "sub": "Anthropic",
+    "short": "Opus 4.5"
   },
   "gpt-5.2": {
     "label": "GPT-5.2",
     "launch": "2025-12-11",
     "announcement": "https://openai.com/index/introducing-gpt-5-2/",
-    "launch_thread": 46234788
+    "launch_thread": 46234788,
+    "sub": "OpenAI",
+    "short": "GPT-5.2"
   },
   "claude-opus-4.6": {
     "label": "Claude Opus 4.6",
     "launch": "2026-02-05",
     "announcement": "https://www.anthropic.com/news/claude-opus-4-6",
-    "launch_thread": 46902223
+    "launch_thread": 46902223,
+    "sub": "Anthropic",
+    "short": "Opus 4.6"
   },
   "gpt-5.4": {
     "label": "GPT-5.4",
     "launch": "2026-03-05",
     "announcement": "https://openai.com/index/introducing-gpt-5-4/",
-    "launch_thread": 47265045
+    "launch_thread": 47265045,
+    "sub": "OpenAI",
+    "short": "GPT-5.4"
   },
   "claude-opus-4.7": {
     "label": "Claude Opus 4.7",
     "launch": "2026-04-16",
     "announcement": "https://www.anthropic.com/news/claude-opus-4-7",
-    "launch_thread": 47793411
+    "launch_thread": 47793411,
+    "sub": "Anthropic",
+    "short": "Opus 4.7"
   },
   "qwen3.6-27b": {
     "label": "Qwen3.6 27B",
     "launch": "2026-04-22",
     "announcement": "https://qwen.ai/blog?id=qwen3.6-27b",
-    "launch_thread": 47863217
+    "launch_thread": 47863217,
+    "sub": "Alibaba",
+    "short": "Qwen3.6 27B"
   },
   "gpt-5.5": {
     "label": "GPT-5.5",
     "launch": "2026-04-23",
     "announcement": "https://openai.com/index/introducing-gpt-5-5/",
-    "launch_thread": 47879092
+    "launch_thread": 47879092,
+    "sub": "OpenAI",
+    "short": "GPT-5.5"
   },
   "claude-opus-4.8": {
     "label": "Claude Opus 4.8",
     "launch": "2026-05-28",
     "announcement": "https://www.anthropic.com/news/claude-opus-4-8",
-    "launch_thread": 48311647
+    "launch_thread": 48311647,
+    "sub": "Anthropic",
+    "short": "Opus 4.8"
   },
   "claude-fable-5": {
     "label": "Claude Fable 5",
     "launch": "2026-06-09",
     "announcement": "https://www.anthropic.com/news/claude-fable-5-mythos-5",
-    "launch_thread": 48463808
+    "launch_thread": 48463808,
+    "sub": "Anthropic",
+    "short": "Fable 5"
   },
   "gpt-5.6-sol": {
     "label": "GPT-5.6 Sol",
     "launch": "2026-07-09",
     "announcement": "https://openai.com/index/gpt-5-6/",
-    "launch_thread": 48849066
+    "launch_thread": 48849066,
+    "sub": "OpenAI",
+    "short": "GPT-5.6 Sol"
   },
   "claude-opus-5": {
     "label": "Claude Opus 5",
     "launch": "2026-07-24",
     "announcement": "https://www.anthropic.com/news/claude-opus-5",
-    "launch_thread": 49038433
+    "launch_thread": 49038433,
+    "sub": "Anthropic",
+    "short": "Opus 5"
   },
   "qwen3.8-27b": {
     "label": "Qwen3.8 27B",
     "launch": "2026-08-14",
     "announcement": "https://huggingface.co/Qwen/Qwen3.8-27B-FP8",
-    "launch_thread": 49299605
+    "launch_thread": 49299605,
+    "sub": "Alibaba",
+    "short": "Qwen3.8 27B"
   },
   "gpt-6-astra": {
     "label": "GPT-6 Astra",
     "launch": "2026-09-03",
     "announcement": "https://openai.com/index/gpt-6-astra/",
-    "launch_thread": 49554643
+    "launch_thread": 49554643,
+    "sub": "OpenAI",
+    "short": "GPT-6 Astra"
   },
   "claude-opus-5.5": {
     "label": "Claude Opus 5.5",
     "launch": "2026-09-22",
     "announcement": "https://www.anthropic.com/claude-opus-5-5",
-    "launch_thread": 49803892
+    "launch_thread": 49803892,
+    "short": "Opus 5.5",
+    "sub": "Anthropic",
+    "price_output": 20.0,
+    "verbosity_mult": 1.2,
+    "speed_tps": 83.0
   },
   "gpt-6-luna": {
     "label": "GPT-6 Luna",
     "launch": "2026-09-22",
     "announcement": "https://openai.com/index/introducing-gpt-6-sol-and-luna/",
-    "launch_thread": 49805509
+    "launch_thread": 49805509,
+    "short": "6 Luna",
+    "sub": "OpenAI",
+    "price_output": 0.5,
+    "verbosity_mult": 0.95,
+    "speed_tps": 92.0
   },
   "claude-sonnet-5.5": {
     "label": "Claude Sonnet 5.5",
     "launch": "2026-09-28",
     "announcement": "https://www.anthropic.com/claude-sonnet-5-5",
-    "launch_thread": 49881850
+    "launch_thread": 49881850,
+    "short": "Sonnet 5.5",
+    "sub": "Anthropic",
+    "price_output": 10.0,
+    "verbosity_mult": 1.0,
+    "speed_tps": 107.0
   },
   "deepseek-v4.1-flash-1017": {
     "label": "DeepSeek-V4.1-Flash",
     "launch": "2026-10-17",
     "announcement": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
-    "launch_thread": 50129045
+    "launch_thread": 50129045,
+    "short": "DS V4.1F",
+    "sub": "DeepSeek",
+    "price_output": 1.2,
+    "verbosity_mult": 1.0,
+    "speed_tps": 137.0
   },
   "gemini-4-carbon": {
     "label": "Gemini 4 Carbon",
     "launch": "2026-10-28",
     "announcement": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
-    "launch_thread": 50276792
+    "launch_thread": 50276792,
+    "short": "Carbon",
+    "sub": "Google DeepMind",
+    "price_output": 20.0,
+    "verbosity_mult": 1.7,
+    "speed_tps": 38.0
   },
   "claude-fable-5.2": {
     "label": "Claude Fable 5.2",
     "launch": "2026-11-09",
     "announcement": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
-    "launch_thread": 50429906
+    "launch_thread": 50429906,
+    "short": "Fable 5.2",
+    "sub": "Anthropic",
+    "price_output": 40.0,
+    "verbosity_mult": 1.85,
+    "speed_tps": 95.0
   },
   "gemini-4-hydrogen": {
     "label": "Gemini 4 Hydrogen",
     "launch": "2026-11-12",
     "announcement": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/",
-    "launch_thread": 50471431
+    "launch_thread": 50471431,
+    "short": "Hydrogen",
+    "sub": "Google DeepMind",
+    "price_output": 7.5,
+    "verbosity_mult": 0.9,
+    "speed_tps": 150.0
   },
   "gpt-6.2-astra": {
     "label": "GPT-6.2 Astra",
     "launch": "2026-11-17",
     "announcement": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
-    "launch_thread": 50535230
+    "launch_thread": 50535230,
+    "short": "6.2 Astra",
+    "sub": "OpenAI",
+    "price_output": 40.0,
+    "verbosity_mult": 1.55,
+    "speed_tps": 44.0
   },
   "gpt-6.2-sol": {
     "label": "GPT-6.2 Sol",
     "launch": "2026-11-17",
     "announcement": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
-    "launch_thread": 50535230
+    "launch_thread": 50535230,
+    "short": "6.2 Sol",
+    "sub": "OpenAI",
+    "price_output": 10.0,
+    "verbosity_mult": 1.15,
+    "speed_tps": 60.0
   },
   "gemini-4-neon": {
     "label": "Gemini 4 Neon",
     "launch": "2026-11-18",
     "announcement": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
-    "launch_thread": 50552424
+    "launch_thread": 50552424,
+    "short": "Neon",
+    "sub": "Google DeepMind",
+    "price_output": 15.0,
+    "verbosity_mult": 1.05,
+    "speed_tps": 108.0
   },
   "gpt-6.3-astra": {
     "label": "GPT-6.3 Astra",
     "launch": "2026-12-11",
     "announcement": "https://openai.com/index/introducing-gpt-6-3-astra/",
-    "launch_thread": 50857431
+    "launch_thread": 50857431,
+    "short": "6.3 Astra",
+    "sub": "OpenAI",
+    "price_output": 40.0,
+    "verbosity_mult": 1.55,
+    "speed_tps": 55.0
   }
 }
