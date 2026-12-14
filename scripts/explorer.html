@@ -35,6 +35,10 @@
       <div class="intro" aria-live="polite" aria-atomic="true">
         <h2 id="headline"></h2>
         <p id="question"></p>
+        <div id="ranking-links" hidden>
+          <button type="button" id="jump-time" class="text-button">Progress over time ↓</button>
+          <button type="button" id="jump-evidence" class="text-button">Read comments ↓</button>
+        </div>
       </div>
       <table aria-describedby="key">
         <thead>
@@ -58,9 +62,9 @@
         </details>
       </div>
     </section>
-    <section id="timeline" hidden aria-labelledby="progress-title">
+    <section id="timeline" tabindex="-1" hidden aria-labelledby="progress-title">
       <div class="section-title">
-        <h2 id="progress-title">Quality by release</h2>
+        <h2 id="progress-title">Progress over time</h2>
         <button class="text-button" type="button" id="jump-comments">Read comments ↓</button>
       </div>
       <div class="base-row">
@@ -71,6 +75,26 @@
       <div id="plot" role="group" aria-label="Filter models by release quarter"></div>
       <p id="latest"></p>
       <p class="caption" id="plot-caption"></p>
+      <section id="releases" hidden tabindex="-1" aria-labelledby="release-title">
+        <div class="section-title">
+          <h2 id="release-title"></h2>
+          <button type="button" class="text-button" id="all-releases">Close</button>
+          <button type="button" class="text-button" id="change-base">Change baseline ↑</button>
+        </div>
+        <p id="release-note" class="caption"></p>
+        <table class="release-table" aria-describedby="release-note">
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col" class="wide">Authors</th>
+              <th scope="col" class="band-col wide">Middle 95% of estimates</th>
+              <th scope="col">Elo gap</th>
+              <th scope="col">Direct<br><span class="wl">W · L · T</span></th>
+            </tr>
+          </thead>
+          <tbody id="release-rows"></tbody>
+        </table>
+      </section>
       <section id="coverage" aria-labelledby="coverage-heading">
         <h2 id="coverage-heading">Direct comparisons by release gap</h2>
         <p id="coverage-note"></p>
@@ -88,26 +112,6 @@
           <tbody id="gap-rows"></tbody>
         </table>
         <p class="caption">“Pairs seen” counts matchups with a direct comment out of all possible pairs in each group. We specifically searched for comparisons across generations. Select a gap to read the comments.</p>
-      </section>
-      <section id="releases" tabindex="-1" aria-labelledby="release-title">
-        <div class="section-title">
-          <h2 id="release-title"></h2>
-          <button type="button" class="text-button" id="all-releases">Show all</button>
-          <button type="button" class="text-button" id="change-base">Change baseline ↑</button>
-        </div>
-        <p id="release-note" class="caption"></p>
-        <table class="release-table" aria-describedby="release-note">
-          <thead>
-            <tr>
-              <th scope="col">Model</th>
-              <th scope="col" class="wide">Authors</th>
-              <th scope="col" class="band-col wide">Middle 95% of estimates</th>
-              <th scope="col">Elo gap</th>
-              <th scope="col">Direct<br><span class="wl">W · L · T</span></th>
-            </tr>
-          </thead>
-          <tbody id="release-rows"></tbody>
-        </table>
       </section>
       <details id="history-method">
         <summary>How to read the estimates</summary>
