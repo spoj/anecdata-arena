@@ -61,6 +61,7 @@ function hnLink(id, label) {
 // Use the selected question both for the ranking's evidence and the direct tally.
 // A missing or mixed judgment never inherits the original comparison's result.
 function viewPairs(arena, key) {
+  if (arena === "llm" && key === "history") return historyPairs;
   const pairs = DATA[arena].pairs;
   if (key === "all" || key === "adjusted") return pairs;
   if (arena !== "llm") return pairs.filter(r => r.tag === key);
@@ -74,27 +75,46 @@ function viewPairs(arena, key) {
   return active;
 }
 
+// The current quality subset reuses both the judgments and the full source text.
+Object.assign(DATA.llm.history.context, DATA.llm.context);
+const historyPairs = historicalPairs();
+const isHistory = () => state.arena === "llm" && state.key === "history";
+const validGap = value => value === "long" || DATA.llm.history.stats.gaps.some(b => String(b.start) === value);
+const gapBand = () => state.gap === "long" ? {start:90, end:null} :
+  DATA.llm.history.stats.gaps.find(b => String(b.start) === state.gap);
+
 function readRoute() {
-  const [category, requested, a, b] = window.location.hash.slice(1).split("/");
+  const [category, requested, a, b, gapId] = window.location.hash.slice(1).split("/");
   const arena = Object.hasOwn(DATA, category) ? category : start;
-  const group = DATA[arena];
-  const key = Object.hasOwn(group.views, requested) ? requested : Object.keys(group.views)[0];
-  const first = group.entities.includes(a) ? a : "";
-  const second = first && a !== b && group.entities.includes(b) ? b : "";
-  return {arena, key, first, second, page: 0, search: ""};
+  const data = DATA[arena];
+  const past = arena === "llm" && requested === "history";
+  const key = past || Object.hasOwn(data.views, requested) ? requested : Object.keys(data.views)[0];
+  const entities = past ? data.history.entities : data.entities;
+  const first = entities.includes(a) ? a : "";
+  const second = first && a !== b && entities.includes(b) ? b : "";
+  const base = past && a === "base" && entities.includes(b) ? b : (past && second) || "gpt-4o";
+  const candidate = a === "gap" ? b : gapId;
+  const gap = past && validGap(candidate) ? candidate : "";
+  return {arena, key, first, second, page: 0, search: "", gap, base, quarter: ""};
 }
 
 let state = readRoute();
-const group = () => DATA[state.arena];
+const group = () => isHistory() ? DATA.llm.history : DATA[state.arena];
 const current = () => group().views[state.key];
 const short = id => escapeHTML(group().meta[id].short);
 const label = id => escapeHTML(group().meta[id].label);
 
 function saveRoute() {
   const parts = [state.arena];
-  if (state.first || state.key !== Object.keys(group().views)[0]) parts.push(state.key);
-  if (state.first) parts.push(state.first);
-  if (state.second) parts.push(state.second);
+  if (isHistory() || state.first || state.key !== Object.keys(group().views)[0]) parts.push(state.key);
+  if (state.first) {
+    parts.push(state.first);
+    if (state.second || state.gap) parts.push(state.second);
+    if (state.gap) parts.push(state.gap);
+  } else if (isHistory()) {
+    if (state.gap) parts.push("gap", state.gap);
+    else if (state.base !== "gpt-4o") parts.push("base", state.base);
+  }
   try {
     history.replaceState(null, "", "#" + parts.join("/"));
   } catch {
@@ -164,6 +184,14 @@ function methodText(fit) {
 }
 
 function renderRanking() {
+  el("ranking").hidden = isHistory();
+  el("timeline").hidden = !isHistory();
+  el("gap-filter").hidden = !isHistory();
+  el("top").textContent = isHistory() ? "↑ Timeline" : "↑ Rankings";
+  for (const button of el("views").querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.view === state.key));
+  }
+  if (isHistory()) return renderHistory();
   const fit = current();
   const stats = fit.sample_counts;
   const first = fit.leaderboard.find(row => row.rank === 1);
@@ -188,9 +216,6 @@ function renderRanking() {
   const source = partial ? "those resamples" : count(fit.bootstrap_kept, "resample");
   el("key").textContent = `Ranges show the middle 95% of ranks across ${source}. Select a name to read comments.`;
   el("method").innerHTML = methodText(fit);
-  for (const button of el("views").querySelectorAll("button")) {
-    button.setAttribute("aria-pressed", String(button.dataset.view === state.key));
-  }
 }
 
 function renderFilters() {
@@ -207,7 +232,9 @@ function renderFilters() {
 }
 
 function selectedPairs() {
+  const band = isHistory() && gapBand();
   return viewPairs(state.arena, state.key).filter(r =>
+    inBand(r.gap, band) &&
     (!state.first || r.a === state.first || r.b === state.first) &&
     (!state.second || r.a === state.second || r.b === state.second)
   );
@@ -215,11 +242,19 @@ function selectedPairs() {
 
 function matchup(pairs) {
   if (!state.first) return "";
+  if (isHistory() && state.gap && !pairs.length) {
+    return "<p>No direct comparisons in this release gap. Try Any gap.</p>";
+  }
   if (!pairs.length) {
     if (state.second) {
       return `<p>No direct comparisons between ${short(state.first)} and ${short(state.second)} in this view.</p>`;
     }
     return `<p>No comparisons for ${short(state.first)} in this view.</p>`;
+  }
+  if (!state.second && isHistory()) {
+    const people = new Set(pairs.map(p => p.au.toLowerCase())).size;
+    const date = shownDate(group().meta[state.first].launch);
+    return `<p><strong>${label(state.first)}</strong> · ${date} · ${count(pairs.length, "comparison")} by ${count(people,"author")}</p>`;
   }
   if (!state.second) {
     const fit = current();
@@ -260,7 +295,7 @@ function commentGroups(pairs) {
     const r = rows[0];
     const text = [r.au, r.u, r.st, group().context?.[r.u]];
     for (const p of rows) {
-      text.push(p.q, group().meta[p.a].label, group().meta[p.b].label);
+      text.push(p.q, p.note, group().meta[p.a].label, group().meta[p.b].label);
     }
     return text.join(" ").toLowerCase().includes(term);
   }).sort(([a], [b]) => b.d.localeCompare(a.d) || b.u.localeCompare(a.u));
@@ -271,7 +306,9 @@ function verdict(r) {
     r.y === 1 ? `${short(r.a)} over ${short(r.b)}` : `${short(r.b)} over ${short(r.a)}`;
   const parts = [];
   const primary = r.y === .5 ? "tie" : r.y === 1 ? r.a : r.b;
-  if (r.judgments) {
+  if (isHistory()) {
+    parts.push(r.gap === 0 ? "Same release day" : count(r.gap, "day") + " apart");
+  } else if (r.judgments) {
     for (const key of ["quality", "preference", "speed", "cost"]) {
       const answer = r.judgments[key];
       if (answer == null) continue;
@@ -297,6 +334,7 @@ function commentCard(rows) {
     `<details class="full"><summary>Full comment</summary><p>${escapeHTML(full)}</p></details>` : "";
   return `<article>
     ${rows.map(verdict).join("")}
+    ${[...new Set(rows.map(p => p.note).filter(Boolean))].map(note => `<p class="reading">${escapeHTML(note)}</p>`).join("")}
     ${quotes.map(q => `<blockquote>${escapeHTML(q)}</blockquote>`).join("")}
     ${expand}
     <p class="source">${escapeHTML(r.au)} · <time>${escapeHTML(r.d)}</time> · ${hnLink(item, (r.st || "Hacker News") + " ↗")}</p>
@@ -309,16 +347,18 @@ function renderEvidence() {
   const pages = Math.max(1, Math.ceil(groups.length / pageSize));
   state.page = Math.max(0, Math.min(pages - 1, state.page));
   const startAt = state.page * pageSize;
-  el("matchup").innerHTML = matchup(pairs);
+  el("matchup").innerHTML = matchup(pairs) + (isHistory() ? historyPairText() : "");
+  const matches = isHistory() ? groups.reduce((total, group) => total + group.length, 0) : 0;
+  const prefix = matches > groups.length ? count(matches, "comparison") + " in " : "";
   el("found").textContent = !pairs.length ? "" : groups.length ?
-    count(groups.length, "comment") + (state.search.trim() ? " matching your search" : " · newest first") :
+    prefix + count(groups.length, "comment") + (state.search.trim() ? " matching your search" : " · newest first") :
     "No comments match your search.";
   el("comments").innerHTML = groups.slice(startAt, startAt + pageSize).map(commentCard).join("");
   el("pager").hidden = pages === 1;
   el("prev").disabled = state.page === 0;
   el("next").disabled = state.page === pages - 1;
   el("page").textContent = `${state.page + 1} of ${pages}`;
-  el("clear").disabled = !state.first && !state.search;
+  el("clear").disabled = !state.first && !state.search && !state.gap;
 }
 
 function showComments() {
@@ -329,11 +369,16 @@ function showComments() {
 function selectPair(first = "", second = "") {
   state.first = first;
   state.second = first && second !== first ? second : "";
+  if (isHistory() && state.second && state.second !== state.base) {
+    state.base = el("baseline").value = state.second;
+    renderPlot();
+    renderReleases();
+  }
   state.page = 0;
   state.search = "";
   saveRoute();
   renderFilters();
-  el("leaders").innerHTML = rankingRows(current());
+  if (!isHistory()) el("leaders").innerHTML = rankingRows(current());
   renderEvidence();
 }
 
@@ -343,9 +388,10 @@ function renderArena() {
     if (tab.dataset.arena === state.arena) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
   }
-  el("views").innerHTML = Object.keys(data.views).map(key =>
-    `<button type="button" data-view="${key}">${views[state.arena][key][0]}</button>`
-  ).join("");
+  const buttons = Object.keys(DATA[state.arena].views).map(key =>
+    `<button type="button" data-view="${key}">${views[state.arena][key][0]}</button>`);
+  if (state.arena === "llm") buttons.push('<button type="button" data-view="history">History</button>');
+  el("views").innerHTML = buttons.join("");
   const [from, through] = data.window.map(day => new Date(day + "T00:00:00Z"));
   const month = date => date.toLocaleString("en-US", {month: "short", timeZone: "UTC"});
   const sameYear = from.getUTCFullYear() === through.getUTCFullYear();
@@ -355,6 +401,7 @@ function renderArena() {
     throughLabel : fromLabel + "–" + throughLabel);
   el("window").textContent = "Hacker News · " + data.window.join(" to ");
   el("report").href = `https://github.com/spoj/anecdata-arena/tree/main/${state.arena}`;
+  if (isHistory()) el("report").href += "/history";
   el("how").open = false;
   renderRanking();
   renderFilters();
@@ -363,7 +410,20 @@ function renderArena() {
 
 el("views").addEventListener("click", event => {
   const key = event.target.dataset.view;
-  if (!Object.hasOwn(group().views, key) || key === state.key) return;
+  const past = state.arena === "llm" && key === "history";
+  if ((!past && !Object.hasOwn(DATA[state.arena].views, key)) || key === state.key) return;
+  if (past || isHistory()) {
+    state.key = key;
+    state.page = 0;
+    state.gap = state.quarter = state.search = "";
+    if (!group().entities.includes(state.first)) state.first = state.second = "";
+    if (!group().entities.includes(state.second)) state.second = "";
+    if (state.second && past) state.base = state.second;
+    saveRoute();
+    renderArena();
+    window.scrollTo(0, 0);
+    return;
+  }
   const reading = el("evidence").getBoundingClientRect().top <= el("toolbar").offsetHeight + 40;
   state.key = key;
   state.page = 0;
@@ -386,6 +446,7 @@ el("search").addEventListener("input", event => {
   renderEvidence();
 });
 el("clear").addEventListener("click", () => {
+  state.gap = el("gap").value = "";
   selectPair();
   el("first").focus();
 });
@@ -400,11 +461,54 @@ for (const [id, delta] of [["prev", -1], ["next", 1]]) {
     showComments();
   });
 }
+el("jump-comments").addEventListener("click", showComments);
+el("baseline").addEventListener("change", e => {
+  state.base = e.target.value;
+  state.gap = el("gap").value = "";
+  selectPair();
+  renderPlot();
+  renderReleases();
+});
+el("coverage").addEventListener("click", e => {
+  if (!validGap(e.target.dataset.gap)) return;
+  state.gap = el("gap").value = e.target.dataset.gap;
+  selectPair();
+  showComments();
+});
+el("gap").addEventListener("change", e => {
+  state.gap = e.target.value;
+  state.page = 0;
+  saveRoute();
+  renderEvidence();
+});
+el("release-rows").addEventListener("click", e => {
+  const id = e.target.dataset.model;
+  if (!group().entities.includes(id)) return;
+  state.gap = el("gap").value = "";
+  selectPair(id, state.base);
+  showComments();
+});
+function showReleases(quarter) {
+  state.quarter = quarter;
+  renderPlot();
+  renderReleases();
+  el("releases").focus({preventScroll:true});
+  el("releases").scrollIntoView({block:"start"});
+}
+el("plot").addEventListener("click", e => {
+  const q = e.target.dataset.quarter || e.target.parentElement?.dataset.quarter;
+  if (q) showReleases(q === state.quarter ? "" : q);
+});
+el("all-releases").addEventListener("click", () => showReleases(""));
+el("change-base").addEventListener("click", () => {
+  window.scrollTo(0, 0);
+  el("baseline").focus({preventScroll:true});
+});
 window.addEventListener("hashchange", () => {
   state = readRoute();
   renderArena();
-  if (state.first) showComments();
+  if (state.first || state.gap) showComments();
   else window.scrollTo(0, 0);
 });
 renderArena();
-if (state.first) showComments();
+if (state.first || state.gap) showComments();

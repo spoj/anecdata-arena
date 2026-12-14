@@ -50,7 +50,7 @@ function loadPage(route) {
     const button = buttons.find(b => b.dataset.view === key);
     assert.ok(button, "missing view " + key);
     ids.views.fire("click", button);
-    assert.equal(ids.views.querySelector(), button);
+    assert.equal(ids.views.querySelector().dataset.view, key);
   };
   const select = (id, value) => ids[id].fire("change", {value});
   return {ids, document, window, api, go, choose, select, payload};
@@ -64,33 +64,38 @@ const matchups = {tested: 0, no_direct_evidence: 0};
 for (const [name, arena] of Object.entries(DATA)) {
   assert.equal(loadPage(name).payload, page.payload);
   go("#" + name);
-  for (const [key, fit] of Object.entries(arena.views)) {
+  const views = {...arena.views};
+  if (arena.history) views.history = arena.history.stats;
+  for (const [key, fit] of Object.entries(views)) {
     choose(key);
+    const past = key === "history";
+    const entities = past ? arena.history.entities : arena.entities;
     const rows = viewPairs(name, key);
     const groups = api.commentGroups(rows);
     const size = fit.sample_counts;
     assert.equal(rows.length, size.raw_quotes);
     assert.equal(groups.length, size.comments);
     assert.equal(new Set(rows.map(r => r.gid)).size, size.net_votes);
-    assert.equal((ids.leaders.innerHTML.match(/<tr /g) || []).length,
-                 fit.leaderboard.filter(r => r.rank != null).length);
-    assert.ok(!ids.leaders.innerHTML.match(/NaN|undefined/));
-    assert.ok(ids.headline.innerHTML.includes(fit.bootstrap_kept ? "%" : "Too few"));
-    if (fit.bootstrap_kept < fit.bootstrap_B) {
+    const table = ids[past ? "release-rows" : "leaders"].innerHTML;
+    assert.equal((table.match(/<tr /g) || []).length, fit.leaderboard.filter(r => r.rank != null).length);
+    assert.doesNotMatch(table, /NaN|undefined/);
+    if (!past) assert.ok(ids.headline.innerHTML.includes(fit.bootstrap_kept ? "%" : "Too few"));
+    if (!past && fit.bootstrap_kept < fit.bootstrap_B) {
       assert.ok(ids.question.textContent.includes(fit.bootstrap_kept.toLocaleString("en-US")));
       assert.ok(ids.question.textContent.includes(fit.bootstrap_B.toLocaleString("en-US")));
     }
     for (const row of fit.leaderboard) {
       const selected = rows.filter(r => [r.a, r.b].includes(row.id));
       assert.equal(selected.length, row.raw_n);
-      assert.equal(ids.leaders.innerHTML.includes('data-id="' + row.id + '"'), row.rank != null);
+      assert.equal(table.includes((past ? 'data-model="' : 'data-id="') + row.id + '"'), row.rank != null);
     }
     assert.ok(!groups.map(api.commentCard).join("").match(/<script\b|<img\b/i));
     // Test both orders. Changing the order may change the labels on the
     // tally, but should never change the winner or the source comments.
-    for (const a of arena.entities) {
-      ids.leaders.fire("click", {dataset: {id: a}});
-      for (const b of arena.entities) {
+    for (const a of entities) {
+      if (past) select("first", a);
+      else ids.leaders.fire("click", {dataset: {id: a}});
+      for (const b of entities) {
         if (a === b) continue;
         select("second", b);
         const direct = rows.filter(r => (r.a === a && r.b === b) || (r.a === b && r.b === a));
@@ -99,6 +104,17 @@ for (const [name, arena] of Object.entries(DATA)) {
           matchups.no_direct_evidence++;
           assert.match(ids.matchup.innerHTML, /No direct comparisons/);
           assert.equal(ids.comments.innerHTML, "");
+          if (past) {
+            const links = [...ids.matchup.innerHTML.matchAll(/href="#llm\/history\/([^/"]+)\/([^/"]+)"/g)];
+            assert.ok(links.length >= 2);
+            let current = a;
+            for (const [, from, to] of links) {
+              assert.equal(from, current);
+              assert.ok(rows.some(r => (r.a === from && r.b === to) || (r.b === from && r.a === to)));
+              current = to;
+            }
+            assert.equal(current, b);
+          }
           continue;
         }
         const tally = [...ids.matchup.innerHTML.matchAll(/<strong>(\d+)<\/strong>/g)].map(m => +m[1]);
@@ -114,6 +130,44 @@ for (const [name, arena] of Object.entries(DATA)) {
     checked[name + "/" + key] = rows.length;
   }
 }
+
+// Every gap filter and baseline must use the same quality sample as the graph.
+go("#llm/history");
+const h = DATA.llm.history, pastRows = viewPairs("llm", "history");
+assert.equal(h.pairs.length + viewPairs("llm", "quality").length, pastRows.length);
+assert.equal(ids.ranking.hidden, true);
+assert.equal(ids.timeline.hidden, false);
+assert.equal(ids.baseline.value, "gpt-4o");
+assert.equal(ids.plot.innerHTML.match(/class="point/g).length, h.entities.length);
+for (const band of h.stats.gaps) {
+  ids.coverage.fire("click", {dataset: {gap: String(band.start)}});
+  const rows = api.selectedPairs();
+  assert.equal(rows.length, band.comparisons);
+  assert.equal(new Set(rows.map(r => [r.a, r.b].sort().join("/"))).size, band.observed);
+  assert.equal(rows.filter(r => r.y === .5).length, band.ties);
+  if (band.start) {
+    const newer = rows.filter(r => r.y !== .5 && (h.meta[r.a].launch > h.meta[r.b].launch) === (r.y === 1));
+    assert.equal(newer.length, band.newer);
+    assert.equal(rows.length - band.ties - newer.length, band.older);
+  }
+}
+go("#llm/history/gap/long");
+assert.equal(api.selectedPairs().length, pastRows.filter(r => r.gap >= 90).length);
+ids.clear.fire("click");
+assert.equal(api.selectedPairs().length, pastRows.length);
+select("baseline", "claude-opus-4.5");
+assert.equal(window.location.hash, "#llm/history/base/claude-opus-4.5");
+ids.plot.fire("click", {dataset: {quarter: "Q1 2025"}});
+assert.match(ids["release-rows"].innerHTML, /deepseek-r1/);
+assert.doesNotMatch(ids["release-rows"].innerHTML, /gpt-4o/);
+ids["release-rows"].fire("click", {dataset: {model: "deepseek-r1"}});
+assert.equal(window.location.hash, "#llm/history/deepseek-r1/claude-opus-4.5");
+ids["all-releases"].fire("click");
+assert.equal(ids["release-rows"].innerHTML.match(/<tr /g).length, h.entities.length);
+choose("quality");
+assert.equal(ids.timeline.hidden, true);
+assert.equal(ids.first.value, "");
+assert.equal(api.selectedPairs().length, DATA.llm.views.quality.sample_counts.raw_quotes);
 
 // A comparison with different winners for quality and choice.
 go("#llm");
@@ -180,6 +234,8 @@ for (const name of Object.keys(DATA)) {
     betas[name + "/" + key] = scores(name, key, lam, name === "harness" ? 180 : "inf");
   }
 }
+const historyMatrix = solvers.buildWinMatrixJS(canonical(pastRows), h.entities, "inf");
+betas["llm/history"] = solvers.fitBTJS(historyMatrix.W, .05).beta;
 betas["personal/all_90"] = scores("personal", "all", .02, 90);
 const adjusted = solvers.fitHarnessJointJS(
   canonical(viewPairs("harness", "adjusted")), DATA.harness.entities,

@@ -58,10 +58,70 @@
         </details>
       </div>
     </section>
+    <section id="timeline" hidden aria-labelledby="progress-title">
+      <div class="section-title">
+        <h2 id="progress-title">Quality by release</h2>
+        <button class="text-button" type="button" id="jump-comments">Read comments ↓</button>
+      </div>
+      <div class="base-row">
+        <label for="baseline">Compare with</label>
+        <select id="baseline"></select>
+      </div>
+      <p class="caption" id="chart-key"></p>
+      <div id="plot" role="group" aria-label="Filter models by release quarter"></div>
+      <p id="latest"></p>
+      <p class="caption" id="plot-caption"></p>
+      <section id="coverage" aria-labelledby="coverage-heading">
+        <h2 id="coverage-heading">Direct comparisons by release gap</h2>
+        <p id="coverage-note"></p>
+        <table id="gap-table" aria-label="Direct comparisons by release gap">
+          <thead>
+            <tr>
+              <th scope="col">Release gap</th>
+              <th scope="col">Pairs seen</th>
+              <th scope="col"><span class="wide">Comparisons</span><span class="narrow">Count</span></th>
+              <th scope="col">Newer<span class="wide"> won</span></th>
+              <th scope="col">Older<span class="wide"> won</span></th>
+              <th scope="col">Ties</th>
+            </tr>
+          </thead>
+          <tbody id="gap-rows"></tbody>
+        </table>
+        <p class="caption">“Pairs seen” counts matchups with a direct comment out of all possible pairs in each group. We specifically searched for comparisons across generations. Select a gap to read the comments.</p>
+      </section>
+      <section id="releases" tabindex="-1" aria-labelledby="release-title">
+        <div class="section-title">
+          <h2 id="release-title"></h2>
+          <button type="button" class="text-button" id="all-releases">Show all</button>
+          <button type="button" class="text-button" id="change-base">Change baseline ↑</button>
+        </div>
+        <p id="release-note" class="caption"></p>
+        <table class="release-table" aria-describedby="release-note">
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col" class="wide">Authors</th>
+              <th scope="col" class="band-col wide">Middle 95% of estimates</th>
+              <th scope="col">Elo gap</th>
+              <th scope="col">Direct<br><span class="wl">W · L · T</span></th>
+            </tr>
+          </thead>
+          <tbody id="release-rows"></tbody>
+        </table>
+      </section>
+      <details id="history-method">
+        <summary>How to read the estimates</summary>
+        <div id="history-explanation"></div>
+      </details>
+    </section>
     <section id="evidence" tabindex="-1" aria-labelledby="comments-title">
       <div class="section-title">
         <h2 id="comments-title">Read the comparisons</h2>
         <button type="button" class="text-button" id="top">↑ Rankings</button>
+      </div>
+      <div id="gap-filter" hidden>
+        <label for="gap">Release gap</label>
+        <select id="gap"></select>
       </div>
       <div class="filters">
         <select id="first" aria-label="First contender"></select>
@@ -87,6 +147,7 @@
 </div>
 <script id="arena-data" type="application/json">@@DATA@@</script>
 <script>
+@@HISTORY@@
 @@SCRIPT@@
 </script>
 </body>
