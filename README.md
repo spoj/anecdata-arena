@@ -2,7 +2,7 @@
 
 [Open the explorer](https://spoj.github.io/anecdata-arena/) to see how people on Hacker News compare the tools they use. Pick a name, then an opponent, to read the comments behind a matchup.
 
-The December 14, 2026 snapshot contains **1,568 comparisons**. The results describe a selected set of comments. People decide what to try and what to write about, and an editor selects and interprets each comparison.
+The December 14, 2026 snapshot contains **2,051 comparisons**. The four reports below cover 1,568. [LLM history](https://spoj.github.io/anecdata-arena/llm/#llm/history) adds 483 and follows 38 models back to the ones people used in January 2025. People decide what to try and what to write about, and an editor selects and interprets each comparison.
 
 | Report | Comparisons | Authors | Threads | Leader | Rank range | Finished first |
 | --- | ---: | ---: | ---: | --- | ---: | ---: |
@@ -15,6 +15,7 @@ The December 14, 2026 snapshot contains **1,568 comparisons**. The results descr
 
 ## What changes the answer?
 
+- **The release dates.** We found a direct comparison for 79% of pairs released less than 90 days apart and 14% of pairs released further apart. [History](llm/history/README.md) shows when an estimate relies entirely on shared opponents.
 - **The question.** In the [Fable and Opus matchup](llm/README.md#fable-and-opus), Fable leads 26–18 on quality. Opus leads 18–4 on stated choice. A single comment can say both.
 - **The discussion.** [Astra 6.3](llm/README.md#astra-63) is second on the original LLM comparisons. Its launch thread supplies 25 of 40 comparisons. Astra stays second when we remove that thread.
 - **The opponent.** Pi has a stable lead across the harness network. The [direct Pi–OpenCode count](harness/README.md) is 11–10.

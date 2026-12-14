@@ -18,3 +18,5 @@ For example, [HN 50787676](https://news.ycombinator.com/item?id=50787676) credit
 When adding a pair, use a new `pair_id` in both files. Keep one primary `outcome` for All, with 1 for model A, 0 for model B and 0.5 for an explicit tie. New rows can omit the historical `axis`. The build rejects duplicate IDs, missing judgment rows, incomplete fields and winners outside the pair.
 
 These are editorial readings of selected comments. The initial pass had access to the original labels. Quote verification checks the source text and cannot establish agreement between readers. For an agreement check, have another reader label a sample from the archive without seeing the verdicts. Include rejected candidates when auditing selection.
+
+The [History view](../history/README.md) reuses every clear quality judgment here. Keep comparisons that involve an earlier model in the [historical supplement](../history/comparisons.jsonl), with the [source comment](../history/evidence.jsonl) and [release metadata](../history/models.json). The two-pair limit applies across both collections.

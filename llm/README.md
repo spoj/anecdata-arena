@@ -4,6 +4,8 @@
 
 **Gemini 4 Neon leads across the original comparisons and on stated choice. GPT-6.3 Astra leads on quality.** Astra stays first on quality when we remove any one discussion.
 
+**[History](https://spoj.github.io/anecdata-arena/llm/#llm/history)** tracks 38 models across 864 quality comparisons since January 2025. Pick a baseline, select a quarter, or [read the 190 comparisons between releases at least 90 days apart](https://spoj.github.io/anecdata-arena/llm/#llm/history/gap/long). The [historical estimates](history/README.md) use a separate fit and leave the five current views unchanged.
+
 The December 14, 2026 snapshot covers 404 comments from 339 authors in 129 threads, starting September 23. The [All view](https://spoj.github.io/anecdata-arena/llm/#llm) counts 507 comparisons, which yield 499 author-pair votes. Its verdicts mix reasons. The four narrower views each ask one question of the same comments.
 
 | View | Comparisons | Authors | Leader | Leader’s range | First | Usable resamples |

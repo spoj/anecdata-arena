@@ -164,9 +164,11 @@ def indep_bt_bfgs(W: np.ndarray, lam: float) -> np.ndarray:
 
 def scipy_difference(
     arena: str, pairs: list[dict[str, Any]], fit_blk: dict[str, Any], lam: float, hl: float | None,
+    entities: list[str] | None = None,
 ) -> float:
     """Reconstruct the win matrix from raw rows without the production functions."""
-    entities = ARENA_SPECS[arena]["entities"]
+    if entities is None:
+        entities = ARENA_SPECS[arena]["entities"]
     M = len(entities)
     idx_map = {e: i for i, e in enumerate(entities)}
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -469,8 +471,26 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
     data = ba.explorer_data(*(part for name in ARENA_SPECS for part in (saved[name], records[name])))
     if parsed_data != data or ba.render_editorial_html(data) != txt:
         report["errors"].append("Generated HTML differs from current source, labels or results")
+    history = data["llm"]["history"]
+    stats = history["stats"]
+    if stats != json.loads((REPO_ROOT / "llm" / "outputs" / "history.json").read_text(encoding="utf-8")):
+        report["errors"].append("Historical results differ from the rebuilt quality fit")
+    _, extra, _ = ba.llm_history.load_history(REPO_ROOT / "llm" / "history", llm, ba.LLM_META, ba.normalize_author)
+    joined = extra + ba.llm_criterion(llm, "quality")
+    entities = history["entities"]
+    if (sum(b["possible"] for b in stats["gaps"]) != math.comb(len(entities), 2)
+            or sum(b["comparisons"] for b in stats["gaps"]) != len(joined)):
+        report["errors"].append("Release gaps do not partition the model pairs and comparisons")
+    elo = {r["id"]: r["elo"] for r in stats["leaderboard"]}
+    difference = scipy_difference("llm", joined, {"elo_by_id": elo}, .05, None, entities)
+    if difference > .00501:
+        report["errors"].append(f"LLM history SciPy Elo difference {difference:.6f}")
+    report["llm_history"] = {**stats["sample_counts"], "scipy_max_elo_diff": round(difference, 6)}
     for name, arena in data.items():
-        for key, view in arena["views"].items():
+        views = dict(arena["views"])
+        if name == "llm":
+            views["history"] = stats
+        for key, view in views.items():
             rows = view["leaderboard"]
             active = [r for r in rows if r["rank"] is not None]
             if not (0 < view["bootstrap_kept"] <= view["bootstrap_B"]):
@@ -515,6 +535,8 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
             ref[f"{name}/{key}"] = ba.fit_bt_newton(W, lam=lam)["beta"]
     W, _, _ = ba.build_win_matrix(records["personal"], ba.PERSONAL_MODELS, 90.0)
     ref["personal/all_90"] = ba.fit_bt_newton(W)["beta"]
+    W, _, _ = ba.build_win_matrix(joined, entities)
+    ref["llm/history"] = ba.fit_bt_newton(W, lam=.05)["beta"]
 
     parity = {}
     for key, beta in ref.items():
@@ -565,7 +587,8 @@ def audit_hygiene(report: dict[str, Any]) -> None:
             report["errors"].append(f"Non-HN file still present: {forbidden}")
     # Check relative links in READMEs
     missing_links = []
-    for rmd in [REPO_ROOT / "README.md", REPO_ROOT / "llm" / "README.md", REPO_ROOT / "llm" / "data" / "README.md", REPO_ROOT / "harness" / "README.md", REPO_ROOT / "personal" / "README.md", REPO_ROOT / "lang" / "README.md"]:
+    for subdir in ("", "llm", "llm/data", "llm/history", "harness", "personal", "lang"):
+        rmd = REPO_ROOT / subdir / "README.md"
         if not rmd.exists():
             report["errors"].append(f"Missing README: {rmd.relative_to(REPO_ROOT)}")
             continue
