@@ -6,6 +6,7 @@ Run with python -m unittest discover -s scripts in the build environment.
 import json
 import tempfile
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -148,6 +149,33 @@ class PredictionChecks(unittest.TestCase):
         self.assertEqual(report["decisive"], 3)
         self.assertEqual(report["disconnected"], 0)
         self.assertEqual(report["correct"], 1)
+
+
+class HistoryTests(unittest.TestCase):
+    def test_release_boundaries_and_winner_direction(self):
+        start = date(2025, 1, 1)
+        for i, days in enumerate(((0,), (1, 29), (30, 89), (90, 179), (180, 364), (365, 900))):
+            for gap in days:
+                for older, newer in (("a", "b"), ("b", "a")):
+                    with self.subTest(gap=gap, older=older):
+                        meta = {older: {"launch": str(start)}, newer: {"launch": str(start + timedelta(days=gap))}}
+                        rows = [record("1", winner=newer), record("2", winner=newer), record("3", winner=older),
+                                dict(record("4"), canonical_outcome=.5)]
+                        bands = arena.llm_history.release_gaps(meta, rows)
+                        self.assertEqual(sum(b["possible"] for b in bands), 1)
+                        band = bands[i]
+                        self.assertEqual((band["possible"], band["observed"], band["comparisons"]), (1, 1, 4))
+                        self.assertEqual((band["newer"], band["older"], band["ties"]),
+                                         (2, 1, 1) if gap else (0, 0, 1))
+                        self.assertEqual(arena.llm_history.release_gaps(meta, [])[i]["observed"], 0)
+
+    def test_gap_intervals_use_paired_draws(self):
+        draws = np.array([[1, 4, -5], [-9, -6, 15], [8, 11, -19]])
+        result = arena.llm_history.difference_ranges(["a", "b", "c"], draws, 10)
+        self.assertEqual(result["a"]["b"], [30, 30])
+        self.assertEqual(result["b"]["a"], [-30, -30])
+        self.assertNotIn("a", result["a"])
+        self.assertEqual(arena.llm_history.difference_ranges(["a", "b"], [], 1), {})
 
 
 if __name__ == "__main__":

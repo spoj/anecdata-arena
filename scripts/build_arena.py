@@ -30,6 +30,8 @@ from typing import Any
 import numpy as np
 from scipy.special import expit, log_expit
 
+import llm_history
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 ELO_BASE = 1500.0
@@ -612,6 +614,7 @@ def serialize_bt_fit(
     B: int = BOOTSTRAP_B,
     seed: int = BOOTSTRAP_SEED,
     check_unpenalized: bool = False,
+    pair_intervals: bool = False,
 ) -> dict[str, Any]:
     W, cluster_W, stats = build_win_matrix(records, entities, half_life_days=half_life_days)
     fit = fit_bt_newton(W, lam=lam)
@@ -624,7 +627,8 @@ def serialize_bt_fit(
     order = sorted(range(M), key=lambda i: (not field[i], -float(beta[i]), i))
     rng = np.random.default_rng(seed)
     draws = author_draws(cluster_W, B, rng)[1] if connected else []
-    positions = position_summary(np.array([fit_bt_fast(m, lam) for m in draws]), field, rng)
+    samples = np.array([fit_bt_fast(m, lam) for m in draws])
+    positions = position_summary(samples, field, rng)
 
     def refit(retained: list[dict[str, Any]]) -> tuple[np.ndarray, np.ndarray]:
         matrix, _, _ = build_win_matrix(retained, entities, half_life_days)
@@ -704,6 +708,8 @@ def serialize_bt_fit(
         "elo_by_id": {r["id"]: r["elo"] for r in leaderboard},
         "leaderboard": leaderboard,
         "h2h": h2h,
+        **({"difference_ranges": llm_history.difference_ranges(entities, samples, ELO_SCALE)}
+           if pair_intervals else {}),
     }
 
 
@@ -1446,6 +1452,37 @@ def _explorer_group(
     }
 
 
+def history_view(current: list[dict[str, Any]], B: int) -> dict[str, Any]:
+    """Fit the full timeline separately so recent scores and scenarios stay comparable."""
+    folder = REPO_ROOT / "llm" / "history"
+    meta, extra, evidence = llm_history.load_history(folder, current, LLM_META, normalize_author)
+    rows = extra + llm_criterion(current, "quality")
+    entities = sorted(meta, key=lambda m: (meta[m]["launch"], m))
+    fit = serialize_bt_fit(rows, entities, meta, lam=QUALITY_LAMBDA, B=B, pair_intervals=True)
+    if not fit["diagnostics"]["converged"] or any(r["rank"] is None for r in fit["leaderboard"]):
+        raise ValueError("History requires one connected set of observed models")
+    dates = sorted(r["created_at"][:10] for r in rows)
+    stats = {key: fit[key] for key in (
+        "sample_counts", "bootstrap_B", "bootstrap_kept", "thread_fits", "lambda",
+        "leaderboard", "difference_ranges", "diagnostics",
+    )}
+    stats["gaps"] = llm_history.release_gaps(meta, rows)
+    stats["window"] = [dates[0], dates[-1]]
+    pairs = []
+    for r in extra:
+        p = _lean_pair(r)
+        del p["age"], p["tag"]
+        p["note"] = r["note"]
+        pairs.append(p)
+    return {
+        "entities": entities, "window": stats["window"], "stats": stats,
+        "meta": {k: dict(label=m["label"], short=m["label"], launch=m["launch"],
+                         story=m["launch_thread"]) for k, m in meta.items()},
+        "pairs": pairs,
+        "context": {f"https://news.ycombinator.com/item?id={i}": s["text"] for i, s in evidence.items()},
+    }
+
+
 def explorer_data(
     llm: dict[str, Any], llm_rows: list[dict[str, Any]],
     harness: dict[str, Any], harness_rows: list[dict[str, Any]],
@@ -1456,6 +1493,7 @@ def explorer_data(
         "all": llm["observed"],
         **{key: llm["fits"][key] for key in ("quality", "preference", "speed", "cost")},
     })
+    models["history"] = history_view(llm_rows, llm["observed"]["bootstrap_B"])
     # A saved excerpt may describe just one of the judgments. Make its full
     # source available on demand, once per comment, including when offline.
     excerpts = {r["url"]: r["quote"] for r in llm_rows}
@@ -1487,6 +1525,7 @@ def render_editorial_html(data: dict[str, Any], initial_arena: str = "llm") -> s
         (folder / "explorer.html").read_text(encoding="utf-8")
         .replace("@@INITIAL@@", initial_arena)
         .replace("@@STYLE@@", (folder / "explorer.css").read_text(encoding="utf-8").rstrip())
+        .replace("@@HISTORY@@", (folder / "history.js").read_text(encoding="utf-8").rstrip())
         .replace("@@SCRIPT@@", (folder / "explorer.js").read_text(encoding="utf-8").rstrip())
         .replace("@@DATA@@", _safe_json(data))
     )
@@ -1527,6 +1566,10 @@ def main() -> None:
         llm_res, llm_rows, harness_res, harness_rows,
         personal_res, personal_rows, lang_res, lang_rows,
     )
+    history = data["llm"]["history"]["stats"]
+    path = REPO_ROOT / "llm" / "outputs" / "history.json"
+    path.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"  History: {history['sample_counts']['raw_quotes']} quality comparisons")
     for route in ("", *data):
         path = REPO_ROOT / "docs" / route / "index.html"
         path.parent.mkdir(parents=True, exist_ok=True)
