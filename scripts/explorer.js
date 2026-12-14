@@ -80,6 +80,15 @@ const validGap = value => value === "long" || DATA.llm.views.all.gaps.some(b => 
 const gapBand = () => state.gap === "long" ? {start:90, end:null} :
   current().gaps.find(b => String(b.start) === state.gap);
 
+function modelFamily(id) {
+  if (id.startsWith("gpt-")) return "openai";
+  return id.match(/^[a-z]+/)?.[0] || id;
+}
+const families = {claude: "Claude", deepseek: "DeepSeek", gemini: "Gemini", kimi: "Kimi", openai: "OpenAI", qwen: "Qwen"};
+el("family").innerHTML = '<option value="">All model families</option>' +
+  Object.entries(families).map(([key, name]) => `<option value="${key}">${name}</option>`).join("");
+const involvesFamily = row => modelFamily(row.a) === state.family || modelFamily(row.b) === state.family;
+
 function readRoute() {
   const [category, requested, a, b, gapId] = window.location.hash.slice(1).split("/");
   const arena = Object.hasOwn(DATA, category) ? category : start;
@@ -95,7 +104,8 @@ function readRoute() {
   const base = timeline && entities.includes(b) ? b : (analysis && second) || "gpt-4o";
   const candidate = a === "gap" ? b : gapId;
   const gap = analysis && validGap(candidate) ? candidate : "";
-  return {arena, key, first, second, page: 0, search: "", gap, base, quarter: "", timeline};
+  const family = arena === "llm" && a === "family" && Object.hasOwn(families, b) ? b : "";
+  return {arena, key, family, first, second, page: 0, search: "", gap, base, quarter: "", timeline};
 }
 
 let state = readRoute();
@@ -107,7 +117,7 @@ const label = id => escapeHTML(group().meta[id].label);
 function saveRoute(timeline = false) {
   state.timeline = timeline;
   const parts = [state.arena];
-  if (timeline || state.first || state.gap || state.key !== Object.keys(group().views)[0]) parts.push(state.key);
+  if (timeline || state.first || state.gap || state.family || state.key !== Object.keys(group().views)[0]) parts.push(state.key);
   if (timeline) {
     parts.push("time");
     if (state.base !== "gpt-4o") parts.push(state.base);
@@ -116,6 +126,7 @@ function saveRoute(timeline = false) {
     if (state.second || state.gap) parts.push(state.second);
     if (state.gap) parts.push(state.gap);
   } else if (state.gap) parts.push("gap", state.gap);
+  else if (state.family) parts.push("family", state.family);
   try {
     history.replaceState(null, "", "#" + parts.join("/"));
   } catch {
@@ -148,13 +159,20 @@ function concentration(row) {
   return `<span class="caution">${n} of ${row.raw_n} from ${link}${note}</span>`;
 }
 
+const inFamily = row => !state.family || modelFamily(row.id) === state.family;
+
 function rankingRows(fit) {
-  const rows = fit.leaderboard.filter(r => r.rank != null);
+  const ranked = fit.leaderboard.filter(r => r.rank != null);
+  const rows = ranked.filter(inFamily);
+  if (state.family) {
+    const {meta} = group();
+    rows.sort((a, b) => meta[b.id].launch.localeCompare(meta[a.id].launch));
+  }
   return rows.map(row => {
     const selected = row.id === state.first || row.id === state.second;
     const model = group().meta[row.id];
     const date = model.launch ? `<span class="released">${hnLink(String(model.story), shownDate(model.launch))}</span>` : "";
-    const sparse = hasTimeline() && row.raw_n < 15 ? '<span class="caution">Limited evidence</span>' : "";
+    const sparse = state.arena === "llm" && row.raw_n < 15 ? '<span class="caution">Limited evidence</span>' : "";
     return `<tr class="${selected ? "selected" : ""}">
       <td class="rank">${row.rank}</td>
       <th scope="row" class="name">
@@ -164,7 +182,7 @@ function rankingRows(fit) {
       <td class="count">${row.raw_n}</td>
       <td class="authors">${row.authors_n}</td>
       <td class="score">${Math.round(row.elo)}</td>
-      <td class="range">${rankInterval(row, rows.length)}</td>
+      <td class="range">${rankInterval(row, ranked.length)}</td>
     </tr>`;
   }).join("");
 }
@@ -172,7 +190,7 @@ function rankingRows(fit) {
 function methodText(fit) {
   const stats = fit.sample_counts;
   const specific = {
-    llm: "All counts each pair in a comment once. A comment can compare up to two pairs and answer several questions. We reviewed the historical collection for quality only. The other three filters use the original collection. Mixed or missing answers sit out the corresponding filter.",
+    llm: "All counts each pair in a comment once. A comment can compare up to two pairs and answer several questions. Mixed or missing answers sit out the corresponding filter. Selecting a family shows its releases in date order with their ranks against the full field.",
     harness: "Recent comparisons count more. A vote loses half its weight every 180 days. The adjusted view estimates a separate effect for the model family in bundled comparisons. Same model and Interface use distinct sets of comments.",
     personal: "All includes both managed and self-hosted agents. Each narrower view uses only comparisons tagged for that topic.",
     lang: "All includes general preferences. Each narrower view uses only comparisons tagged for that topic.",
@@ -201,7 +219,7 @@ function renderRanking() {
   const choices = views[state.arena];
   const partial = fit.bootstrap_kept < fit.bootstrap_B;
   const scope = partial ? "of comparable author resamples" : "of the time when we resampled authors";
-  document.title = `${group().title} · ${choices[state.key][0]} · Anecdata Arena`;
+  document.title = `${families[state.family] || group().title} · ${choices[state.key][0]} · Anecdata Arena`;
   const ranked = fit.leaderboard.filter(row => row.rank !== null).length;
   el("sample").textContent = state.arena === "llm" ? [
     count(stats.raw_quotes, "comparison"), count(stats.comments, "comment"), count(ranked, "model"),
@@ -216,28 +234,55 @@ function renderRanking() {
   let scopeNote = choices[state.key][1];
   if (state.arena === "llm") {
     if (state.key === "all") {
-      scopeNote = `All combines ${stats.raw_quotes - stats.quality_only} original comparisons with ${stats.quality_only} quality comparisons involving earlier releases.`;
+      scopeNote = `All counts each comparison once. We reviewed ${(stats.raw_quotes - stats.quality_only).toLocaleString("en-US")} for all four criteria and ${stats.quality_only} for quality only.`;
     } else if (state.key === "quality") {
       scopeNote += ` We leave out ${stats.unreported} comparisons without a quality judgment and ${stats.mixed} with mixed results.`;
     } else {
-      scopeNote += " We assessed the historical collection for quality only.";
+      scopeNote += ` We reviewed ${stats.not_reviewed} other comparisons for quality only. Ranks cover the largest connected group with at least two authors per model within the group.`;
+    }
+    if (state.family) {
+      const family = families[state.family];
+      const releases = fit.leaderboard.filter(r => r.rank != null && inFamily(r));
+      const pairs = viewPairs("llm", state.key).filter(involvesFamily);
+      const within = pairs.filter(r => modelFamily(r.a) === modelFamily(r.b)).length;
+      el("headline").innerHTML = releases.length ?
+        `${label(releases[0].id)} ranks highest in the ${family} family at <strong>#${releases[0].rank} of ${ranked}</strong>.` :
+        `No ranked ${family} releases in this view.`;
+      scopeNote = `${family} appears in ${count(pairs.length, "comparison")}, including ${within} between its own releases. ` +
+        (hasTimeline() ? "The ranking and timeline use the full field." : scopeNote);
     }
   }
   el("question").textContent = scopeNote + usable;
   el("column").textContent = names[state.arena];
-  el("leaders").innerHTML = rankingRows(fit);
-  const missing = fit.leaderboard.filter(r => !r.raw_n).map(r => label(r.id));
-  el("missing").hidden = !missing.length;
-  el("missing").innerHTML = missing.length > 8 ?
-    `<details><summary>${count(missing.length, "model")} without comparisons in this view</summary>${missing.join(", ")}</details>` :
-    missing.length ? `No comparisons in this view for ${missing.join(", ")}.` : "";
+  renderTable();
   const source = partial ? "those resamples" : count(fit.bootstrap_kept, "resample");
   el("key").textContent = `Ranges show the middle 95% of ranks across ${source}. Select a name to read comments.`;
   el("method").innerHTML = methodText(fit);
 }
 
+function renderTable() {
+  const fit = current();
+  const rows = fit.leaderboard.filter(inFamily);
+  const ranked = fit.leaderboard.filter(r => r.rank != null).length;
+  el("family-filter").hidden = state.arena !== "llm";
+  el("family").value = state.family;
+  el("family-count").textContent = state.family ?
+    `${rows.filter(r => r.rank != null).length} ranked · Newest first · Ranks out of ${ranked}` : "";
+  el("leaders").innerHTML = rankingRows(fit);
+  const missing = rows.filter(r => !r.raw_n).map(r => label(r.id));
+  const unranked = rows.filter(r => r.raw_n && r.rank == null);
+  el("missing").hidden = !missing.length && !unranked.length;
+  el("missing").innerHTML = missing.length > 8 ?
+    `<details><summary>${count(missing.length, "model")} without comparisons in this view</summary>${missing.join(", ")}</details>` :
+    missing.length ? `No comparisons in this view for ${missing.join(", ")}.` : "";
+  if (unranked.length) {
+    const links = unranked.map(r => `<button type="button" class="text-button" data-id="${escapeHTML(r.id)}">${label(r.id)} (${r.raw_n})</button>`);
+    el("missing").innerHTML += `<details${state.family ? " open" : ""}><summary>${count(links.length, "model")} with comments outside the ranked group</summary>${links.join(", ")}</details>`;
+  }
+}
+
 function renderFilters() {
-  const noun = names[state.arena].toLowerCase();
+  const noun = state.family && !state.gap ? families[state.family] + " model" : names[state.arena].toLowerCase();
   const option = id => `<option value="${escapeHTML(id)}">${label(id)}</option>`;
   const entities = [...group().entities].sort((a, b) => group().meta[a].label.localeCompare(group().meta[b].label, "en"));
   el("first").innerHTML = `<option value="">Any ${noun}</option>` + entities.map(option).join("");
@@ -253,6 +298,7 @@ function selectedPairs() {
   const band = hasTimeline() && gapBand();
   return viewPairs(state.arena, state.key).filter(r =>
     inBand(r.gap, band) &&
+    (!state.family || state.first || band || involvesFamily(r)) &&
     (!state.first || r.a === state.first || r.b === state.first) &&
     (!state.second || r.a === state.second || r.b === state.second)
   );
@@ -377,7 +423,7 @@ function renderEvidence() {
   el("prev").disabled = state.page === 0;
   el("next").disabled = state.page === pages - 1;
   el("page").textContent = `${state.page + 1} of ${pages}`;
-  el("clear").disabled = !state.first && !state.search && !state.gap;
+  el("clear").disabled = !state.first && !state.search && !state.gap && !state.family;
 }
 
 function showComments() {
@@ -440,13 +486,21 @@ el("views").addEventListener("click", event => {
   else if (inTime && hasTimeline()) showTimeline();
   else window.scrollTo(0, 0);
 });
-el("leaders").addEventListener("click", event => {
+el("family").addEventListener("change", event => {
+  state.family = Object.hasOwn(families, event.target.value) ? event.target.value : "";
+  state.gap = el("gap").value = "";
+  selectPair();
+  renderRanking();
+});
+function readModel(event) {
   const id = event.target.dataset.id;
   if (!group().entities.includes(id)) return;
   state.gap = el("gap").value = "";
   selectPair(id);
   showComments();
-});
+}
+el("leaders").addEventListener("click", readModel);
+el("missing").addEventListener("click", readModel);
 el("first").addEventListener("change", event => selectPair(event.target.value, state.second));
 el("second").addEventListener("change", event => selectPair(state.first, event.target.value));
 el("search").addEventListener("input", event => {
@@ -455,6 +509,10 @@ el("search").addEventListener("input", event => {
   renderEvidence();
 });
 el("clear").addEventListener("click", () => {
+  if (state.family && !state.first && !state.gap && !state.search) {
+    state.family = "";
+    renderRanking();
+  }
   state.gap = el("gap").value = "";
   selectPair();
   el("first").focus();
@@ -498,6 +556,7 @@ el("gap").addEventListener("change", e => {
   state.gap = e.target.value;
   state.page = 0;
   saveRoute();
+  renderFilters();
   renderEvidence();
 });
 el("release-rows").addEventListener("click", e => {

@@ -191,6 +191,12 @@ footer { padding-top: 16px; border-top: 1px solid #b7c0cb; color: var(--muted); 
 
 /* The LLM timeline uses the scores in the ranking above it. */
 #ranking-links { display: flex; gap: 22px; margin-top: 2px }
+#family-filter {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+  color: var(--muted); font-size: 13px;
+}
+#family { flex: none }
+#missing .text-button { font-size: inherit }
 #timeline { margin-top: 36px; border-top: 1px solid var(--rule); padding-top: 20px; scroll-margin-top: 74px }
 #timeline:focus, #releases:focus { outline: none }
 .released { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 3px }
@@ -199,7 +205,7 @@ footer { padding-top: 16px; border-top: 1px solid #b7c0cb; color: var(--muted); 
 #timeline .caption, #history-method, #gap-filter, .reading {
   color: var(--muted); font-size: 13px; line-height: 1.5;
 }
-#timeline select, #gap-filter select {
+#timeline select, #gap-filter select, #family {
   background: white; border: 1px solid #b3bdc9; border-radius: 5px;
   padding: 6px 9px; font-size: 14px; min-height: 36px; color: var(--ink); min-width: 0;
 }
@@ -286,7 +292,7 @@ footer { padding-top: 16px; border-top: 1px solid #b7c0cb; color: var(--muted); 
   #timeline .text-button { font-size: 12px }
   .base-row { flex-wrap: wrap; column-gap: 7px; row-gap: 0 }
   .base-row label { font-size: 13px }
-  #timeline select, #gap-filter select { font-size: 16px; max-width: 60%; padding: 5px 4px }
+  #timeline select, #gap-filter select, #family { font-size: 16px; max-width: 60%; padding: 5px 4px }
   #plot { margin-left: 38px; height: 160px }
   .grid-line span { font-size: 10px; right: calc(100% + 5px) }
   .quarter .period { font-size: 11px }

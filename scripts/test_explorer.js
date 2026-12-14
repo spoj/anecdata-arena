@@ -89,6 +89,12 @@ for (const [name, arena] of Object.entries(DATA)) {
       const selected = rows.filter(r => [r.a, r.b].includes(row.id));
       assert.equal(selected.length, row.raw_n);
       assert.equal(table.includes('data-id="' + row.id + '"'), row.rank != null);
+      if (row.rank == null && row.raw_n) {
+        assert.ok(ids.missing.innerHTML.includes('data-id="' + row.id + '"'));
+        ids.missing.fire("click", {dataset: {id: row.id}});
+        assert.equal(api.selectedPairs().length, selected.length);
+        ids.clear.fire("click");
+      }
     }
     assert.ok(!groups.map(api.commentCard).join("").match(/<script\b|<img\b/i));
     // Test both orders. Changing the order may change the labels on the
@@ -140,13 +146,45 @@ assert.equal(api.state().key, "all");
 assert.ok(ids.leaders.innerHTML.includes('data-id="gpt-4o"'));
 assert.ok(ids.leaders.innerHTML.includes('data-id="gpt-6.3-astra"'));
 assert.ok(!ids.views.querySelectorAll().some(x => x.dataset.view === "history"));
+for (const [family, newest] of [["qwen", "qwen4-35b"], ["deepseek", "deepseek-v4.1-flash-1017"], ["kimi", "kimi-k3.1-pro"]]) {
+  go("#llm/all/family/" + family);
+  assert.equal(ids.family.value, family);
+  const matches = viewPairs("llm", "all").filter(p => p.a.startsWith(family) || p.b.startsWith(family));
+  assert.equal(api.selectedPairs().length, matches.length);
+  assert.ok(ids.question.textContent.includes(matches.length + " comparisons"));
+  const expected = h.entities.filter(id => id.startsWith(family));
+  assert.ok(expected.length >= 7 && expected.includes(newest));
+  const rows = [...ids.leaders.innerHTML.matchAll(/class="rank">(\d+)[\s\S]*?data-id="([^"]+)"/g)];
+  assert.equal(rows.length, expected.length);
+  assert.equal(rows[0][2], newest);
+  let last = "9999";
+  for (const [, rank, id] of rows) {
+    assert.ok(expected.includes(id));
+    assert.ok(last >= h.meta[id].launch);
+    last = h.meta[id].launch;
+    assert.equal(Number(rank), h.views.all.leaderboard.find(r => r.id === id).rank);
+  }
+  choose("quality");
+  assert.equal(api.state().family, family);
+  assert.equal((ids.leaders.innerHTML.match(/<tr /g) || []).length, expected.length);
+  select("family", "");
+  assert.equal(api.selectedPairs().length, h.views.quality.sample_counts.raw_quotes);
+  assert.equal(window.location.hash, "#llm/quality");
+  assert.equal((ids.leaders.innerHTML.match(/<tr /g) || []).length, h.entities.length);
+}
+go("#llm/all/family/__proto__");
+assert.equal(ids.family.value, "");
+select("family", "qwen");
+assert.equal(window.location.hash, "#llm/all/family/qwen");
+go("#lang");
+assert.equal(ids["family-filter"].hidden, true);
 for (const key of ["all", "quality"]) {
   go("#llm/" + key);
   const fit = h.views[key], full = viewPairs("llm", key);
   assert.equal(ids.timeline.hidden, false);
   assert.equal(ids.releases.hidden, true);
   assert.equal(ids.baseline.value, "gpt-4o");
-  assert.ok(ids.sample.textContent.includes(fit.sample_counts.comments + " comments"));
+  assert.ok(ids.sample.textContent.includes(fit.sample_counts.comments.toLocaleString("en-US") + " comments"));
   assert.equal(ids.plot.innerHTML.match(/class="point/g).length, h.entities.length);
   ids["jump-time"].fire("click");
   assert.equal(window.location.hash, "#llm/" + key + "/time");
