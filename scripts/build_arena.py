@@ -58,81 +58,12 @@ ANON_AUTHORS = {
 # Arena Metadata
 # ---------------------------------------------------------------------------
 
-LLM_MODELS = [
-    "gemini-4-neon",
-    "gemini-4-carbon",
-    "gemini-4-hydrogen",
-    "claude-fable-5.2",
-    "claude-opus-5.5",
-    "claude-sonnet-5.5",
-    "gpt-6.3-astra",
-    "gpt-6.2-astra",
-    "gpt-6.2-sol",
-    "gpt-6-luna",
-    "deepseek-v4.1-flash-1017",
-]
+LLM_META = llm_history.read_models(REPO_ROOT / "llm" / "history" / "models.json")
+LLM_MODELS = list(LLM_META)
 
-LLM_META: dict[str, dict[str, Any]] = {
-    "gemini-4-neon": {
-        "label": "Gemini 4 Neon", "short": "Neon", "sub": "Google DeepMind",
-        "price_output": 15.00,
-        "verbosity_mult": 1.05, "speed_tps": 108.0, "launch": "2026-11-18",
-    },
-    "gemini-4-carbon": {
-        "label": "Gemini 4 Carbon", "short": "Carbon", "sub": "Google DeepMind",
-        "price_output": 20.00,
-        "verbosity_mult": 1.70, "speed_tps": 38.0, "launch": "2026-10-28",
-    },
-    "gemini-4-hydrogen": {
-        "label": "Gemini 4 Hydrogen", "short": "Hydrogen", "sub": "Google DeepMind",
-        "price_output": 7.50,
-        "verbosity_mult": 0.90, "speed_tps": 150.0, "launch": "2026-11-12",
-    },
-    "claude-fable-5.2": {
-        "label": "Claude Fable 5.2", "short": "Fable 5.2", "sub": "Anthropic",
-        "price_output": 40.00,
-        "verbosity_mult": 1.85, "speed_tps": 95.0, "launch": "2026-11-09",
-    },
-    "claude-opus-5.5": {
-        "label": "Claude Opus 5.5", "short": "Opus 5.5", "sub": "Anthropic",
-        "price_output": 20.00,
-        "verbosity_mult": 1.20, "speed_tps": 83.0, "launch": "2026-09-22",
-    },
-    "claude-sonnet-5.5": {
-        "label": "Claude Sonnet 5.5", "short": "Sonnet 5.5", "sub": "Anthropic",
-        "price_output": 10.00,
-        "verbosity_mult": 1.00, "speed_tps": 107.0, "launch": "2026-09-28",
-    },
-    "gpt-6.3-astra": {
-        "label": "GPT-6.3 Astra", "short": "6.3 Astra", "sub": "OpenAI",
-        "price_output": 40.00,
-        # Launch-day proxies using 6.2 verbosity and announced 25% faster serving.
-        "verbosity_mult": 1.55, "speed_tps": 55.0, "launch": "2026-12-11",
-        "estimated_speed": True,
-    },
-    "gpt-6.2-astra": {
-        "label": "GPT-6.2 Astra", "short": "6.2 Astra", "sub": "OpenAI",
-        "price_output": 40.00,
-        "verbosity_mult": 1.55, "speed_tps": 44.0, "launch": "2026-11-17",
-    },
-    "gpt-6.2-sol": {
-        "label": "GPT-6.2 Sol", "short": "6.2 Sol", "sub": "OpenAI",
-        "price_output": 10.00,
-        "verbosity_mult": 1.15, "speed_tps": 60.0, "launch": "2026-11-17",
-    },
-    "gpt-6-luna": {
-        "label": "GPT-6 Luna", "short": "6 Luna", "sub": "OpenAI",
-        "price_output": 0.50,
-        "verbosity_mult": 0.95, "speed_tps": 92.0, "launch": "2026-09-22",
-    },
-    "deepseek-v4.1-flash-1017": {
-        "label": "DeepSeek-V4.1-Flash", "short": "DS V4.1F", "sub": "DeepSeek",
-        "price_output": 1.20,
-        "verbosity_mult": 1.00, "speed_tps": 137.0, "launch": "2026-10-17",
-    },
-}
-
-for _m, _meta in LLM_META.items():
+for _meta in LLM_META.values():
+    if "price_output" not in _meta:
+        continue
     _meta["output_usd_per_1k_equivalent"] = round(_meta["price_output"] * _meta["verbosity_mult"] / 1000, 7)
     _meta["seconds_per_1k_equivalent"] = round(1000.0 * _meta["verbosity_mult"] / _meta["speed_tps"], 4)
 
@@ -243,13 +174,14 @@ def normalize_author(author: str, url: str) -> str:
 
 def load_hn_pairs(path: Path, entities: list[str], t_ref_ts: float = T_REF_TS) -> list[dict[str, Any]]:
     # Titles can change. Use the story ID on the exact archived comment.
-    stories = {}
+    sources = {}
+    counts = Counter()
     evidence_path = path.parents[1] / "evidence" / "hn_raw.jsonl"
     with evidence_path.open(encoding="utf-8") as evidence:
         for line in evidence:
             if line.strip():
                 item = json.loads(line)
-                stories[item["url"]] = item["story_id"]
+                sources[item["url"]] = item
     ent_set = set(entities)
     rows: list[dict[str, Any]] = []
     seen_url_pair: set[tuple[str, str, str]] = set()
@@ -271,16 +203,24 @@ def load_hn_pairs(path: Path, entities: list[str], t_ref_ts: float = T_REF_TS) -
             url = str(obj.get("url") or "").strip()
             key = (url, m1, m2)
             if key in seen_url_pair:
+                if path.parents[1].name == "llm":
+                    raise ValueError(f"{path}:{lineno}: repeated pair on {url}")
                 continue
             seen_url_pair.add(key)
+            counts[url] += 1
+            if counts[url] > 2:
+                raise ValueError(f"{path}:{lineno}: more than two comparisons on {url}")
+            source = sources.get(url)
+            if not source or not str(source.get("story_id")).isdigit():
+                raise ValueError(f"{path}:{lineno}: missing archived thread for {url}")
+            if obj.get("quality_only"):
+                llm_history.validate_backfill(obj, source, LLM_META)
 
             ts = parse_iso_ts(obj["created_at"])
             age_days = max(0.0, (t_ref_ts - ts) / 86400.0)
             ak = normalize_author(str(obj.get("author") or ""), url)
             rec = dict(obj)
-            if not str(stories.get(url)).isdigit():
-                raise ValueError(f"{path}:{lineno}: missing archived thread for {url}")
-            rec["story_id"] = str(stories[url])
+            rec["story_id"] = str(source["story_id"])
             rec["outcome"] = outcome
             rec["sorted_pair"] = [m1, m2]
             rec["canonical_outcome"] = canon_y
@@ -739,6 +679,10 @@ def attach_judgments(records: list[dict[str, Any]], path: Path) -> None:
             for key, verdict in obj.items():
                 if verdict not in valid:
                     raise ValueError(f"{path}:{line_no}: {pid} invalid {key} verdict {verdict!r}")
+            if row.get("quality_only"):
+                winner = "tie" if row["outcome"] == .5 else row["model_a" if row["outcome"] == 1 else "model_b"]
+                if obj["quality"] != winner or any(obj[k] is not None for k in ("preference", "speed", "cost")):
+                    raise ValueError(f"{pid} inconsistent quality-only comparison")
             row["judgments"] = obj
     if pairs:
         raise ValueError(f"Missing judgments for {len(pairs)} pairs including {next(iter(pairs))}")
@@ -767,12 +711,12 @@ def llm_scenarios(quality: dict[str, Any]) -> dict[str, Any]:
     for key, metric in (("price", "output_usd_per_1k_equivalent"), ("wait", "seconds_per_1k_equivalent")):
         values = {
             mid: elo - penalty * math.log2(LLM_META[mid][metric])
-            for mid, elo in quality["elo_by_id"].items() if elo is not None
+            for mid, elo in quality["elo_by_id"].items() if elo is not None and metric in LLM_META[mid]
         }
         offset = ELO_BASE - sum(values.values()) / len(values) if values else 0
         scores[key] = {mid: round(v + offset, 2) for mid, v in values.items()}
     return {
-        "description": "Illustrations only. Starting from quality, penalize price or wait separately.",
+        "description": "Starting from the joint quality fit, illustrate price or wait penalties only for models with assumptions.",
         "assumed_elo_per_doubling": penalty,
         "scores": scores,
     }
@@ -788,17 +732,25 @@ def run_llm_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str, 
 
     # All counts each historical verdict once. A comment may answer several
     # questions, so projecting first and pooling the answers would overcount it.
-    observed = serialize_bt_fit(records, LLM_MODELS, LLM_META, B=B, check_unpenalized=True)
+    observed = serialize_bt_fit(records, LLM_MODELS, LLM_META, B=B, check_unpenalized=True, pair_intervals=True)
+    observed["gaps"] = llm_history.release_gaps(LLM_META, records)
+    backfill = sum(bool(r.get("quality_only")) for r in records)
+    observed["sample_counts"]["quality_only"] = backfill
     fits = {}
     for i, key in enumerate(LLM_CRITERIA, 1):
         sub = llm_criterion(records, key)
+        quality = key == "quality"
         fits[key] = serialize_bt_fit(
-            sub, LLM_MODELS, LLM_META, B=B, seed=BOOTSTRAP_SEED + i,
-            lam=QUALITY_LAMBDA if key == "quality" else SUBSET_LAMBDA,
+            sub, LLM_MODELS, LLM_META, B=B, seed=BOOTSTRAP_SEED if quality else BOOTSTRAP_SEED + i,
+            lam=QUALITY_LAMBDA if quality else SUBSET_LAMBDA, pair_intervals=quality,
         )
+        if quality:
+            fits[key]["gaps"] = llm_history.release_gaps(LLM_META, sub)
         answers = Counter(r["judgments"][key] for r in records)
+        unreviewed = 0 if quality else backfill
         fits[key]["sample_counts"].update({
-            "ties": answers["tie"], "mixed": answers["mixed"], "unreported": answers[None]
+            "ties": answers["tie"], "mixed": answers["mixed"],
+            "unreported": answers[None] - unreviewed, "not_reviewed": unreviewed,
         })
 
     dates = sorted(str(r["created_at"])[:10] for r in records)
@@ -1276,7 +1228,7 @@ def write_llm_outputs(llm_res: dict[str, Any]) -> None:
     (folder / "arena_results.json").write_text(json.dumps(llm_res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     with (folder / "arena_leaderboard.csv").open("w", encoding="utf-8", newline="") as fh:
         cols = [
-            "rank", "model_id", "label", "vendor", "observed_elo", "elo_ci_low", "elo_ci_high",
+            "rank", "model_id", "label", "vendor", "release_date", "observed_elo", "elo_ci_low", "elo_ci_high",
             *(f"{key}_{suffix}" for key in LLM_CRITERIA for suffix in ("elo", "n")),
             "raw_quotes_n", "unique_authors_n", "win_rate", *STABILITY_FIELDS,
         ]
@@ -1290,6 +1242,7 @@ def write_llm_outputs(llm_res: dict[str, Any]) -> None:
             mid = r["id"]
             w.writerow({
                 "rank": r["rank"], "model_id": mid, "label": r["label"], "vendor": LLM_META[mid]["sub"],
+                "release_date": LLM_META[mid]["launch"],
                 "observed_elo": r["elo"], "elo_ci_low": r["elo_ci_low"], "elo_ci_high": r["elo_ci_high"],
                 **{f"{key}_elo": rows[mid]["elo"] for key, rows in by_view.items()},
                 **{f"{key}_n": rows[mid]["raw_n"] for key, rows in by_view.items()},
@@ -1303,6 +1256,8 @@ def write_llm_outputs(llm_res: dict[str, Any]) -> None:
         writer.writerow(["model_id", *inputs, "assumed_elo_per_doubling", "quality_elo", "price_scenario", "wait_scenario"])
         for r in llm_res["fits"]["quality"]["leaderboard"]:
             mid = r["id"]
+            if mid not in scenario["scores"]["price"]:
+                continue
             writer.writerow([mid, *(LLM_META[mid][k] for k in inputs), scenario["assumed_elo_per_doubling"],
                              r["elo"], scenario["scores"]["price"].get(mid), scenario["scores"]["wait"].get(mid)])
 
@@ -1423,6 +1378,8 @@ def _lean_pair(r: dict[str, Any]) -> dict[str, Any]:
     }
     if "judgments" in r:
         result["judgments"] = r["judgments"]
+        if r.get("quality_only"):
+            result["note"] = r["notes"]
     elif "comparison_scope" in r:
         result.update(tag=r["comparison_scope"], la=r["llm_a"], lb=r["llm_b"])
     else:
@@ -1444,42 +1401,12 @@ def _explorer_group(
             "bootstrap_kept": fit["bootstrap_kept"],
             "thread_fits": fit["thread_fits"],
             "leaderboard": [{k: r[k] for k in fields} for r in fit["leaderboard"]],
+            **{k: fit[k] for k in ("gaps", "difference_ranges") if k in fit},
         }
     return {
         "title": results["title"], "window": results["window"], "entities": results["entities"],
         "meta": {e: {k: meta[k] for k in ("short", "label")} for e, meta in results["meta"].items()},
         "views": views, "pairs": [_lean_pair(r) for r in rows],
-    }
-
-
-def history_view(current: list[dict[str, Any]], B: int) -> dict[str, Any]:
-    """Fit the full timeline separately so recent scores and scenarios stay comparable."""
-    folder = REPO_ROOT / "llm" / "history"
-    meta, extra, evidence = llm_history.load_history(folder, current, LLM_META, normalize_author)
-    rows = extra + llm_criterion(current, "quality")
-    entities = sorted(meta, key=lambda m: (meta[m]["launch"], m))
-    fit = serialize_bt_fit(rows, entities, meta, lam=QUALITY_LAMBDA, B=B, pair_intervals=True)
-    if not fit["diagnostics"]["converged"] or any(r["rank"] is None for r in fit["leaderboard"]):
-        raise ValueError("History requires one connected set of observed models")
-    dates = sorted(r["created_at"][:10] for r in rows)
-    stats = {key: fit[key] for key in (
-        "sample_counts", "bootstrap_B", "bootstrap_kept", "thread_fits", "lambda",
-        "leaderboard", "difference_ranges", "diagnostics",
-    )}
-    stats["gaps"] = llm_history.release_gaps(meta, rows)
-    stats["window"] = [dates[0], dates[-1]]
-    pairs = []
-    for r in extra:
-        p = _lean_pair(r)
-        del p["age"], p["tag"]
-        p["note"] = r["note"]
-        pairs.append(p)
-    return {
-        "entities": entities, "window": stats["window"], "stats": stats,
-        "meta": {k: dict(label=m["label"], short=m["label"], launch=m["launch"],
-                         story=m["launch_thread"]) for k, m in meta.items()},
-        "pairs": pairs,
-        "context": {f"https://news.ycombinator.com/item?id={i}": s["text"] for i, s in evidence.items()},
     }
 
 
@@ -1493,7 +1420,8 @@ def explorer_data(
         "all": llm["observed"],
         **{key: llm["fits"][key] for key in ("quality", "preference", "speed", "cost")},
     })
-    models["history"] = history_view(llm_rows, llm["observed"]["bootstrap_B"])
+    for mid, meta in llm["meta"].items():
+        models["meta"][mid].update(launch=meta["launch"], story=meta["launch_thread"])
     # A saved excerpt may describe just one of the judgments. Make its full
     # source available on demand, once per comment, including when offline.
     excerpts = {r["url"]: r["quote"] for r in llm_rows}
@@ -1566,10 +1494,6 @@ def main() -> None:
         llm_res, llm_rows, harness_res, harness_rows,
         personal_res, personal_rows, lang_res, lang_rows,
     )
-    history = data["llm"]["history"]["stats"]
-    path = REPO_ROOT / "llm" / "outputs" / "history.json"
-    path.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"  History: {history['sample_counts']['raw_quotes']} quality comparisons")
     for route in ("", *data):
         path = REPO_ROOT / "docs" / route / "index.html"
         path.parent.mkdir(parents=True, exist_ok=True)

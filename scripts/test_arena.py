@@ -68,6 +68,17 @@ class Judgments(unittest.TestCase):
         self.assertEqual(arena.llm_criterion(rows, "speed"), [])
         self.assertEqual(fit(rows)["h2h"]["a"]["b"]["emp"], 1.)
 
+    def test_quality_only_rows_retain_one_primary_vote(self):
+        row = dict(record("1"), quality_only=True)
+        quality = answers("1", cost=None, preference=None)
+        for label in (answers("1"), dict(quality, quality="b"), dict(quality, quality=None)):
+            with self.assertRaises(ValueError):
+                self.attach([row], [label])
+        self.attach([row], [quality])
+        self.assertEqual(arena.llm_criterion([row], "quality")[0]["outcome"], row["outcome"])
+        for key in ("preference", "speed", "cost"):
+            self.assertEqual(arena.llm_criterion([row], key), [])
+
     def test_scenario_depends_only_on_the_assumed_proxy(self):
         models = ["gemini-4-neon", "gemini-4-carbon"]
         fixture = {"elo_by_id": dict.fromkeys(models, 1500)}
