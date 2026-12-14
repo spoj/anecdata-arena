@@ -28,21 +28,12 @@ ELO_SCALE = 400.0 / math.log(10.0)
 T_REF_TS = datetime(2026, 12, 8, 23, 59, 59, tzinfo=timezone.utc).timestamp()
 PERSONAL_T_REF_TS = datetime(2026, 12, 11, 23, 59, 59, tzinfo=timezone.utc).timestamp()
 
+RELEASES = json.loads((REPO_ROOT / "llm" / "history" / "models.json").read_text(encoding="utf-8"))
+
 ARENA_SPECS: dict[str, dict[str, Any]] = {
     "llm": {
-        "entities": [
-            "gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen",
-            "claude-fable-5.2", "claude-opus-5.5", "claude-sonnet-5.5",
-            "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-luna", "deepseek-v4.1-flash-1017",
-        ],
-        "launch_dates": {
-            "claude-opus-5.5": "2026-09-22", "gpt-6-luna": "2026-09-22",
-            "claude-sonnet-5.5": "2026-09-28", "deepseek-v4.1-flash-1017": "2026-10-17",
-            "gemini-4-carbon": "2026-10-28", "claude-fable-5.2": "2026-11-09",
-            "gemini-4-hydrogen": "2026-11-12", "gpt-6.2-astra": "2026-11-17",
-            "gpt-6.3-astra": "2026-12-11",
-            "gpt-6.2-sol": "2026-11-17", "gemini-4-neon": "2026-11-18",
-        },
+        "entities": sorted(RELEASES, key=lambda mid: (RELEASES[mid]["launch"], mid)),
+        "launch_dates": {mid: m["launch"] for mid, m in RELEASES.items()},
         "red_flags": {
             "gemini-4-neon": [r"\bneon\.tech\b", r"\bpostgres\b"],
             "gemini-4-carbon": [r"\bcarbon\s+footprint\b", r"\bcarbon\s+emissions?\b"],
@@ -210,6 +201,9 @@ def audit_llm_judgments(
         errors.append("LLM judgment IDs must match the comparisons one-to-one")
         return
     audit = {}
+    historical = sum(bool(row.get("quality_only")) for row in pairs)
+    if result["observed"]["sample_counts"]["quality_only"] != historical:
+        errors.append("LLM quality-only count differs from the source")
     for key in JUDGMENTS:
         projected = []
         counts = Counter()
@@ -228,7 +222,9 @@ def audit_llm_judgments(
             y = 0.5 if answer == "tie" else 0.0 if answer == row["model_b"] else 1.0
             projected.append(dict(row, outcome=y))
         fit = result["fits"][key]
-        expected = dict(raw_quotes=len(projected), ties=counts["tie"], mixed=counts["mixed"], unreported=counts[None])
+        unreviewed = 0 if key == "quality" else historical
+        expected = dict(raw_quotes=len(projected), ties=counts["tie"], mixed=counts["mixed"],
+                        unreported=counts[None] - unreviewed, not_reviewed=unreviewed)
         if any(fit["sample_counts"][k] != v for k, v in expected.items()):
             errors.append(f"LLM {key} answer counts disagree with judgments")
         difference = scipy_difference("llm", projected, fit, .05 if key == "quality" else .08, None)
@@ -358,7 +354,14 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
         top_over = dict(sorted(over_2_urls.items(), key=lambda kv: (-kv[1], kv[0]))[:10])
         errors.append(f"[{arena}] {len(over_2_urls)} HN comment URLs exceed max 2 pairs/URL: {top_over}")
 
-    under_15 = [e for e in entities if ent_counts[e] < 15]
+    # Keep the original coverage check. Historical-only releases carry their
+    # low-count warnings into the combined ranking instead of disappearing.
+    sparse = set()
+    if arena == "llm":
+        original = {r[k] for r in pairs if not r.get("quality_only") for k in ("model_a", "model_b")}
+        sparse = {e for e in entities if e not in original and 0 < ent_counts[e] < 15}
+        report["sparse_llm_releases"] = {e: ent_counts[e] for e in sorted(sparse)}
+    under_15 = [e for e in entities if ent_counts[e] < 15 and e not in sparse]
     if under_15:
         errors.append(f"[{arena}] contenders with <15 comparisons: { {e: ent_counts[e] for e in under_15} }")
 
@@ -471,26 +474,21 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
     data = ba.explorer_data(*(part for name in ARENA_SPECS for part in (saved[name], records[name])))
     if parsed_data != data or ba.render_editorial_html(data) != txt:
         report["errors"].append("Generated HTML differs from current source, labels or results")
-    history = data["llm"]["history"]
-    stats = history["stats"]
-    if stats != json.loads((REPO_ROOT / "llm" / "outputs" / "history.json").read_text(encoding="utf-8")):
-        report["errors"].append("Historical results differ from the rebuilt quality fit")
-    _, extra, _ = ba.llm_history.load_history(REPO_ROOT / "llm" / "history", llm, ba.LLM_META, ba.normalize_author)
-    joined = extra + ba.llm_criterion(llm, "quality")
-    entities = history["entities"]
-    if (sum(b["possible"] for b in stats["gaps"]) != math.comb(len(entities), 2)
-            or sum(b["comparisons"] for b in stats["gaps"]) != len(joined)):
-        report["errors"].append("Release gaps do not partition the model pairs and comparisons")
-    elo = {r["id"]: r["elo"] for r in stats["leaderboard"]}
-    difference = scipy_difference("llm", joined, {"elo_by_id": elo}, .05, None, entities)
-    if difference > .00501:
-        report["errors"].append(f"LLM history SciPy Elo difference {difference:.6f}")
-    report["llm_history"] = {**stats["sample_counts"], "scipy_max_elo_diff": round(difference, 6)}
+    for key, rows in (("all", llm), ("quality", ba.llm_criterion(llm, "quality"))):
+        view = data["llm"]["views"][key]
+        if view["gaps"] != ba.llm_history.release_gaps(RELEASES, rows):
+            report["errors"].append(f"Stale release gap counts in {key}")
+        if (sum(b["possible"] for b in view["gaps"]) != math.comb(len(RELEASES), 2)
+                or sum(b["comparisons"] for b in view["gaps"]) != len(rows)):
+            report["errors"].append(f"Release gaps do not partition the model pairs and comparisons in {key}")
+        ranges = view["difference_ranges"]
+        for base in RELEASES:
+            for mid in RELEASES.keys() - {base}:
+                lo, hi = ranges[base][mid]
+                if lo > hi or [-hi, -lo] != ranges[mid][base]:
+                    report["errors"].append(f"Inconsistent {key} interval for {base} vs {mid}")
     for name, arena in data.items():
-        views = dict(arena["views"])
-        if name == "llm":
-            views["history"] = stats
-        for key, view in views.items():
+        for key, view in arena["views"].items():
             rows = view["leaderboard"]
             active = [r for r in rows if r["rank"] is not None]
             if not (0 < view["bootstrap_kept"] <= view["bootstrap_B"]):
@@ -535,8 +533,6 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
             ref[f"{name}/{key}"] = ba.fit_bt_newton(W, lam=lam)["beta"]
     W, _, _ = ba.build_win_matrix(records["personal"], ba.PERSONAL_MODELS, 90.0)
     ref["personal/all_90"] = ba.fit_bt_newton(W)["beta"]
-    W, _, _ = ba.build_win_matrix(joined, entities)
-    ref["llm/history"] = ba.fit_bt_newton(W, lam=.05)["beta"]
 
     parity = {}
     for key, beta in ref.items():

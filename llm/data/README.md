@@ -19,4 +19,8 @@ When adding a pair, use a new `pair_id` in both files. Keep one primary `outcome
 
 These are editorial readings of selected comments. The initial pass had access to the original labels. Quote verification checks the source text and cannot establish agreement between readers. For an agreement check, have another reader label a sample from the archive without seeing the verdicts. Include rejected candidates when auditing selection.
 
-The [History view](../history/README.md) reuses every clear quality judgment here. Keep comparisons that involve an earlier model in the [historical supplement](../history/comparisons.jsonl), with the [source comment](../history/evidence.jsonl) and [release metadata](../history/models.json). The two-pair limit applies across both collections.
+## Comparisons involving earlier releases
+
+All models use the same three files. The `quality_only` flag identifies comparisons from the historical search. Those rows have an explicit quality verdict matching the primary outcome. Their choice, speed and cost fields are null because the historical search only assessed quality. The build reports them as `not_reviewed`, separately from comments we reviewed that did not address a criterion.
+
+Add a new model to the [release roster](../history/models.json) before adding its comparisons. The [timeline](../history/README.md) uses the scores from the selected ranking. No additional comparisons or verdicts go into the timeline.
