@@ -213,7 +213,7 @@ def load_hn_pairs(path: Path, entities: list[str], t_ref_ts: float = T_REF_TS) -
             source = sources.get(url)
             if not source or not str(source.get("story_id")).isdigit():
                 raise ValueError(f"{path}:{lineno}: missing archived thread for {url}")
-            if obj.get("quality_only"):
+            if llm_history.expanded(obj):
                 llm_history.validate_backfill(obj, source, LLM_META)
 
             ts = parse_iso_ts(obj["created_at"])
@@ -451,8 +451,47 @@ def fit_bt_fast(W: np.ndarray, lam: float) -> np.ndarray:
     return beta
 
 
+def supported_field(records: list[dict[str, Any]], entities: list[str]) -> np.ndarray:
+    """Select a comparable field for the three sparse LLM questions.
+
+    Repeatedly remove models with fewer than two authors within the group.
+    Rank the largest remaining component, resolving equal sizes by roster
+    order. Ignore the verdicts when choosing the field and fix it across draws.
+    """
+    active = set(entities)
+    while True:
+        authors = defaultdict(set)
+        neighbors = defaultdict(set)
+        for r in records:
+            a, b = r["sorted_pair"]
+            if a in active and b in active:
+                authors[a].add(r["author_cluster_id"])
+                authors[b].add(r["author_cluster_id"])
+                neighbors[a].add(b)
+                neighbors[b].add(a)
+        eligible = {e for e in active if len(authors[e]) >= 2}
+        if eligible == active:
+            break
+        active = eligible
+
+    largest = set()
+    for e in entities:
+        if e not in active:
+            continue
+        component = {e}
+        todo = [e]
+        while todo:
+            new = neighbors[todo.pop()] - component
+            component.update(new)
+            todo.extend(new)
+        active -= component
+        if len(component) > len(largest):
+            largest = component
+    return np.array([e in largest for e in entities])
+
+
 def connected_draws(matrices: np.ndarray, field: np.ndarray) -> np.ndarray:
-    """A rank is comparable only when the entire observed field is connected.
+    """A rank is comparable only when the entire ranked field is connected.
 
     A path of comparisons suffices, even if the wins all go one way. The
     stronger directed condition for an unpenalized fit is checked separately.
@@ -497,13 +536,15 @@ def position_summary(
 
 def author_draws(
     clusters: dict[str, np.ndarray], B: int, rng: np.random.Generator,
+    field: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Draw whole authors and return their multiplicities and win matrices."""
     stack = np.stack([clusters[key] for key in sorted(clusters)])
     n, m, _ = stack.shape
     counts = rng.multinomial(n, np.full(n, 1.0 / n), size=B)
     matrices = (counts @ stack.reshape(n, -1)).reshape(B, m, m)
-    field = (stack.sum(axis=(0, 1)) + stack.sum(axis=(0, 2))) > 0
+    if field is None:
+        field = (stack.sum(axis=(0, 1)) + stack.sum(axis=(0, 2))) > 0
     keep = connected_draws(matrices, field)
     return counts[keep], matrices[keep]
 
@@ -511,13 +552,15 @@ def author_draws(
 def thread_sensitivity(
     records: list[dict[str, Any]], entities: list[str],
     refit: Callable[[list[dict[str, Any]]], tuple[np.ndarray, np.ndarray]],
+    field: np.ndarray | None = None,
 ) -> tuple[int, list[dict[str, Any]]]:
     """Drop each story once, reapplying the author cap to surviving rows."""
     counts: dict[str, Counter[str]] = {e: Counter() for e in entities}
     for r in records:
         for e in r["sorted_pair"]:
             counts[e][r["story_id"]] += 1
-    field = np.array([bool(counts[e]) for e in entities])
+    if field is None:
+        field = np.array([bool(counts[e]) for e in entities])
     results = {}
     for story in sorted({r["story_id"] for r in records}):
         retained = [r for r in records if r["story_id"] != story]
@@ -533,7 +576,7 @@ def thread_sensitivity(
     summary = []
     for e, by_story in counts.items():
         largest = min(by_story, key=lambda key: (-by_story[key], key), default=None)
-        ranks = [trial[e] for trial in results.values()] if by_story else []
+        ranks = [trial[e] for trial in results.values() if e in trial]
         summary.append({
             "threads_n": len(by_story),
             "largest_thread_id": largest,
@@ -555,6 +598,7 @@ def serialize_bt_fit(
     seed: int = BOOTSTRAP_SEED,
     check_unpenalized: bool = False,
     pair_intervals: bool = False,
+    field: np.ndarray | None = None,
 ) -> dict[str, Any]:
     W, cluster_W, stats = build_win_matrix(records, entities, half_life_days=half_life_days)
     fit = fit_bt_newton(W, lam=lam)
@@ -562,19 +606,29 @@ def serialize_bt_fit(
     M = len(entities)
     beta, elo = fit["beta"], fit["elo"]
 
-    field = stats["model_raw_n"] > 0
+    # Keep every judgment in the fit and direct tallies, even if we cannot
+    # reliably place some of these opponents in the published ranking.
+    observed = stats["model_raw_n"] > 0
+    if field is None:
+        field = observed
     connected = bool(connected_draws(W[None, :, :], field)[0])
     order = sorted(range(M), key=lambda i: (not field[i], -float(beta[i]), i))
     rng = np.random.default_rng(seed)
-    draws = author_draws(cluster_W, B, rng)[1] if connected else []
-    samples = np.array([fit_bt_fast(m, lam) for m in draws])
+    # Batch large runs to avoid storing tens of thousands of win matrices.
+    sampled = []
+    if connected:
+        for start in range(0, B, BOOTSTRAP_B):
+            n = min(BOOTSTRAP_B, B - start)
+            draws = author_draws(cluster_W, n, rng, field)[1]
+            sampled.extend(fit_bt_fast(m, lam) for m in draws)
+    samples = np.array(sampled)
     positions = position_summary(samples, field, rng)
 
     def refit(retained: list[dict[str, Any]]) -> tuple[np.ndarray, np.ndarray]:
         matrix, _, _ = build_win_matrix(retained, entities, half_life_days)
         return matrix, fit_bt_fast(matrix, lam)
 
-    thread_fits, sensitivity = thread_sensitivity(records, entities, refit)
+    thread_fits, sensitivity = thread_sensitivity(records, entities, refit, field)
 
     leaderboard = []
     for i in order:
@@ -585,7 +639,7 @@ def serialize_bt_fit(
         ranked = connected and field[i]
         leaderboard.append({
             "rank": 1 + int(np.sum(beta[field] > beta[i] + 1e-10)) if ranked else None,
-            "observed": bool(field[i]),
+            "observed": bool(observed[i]),
             "id": eid,
             "label": meta_map[eid]["label"],
             "beta": round(float(beta[i]), 6) if ranked else None,
@@ -642,7 +696,7 @@ def serialize_bt_fit(
             "unpenalized_grad_inf": unpen.get("grad_inf_norm") if (unpen and unpen.get("mle_finite")) else None,
         },
         "bootstrap_B": B,
-        "bootstrap_kept": len(draws),
+        "bootstrap_kept": len(samples),
         "thread_fits": thread_fits,
         "beta_by_id": {r["id"]: r["beta"] for r in leaderboard},
         "elo_by_id": {r["id"]: r["elo"] for r in leaderboard},
@@ -679,9 +733,14 @@ def attach_judgments(records: list[dict[str, Any]], path: Path) -> None:
             for key, verdict in obj.items():
                 if verdict not in valid:
                     raise ValueError(f"{path}:{line_no}: {pid} invalid {key} verdict {verdict!r}")
-            if row.get("quality_only"):
+            if llm_history.expanded(row):
                 winner = "tie" if row["outcome"] == .5 else row["model_a" if row["outcome"] == 1 else "model_b"]
-                if obj["quality"] != winner or any(obj[k] is not None for k in ("preference", "speed", "cost")):
+                if row.get("reviewed_family") and winner not in obj.values():
+                    raise ValueError(f"{pid} primary verdict missing from judgments")
+                if row.get("reviewed_backfill") and obj["quality"] != winner:
+                    raise ValueError(f"{pid} inconsistent original quality verdict")
+                if row.get("quality_only") and (obj["quality"] != winner or any(
+                        obj[k] is not None for k in ("preference", "speed", "cost"))):
                     raise ValueError(f"{pid} inconsistent quality-only comparison")
             row["judgments"] = obj
     if pairs:
@@ -740,9 +799,13 @@ def run_llm_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str, 
     for i, key in enumerate(LLM_CRITERIA, 1):
         sub = llm_criterion(records, key)
         quality = key == "quality"
+        # Sparse questions lose many draws to disconnection. Generate more
+        # draws for those intervals without changing the connectivity rule.
         fits[key] = serialize_bt_fit(
-            sub, LLM_MODELS, LLM_META, B=B, seed=BOOTSTRAP_SEED if quality else BOOTSTRAP_SEED + i,
+            sub, LLM_MODELS, LLM_META, B=B if quality else 10 * B,
+            seed=BOOTSTRAP_SEED if quality else BOOTSTRAP_SEED + i,
             lam=QUALITY_LAMBDA if quality else SUBSET_LAMBDA, pair_intervals=quality,
+            field=None if quality else supported_field(sub, LLM_MODELS),
         )
         if quality:
             fits[key]["gaps"] = llm_history.release_gaps(LLM_META, sub)
@@ -1378,7 +1441,7 @@ def _lean_pair(r: dict[str, Any]) -> dict[str, Any]:
     }
     if "judgments" in r:
         result["judgments"] = r["judgments"]
-        if r.get("quality_only"):
+        if llm_history.expanded(r):
             result["note"] = r["notes"]
     elif "comparison_scope" in r:
         result.update(tag=r["comparison_scope"], la=r["llm_a"], lb=r["llm_b"])
@@ -1461,7 +1524,8 @@ def render_editorial_html(data: dict[str, Any], initial_arena: str = "llm") -> s
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build HN-only 4-category Anecdata Arena.")
-    parser.add_argument("--bootstrap-b", type=int, default=BOOTSTRAP_B, help="Bootstrap resamples (default 2000).")
+    parser.add_argument("--bootstrap-b", type=int, default=BOOTSTRAP_B,
+                        help="Bootstrap resamples (default 2000, tenfold for LLM choice, speed and cost).")
     args = parser.parse_args()
 
     if args.bootstrap_b < 1:

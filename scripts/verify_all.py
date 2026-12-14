@@ -21,6 +21,7 @@ from typing import Any
 
 import numpy as np
 from scipy.optimize import minimize
+import llm_history
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ELO_BASE = 1500.0
@@ -354,11 +355,11 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
         top_over = dict(sorted(over_2_urls.items(), key=lambda kv: (-kv[1], kv[0]))[:10])
         errors.append(f"[{arena}] {len(over_2_urls)} HN comment URLs exceed max 2 pairs/URL: {top_over}")
 
-    # Keep the original coverage check. Historical-only releases carry their
-    # low-count warnings into the combined ranking instead of disappearing.
+    # Keep the original coverage check. Additional releases with limited
+    # evidence are flagged individually in the combined ranking.
     sparse = set()
     if arena == "llm":
-        original = {r[k] for r in pairs if not r.get("quality_only") for k in ("model_a", "model_b")}
+        original = {r[k] for r in pairs if not llm_history.expanded(r) for k in ("model_a", "model_b")}
         sparse = {e for e in entities if e not in original and 0 < ent_counts[e] < 15}
         report["sparse_llm_releases"] = {e: ent_counts[e] for e in sorted(sparse)}
     under_15 = [e for e in entities if ent_counts[e] < 15 and e not in sparse]
@@ -491,6 +492,13 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
         for key, view in arena["views"].items():
             rows = view["leaderboard"]
             active = [r for r in rows if r["rank"] is not None]
+            if name == "llm":
+                expected = set(RELEASES)
+                if key not in ("all", "quality"):
+                    support = ba.supported_field(ba.llm_criterion(llm, key), arena["entities"])
+                    expected = {e for e, keep in zip(arena["entities"], support) if keep}
+                if {r["id"] for r in active} != expected:
+                    report["errors"].append(f"{name}/{key} incorrect set of ranked releases")
             if not (0 < view["bootstrap_kept"] <= view["bootstrap_B"]):
                 report["errors"].append(f"{name}/{key} has no comparable resamples")
             if abs(sum(r["prob_rank_1"] or 0 for r in active) - 1) > 1e-5:

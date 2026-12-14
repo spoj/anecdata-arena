@@ -19,8 +19,12 @@ def read_models(path: Path) -> dict:
     return dict(sorted(models.items(), key=lambda item: (item[1]["launch"], item[0])))
 
 
+def expanded(row):
+    return any(row.get(key) for key in ("quality_only", "reviewed_backfill", "reviewed_family"))
+
+
 def validate_backfill(row, item, models):
-    """Keep the stricter provenance checks on the historical quality sample."""
+    """Check dates, sources and literal excerpts for expanded release coverage."""
     a, b = row["model_a"], row["model_b"]
     day = date.fromisoformat(row["created_at"][:10])
     floor = max("2025-01-01", models[a]["launch"], models[b]["launch"])

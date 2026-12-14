@@ -79,6 +79,18 @@ class Judgments(unittest.TestCase):
         for key in ("preference", "speed", "cost"):
             self.assertEqual(arena.llm_criterion([row], key), [])
 
+    def test_family_review_allows_multiple_questions_but_one_primary_result(self):
+        for flag in ("reviewed_family", "reviewed_backfill"):
+            row = dict(record("1"), **{flag: True})
+            with self.assertRaises(ValueError):
+                self.attach([row], [answers("1", quality="b")])
+            self.attach([row], [answers("1")])
+            self.assertEqual(arena.llm_criterion([row], "preference")[0]["outcome"], 0.)
+        row = dict(record("2"), reviewed_family=True)
+        self.attach([row], [answers("2", quality=None, speed="a")])
+        self.assertEqual(arena.llm_criterion([row], "quality"), [])
+        self.assertEqual(arena.llm_criterion([row], "speed")[0]["outcome"], 1.)
+
     def test_scenario_depends_only_on_the_assumed_proxy(self):
         models = ["gemini-4-neon", "gemini-4-carbon"]
         fixture = {"elo_by_id": dict.fromkeys(models, 1500)}
@@ -93,6 +105,34 @@ class Judgments(unittest.TestCase):
 
 
 class RankStability(unittest.TestCase):
+    def test_sparse_questions_keep_direct_evidence_outside_the_ranked_group(self):
+        rows = [
+            record("1"), record("2", author="bob", story="2"),
+            record("3", "b", "c", author="bob", winner="c"),
+            record("4", "c", "d", author="dan", winner="d"),
+            record("5", "c", "d", author="dan", winner="d"),
+            record("6", "e", "f", winner="f"), record("7", "e", "f", author="bob", winner="e"),
+        ]
+        ids = list("abcdefg")
+        field = arena.supported_field(rows, ids)
+        # d has one author despite two comments. Removing d leaves c with
+        # one author too. The two equally sized components cannot share ranks.
+        self.assertEqual(field.tolist(), [True, True, False, False, False, False, False])
+        self.assertTrue(np.array_equal(field, arena.supported_field(rows[::-1], ids)))
+        result = arena.serialize_bt_fit(rows, ids, {e: {"label": e} for e in ids}, field=field, B=100)
+        by_id = {r["id"]: r for r in result["leaderboard"]}
+        self.assertEqual(result["h2h"]["c"]["d"]["n"], 2)
+        self.assertIsNone(result["h2h"]["c"]["d"]["bt"])
+        self.assertEqual(result["sample_counts"]["raw_quotes"], 7)
+        self.assertEqual(result["thread_fits"], 2)
+        self.assertTrue(by_id["d"]["observed"])
+        self.assertFalse(by_id["g"]["observed"])
+        for e in "cdefg":
+            for key in ("rank", "elo", "rank_high", "prob_rank_1", "thread_rank_low"):
+                self.assertIsNone(by_id[e][key])
+        self.assertTrue(0 < result["bootstrap_kept"] < result["bootstrap_B"])
+        self.assertEqual(sum(by_id[e]["prob_rank_1"] for e in "ab"), 1)
+
     def test_absences_and_disconnected_components_are_unranked(self):
         for rows, universe, n in [
             ([], "abc", 0),
