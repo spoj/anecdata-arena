@@ -153,7 +153,11 @@ def indep_bt_bfgs(W: np.ndarray, lam: float) -> np.ndarray:
         np.fill_diagonal(N, 0.0)
         grad = -(np.sum(W - N * p, axis=1) - lam * b)
         return nll, grad
-    res = minimize(nll_grad, np.zeros(M), jac=True, method="L-BFGS-B", options={"ftol": 0.0, "gtol": 1e-12})
+    # The quality fit can need more than 20 line search steps near the minimum.
+    res = minimize(
+        nll_grad, np.zeros(M), jac=True, method="L-BFGS-B",
+        options={"ftol": 0.0, "gtol": 1e-12, "maxls": 50},
+    )
     assert res.success, f"L-BFGS-B failed: {res.message}"
     return res.x - np.mean(res.x)
 
