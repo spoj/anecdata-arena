@@ -19,8 +19,16 @@ When adding a pair, use a new `pair_id` in both files. Keep one primary `outcome
 
 These are editorial readings of selected comments. The initial pass had access to the original labels. Quote verification checks the source text and cannot establish agreement between readers. For an agreement check, have another reader label a sample from the archive without seeing the verdicts. Include rejected candidates when auditing selection.
 
-## Comparisons involving earlier releases
+## Coverage and release identity
 
-All models use the same three files. The `quality_only` flag identifies comparisons from the historical search. Those rows have an explicit quality verdict matching the primary outcome. Their choice, speed and cost fields are null because the historical search only assessed quality. The build reports them as `not_reviewed`, separately from comments we reviewed that did not address a criterion.
+All models use the same comparison, judgment and evidence files. The flags below describe the scope of the review. They carry no extra weight.
+
+- `quality_only` marks 426 comparisons we assessed for quality alone. Their primary outcome matches the quality verdict. The other questions have null values and count as `not_reviewed`, separate from an author who gave no answer.
+- `reviewed_backfill` marks 57 earlier comparisons involving DeepSeek or Qwen that we revisited for choice, speed and cost. The original primary and quality verdicts stand.
+- `reviewed_family` marks 461 additional comparisons involving Qwen, DeepSeek or Kimi. We checked all four questions. The primary outcome must appear among the judgments.
+
+For these additions we checked the thread, date, author and exact excerpts against the archived Hacker News comment. Context can identify a release when the author replies directly to another comment or refers to the subject of a launch thread. Omit a comparison if the version remains ambiguous.
+
+We distinguish Qwen model sizes and separate Max, Coder, Coder Next and Flash Next. The original 235B includes its July updates. Kimi K2 includes the 0905 revision. K2 Thinking is separate. K3.1 Pro includes the faster serving option. DeepSeek V3 includes 0324, R1 includes 0528, V3.1 includes Terminus, V4 Pro includes 0813 and V4 Flash includes 0731. We exclude R1 distillations, V3.2 Exp and Speciale. We track the September V4.1 Flash and October 1017 releases separately. The [roster](../history/models.json) links each entry to a release source.
 
 Add a new model to the [release roster](../history/models.json) before adding its comparisons. The [timeline](../history/README.md) uses the scores from the selected ranking. No additional comparisons or verdicts go into the timeline.
