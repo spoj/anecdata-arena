@@ -23,6 +23,14 @@
     "sub": "OpenAI",
     "short": "o1"
   },
+  "deepseek-v3": {
+    "label": "DeepSeek V3",
+    "short": "V3",
+    "sub": "DeepSeek",
+    "launch": "2024-12-26",
+    "announcement": "https://github.com/deepseek-ai/DeepSeek-V3",
+    "launch_thread": 42514633
+  },
   "deepseek-r1": {
     "label": "DeepSeek R1",
     "launch": "2025-01-20",
@@ -63,6 +71,14 @@
     "sub": "OpenAI",
     "short": "o3"
   },
+  "qwen3-235b": {
+    "label": "Qwen3 235B",
+    "short": "Qwen3 235B",
+    "sub": "Alibaba",
+    "launch": "2025-04-28",
+    "announcement": "https://qwenlm.github.io/blog/qwen3/",
+    "launch_thread": 43825900
+  },
   "claude-opus-4": {
     "label": "Claude Opus 4",
     "launch": "2025-05-22",
@@ -78,6 +94,14 @@
     "launch_thread": 44063703,
     "sub": "Anthropic",
     "short": "Sonnet 4"
+  },
+  "kimi-k2": {
+    "label": "Kimi K2",
+    "short": "Kimi K2",
+    "sub": "Moonshot AI",
+    "launch": "2025-07-11",
+    "announcement": "https://github.com/MoonshotAI/Kimi-K2",
+    "launch_thread": 44533403
   },
   "qwen3-coder-480b": {
     "label": "Qwen3-Coder 480B",
@@ -95,6 +119,14 @@
     "sub": "OpenAI",
     "short": "GPT-5"
   },
+  "deepseek-v3.1": {
+    "label": "DeepSeek V3.1",
+    "short": "V3.1",
+    "sub": "DeepSeek",
+    "launch": "2025-08-21",
+    "announcement": "https://api-docs.deepseek.com/news/news250821",
+    "launch_thread": 44976764
+  },
   "claude-sonnet-4.5": {
     "label": "Claude Sonnet 4.5",
     "launch": "2025-09-29",
@@ -102,6 +134,14 @@
     "launch_thread": 45415962,
     "sub": "Anthropic",
     "short": "Sonnet 4.5"
+  },
+  "kimi-k2-thinking": {
+    "label": "Kimi K2 Thinking",
+    "short": "Kimi K2 Thinking",
+    "sub": "Moonshot AI",
+    "launch": "2025-11-06",
+    "announcement": "https://moonshotai.github.io/Kimi-K2/thinking.html",
+    "launch_thread": 45836070
   },
   "gemini-3-pro": {
     "label": "Gemini 3 Pro",
@@ -119,6 +159,14 @@
     "sub": "Anthropic",
     "short": "Opus 4.5"
   },
+  "deepseek-v3.2": {
+    "label": "DeepSeek V3.2",
+    "short": "V3.2",
+    "sub": "DeepSeek",
+    "launch": "2025-12-01",
+    "announcement": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2",
+    "launch_thread": 46108780
+  },
   "gpt-5.2": {
     "label": "GPT-5.2",
     "launch": "2025-12-11",
@@ -127,6 +175,22 @@
     "sub": "OpenAI",
     "short": "GPT-5.2"
   },
+  "kimi-k2.5": {
+    "label": "Kimi K2.5",
+    "short": "Kimi K2.5",
+    "sub": "Moonshot AI",
+    "launch": "2026-01-27",
+    "announcement": "https://www.kimi.com/blog/kimi-k2-5.html",
+    "launch_thread": 46775961
+  },
+  "qwen3-coder-next": {
+    "label": "Qwen3-Coder-Next",
+    "short": "Qwen3-Coder-Next",
+    "sub": "Alibaba",
+    "launch": "2026-02-03",
+    "announcement": "https://qwen.ai/blog?id=qwen3-coder-next",
+    "launch_thread": 46872706
+  },
   "claude-opus-4.6": {
     "label": "Claude Opus 4.6",
     "launch": "2026-02-05",
@@ -134,6 +198,30 @@
     "launch_thread": 46902223,
     "sub": "Anthropic",
     "short": "Opus 4.6"
+  },
+  "qwen3.5-397b": {
+    "label": "Qwen3.5 397B",
+    "short": "Qwen3.5 397B",
+    "sub": "Alibaba",
+    "launch": "2026-02-16",
+    "announcement": "https://qwen.ai/blog?id=qwen3.5",
+    "launch_thread": 47032876
+  },
+  "qwen3.5-27b": {
+    "label": "Qwen3.5 27B",
+    "short": "Qwen3.5 27B",
+    "sub": "Alibaba",
+    "launch": "2026-02-24",
+    "announcement": "https://huggingface.co/Qwen/Qwen3.5-27B",
+    "launch_thread": 47141052
+  },
+  "qwen3.5-35b": {
+    "label": "Qwen3.5 35B-A3B",
+    "short": "Qwen3.5 35B-A3B",
+    "sub": "Alibaba",
+    "launch": "2026-02-24",
+    "announcement": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B",
+    "launch_thread": 47141052
   },
   "gpt-5.4": {
     "label": "GPT-5.4",
@@ -151,6 +239,22 @@
     "sub": "Anthropic",
     "short": "Opus 4.7"
   },
+  "qwen3.6-35b": {
+    "label": "Qwen3.6 35B-A3B",
+    "short": "Qwen3.6 35B-A3B",
+    "sub": "Alibaba",
+    "launch": "2026-04-16",
+    "announcement": "https://qwen.ai/blog?id=qwen3.6-35b-a3b",
+    "launch_thread": 47792764
+  },
+  "kimi-k2.6": {
+    "label": "Kimi K2.6",
+    "short": "Kimi K2.6",
+    "sub": "Moonshot AI",
+    "launch": "2026-04-20",
+    "announcement": "https://www.kimi.com/blog/kimi-k2-6",
+    "launch_thread": 47835735
+  },
   "qwen3.6-27b": {
     "label": "Qwen3.6 27B",
     "launch": "2026-04-22",
@@ -166,6 +270,30 @@
     "launch_thread": 47879092,
     "sub": "OpenAI",
     "short": "GPT-5.5"
+  },
+  "deepseek-v4-flash": {
+    "label": "DeepSeek V4 Flash",
+    "short": "V4 Flash",
+    "sub": "DeepSeek",
+    "launch": "2026-04-24",
+    "announcement": "https://api-docs.deepseek.com/news/news260424",
+    "launch_thread": 47884971
+  },
+  "deepseek-v4-pro": {
+    "label": "DeepSeek V4 Pro",
+    "short": "V4 Pro",
+    "sub": "DeepSeek",
+    "launch": "2026-04-24",
+    "announcement": "https://api-docs.deepseek.com/news/news260424",
+    "launch_thread": 47884971
+  },
+  "qwen3.7-max": {
+    "label": "Qwen3.7 Max",
+    "short": "Qwen3.7 Max",
+    "sub": "Alibaba",
+    "launch": "2026-05-20",
+    "announcement": "https://qwen.ai/blog?id=qwen3.7",
+    "launch_thread": 48205626
   },
   "claude-opus-4.8": {
     "label": "Claude Opus 4.8",
@@ -183,6 +311,14 @@
     "sub": "Anthropic",
     "short": "Fable 5"
   },
+  "kimi-k2.7-code": {
+    "label": "Kimi K2.7 Code",
+    "short": "Kimi K2.7 Code",
+    "sub": "Moonshot AI",
+    "launch": "2026-06-12",
+    "announcement": "https://huggingface.co/moonshotai/Kimi-K2.7-Code",
+    "launch_thread": 48502347
+  },
   "gpt-5.6-sol": {
     "label": "GPT-5.6 Sol",
     "launch": "2026-07-09",
@@ -190,6 +326,14 @@
     "launch_thread": 48849066,
     "sub": "OpenAI",
     "short": "GPT-5.6 Sol"
+  },
+  "kimi-k3": {
+    "label": "Kimi K3",
+    "short": "Kimi K3",
+    "sub": "Moonshot AI",
+    "launch": "2026-07-16",
+    "announcement": "https://www.kimi.com/en/blog/kimi-k3",
+    "launch_thread": 48935342
   },
   "claude-opus-5": {
     "label": "Claude Opus 5",
@@ -199,6 +343,14 @@
     "sub": "Anthropic",
     "short": "Opus 5"
   },
+  "qwen3.8-max": {
+    "label": "Qwen3.8 Max",
+    "short": "Qwen3.8 Max",
+    "sub": "Alibaba",
+    "launch": "2026-08-03",
+    "announcement": "https://qwen.ai/blog?id=qwen3.8",
+    "launch_thread": 49150470
+  },
   "qwen3.8-27b": {
     "label": "Qwen3.8 27B",
     "launch": "2026-08-14",
@@ -207,6 +359,14 @@
     "sub": "Alibaba",
     "short": "Qwen3.8 27B"
   },
+  "qwen3.8-flash-next": {
+    "label": "Qwen3.8 Flash Next",
+    "short": "Qwen3.8 Flash Next",
+    "sub": "Alibaba",
+    "launch": "2026-08-26",
+    "announcement": "https://qwen.ai/blog?id=qwen3.8-flash-next",
+    "launch_thread": 49448210
+  },
   "gpt-6-astra": {
     "label": "GPT-6 Astra",
     "launch": "2026-09-03",
@@ -214,6 +374,14 @@
     "launch_thread": 49554643,
     "sub": "OpenAI",
     "short": "GPT-6 Astra"
+  },
+  "deepseek-v4.1-flash": {
+    "label": "DeepSeek V4.1 Flash (Sep)",
+    "short": "V4.1 Flash (Sep)",
+    "sub": "DeepSeek",
+    "launch": "2026-09-10",
+    "announcement": "https://api-docs.deepseek.com/news/news260910/",
+    "launch_thread": 49639090
   },
   "claude-opus-5.5": {
     "label": "Claude Opus 5.5",
@@ -249,15 +417,23 @@
     "speed_tps": 107.0
   },
   "deepseek-v4.1-flash-1017": {
-    "label": "DeepSeek-V4.1-Flash",
+    "label": "DeepSeek V4.1 Flash 1017",
     "launch": "2026-10-17",
     "announcement": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
     "launch_thread": 50129045,
-    "short": "DS V4.1F",
+    "short": "V4.1 Flash 1017",
     "sub": "DeepSeek",
     "price_output": 1.2,
     "verbosity_mult": 1.0,
     "speed_tps": 137.0
+  },
+  "kimi-k3.1-pro": {
+    "label": "Kimi K3.1 Pro",
+    "short": "Kimi K3.1 Pro",
+    "sub": "Moonshot AI",
+    "launch": "2026-10-23",
+    "announcement": "https://www.kimi.com/en/blog/kimi-k3-1-pro",
+    "launch_thread": 50212065
   },
   "gemini-4-carbon": {
     "label": "Gemini 4 Carbon",
@@ -292,6 +468,14 @@
     "verbosity_mult": 0.9,
     "speed_tps": 150.0
   },
+  "qwen4-max": {
+    "label": "Qwen4 Max",
+    "short": "Qwen4 Max",
+    "sub": "Alibaba",
+    "launch": "2026-11-16",
+    "announcement": "https://qwen.ai/blog?id=qwen4-max",
+    "launch_thread": 50513215
+  },
   "gpt-6.2-astra": {
     "label": "GPT-6.2 Astra",
     "launch": "2026-11-17",
@@ -324,6 +508,14 @@
     "price_output": 15.0,
     "verbosity_mult": 1.05,
     "speed_tps": 108.0
+  },
+  "qwen4-35b": {
+    "label": "Qwen4 35B-A3B",
+    "short": "Qwen4 35B-A3B",
+    "sub": "Alibaba",
+    "launch": "2026-12-04",
+    "announcement": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "launch_thread": 50755448
   },
   "gpt-6.3-astra": {
     "label": "GPT-6.3 Astra",
