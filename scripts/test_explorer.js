@@ -146,7 +146,7 @@ assert.equal(api.state().key, "all");
 assert.ok(ids.leaders.innerHTML.includes('data-id="gpt-4o"'));
 assert.ok(ids.leaders.innerHTML.includes('data-id="gpt-6.3-astra"'));
 assert.ok(!ids.views.querySelectorAll().some(x => x.dataset.view === "history"));
-for (const [family, newest] of [["qwen", "qwen4-35b"], ["deepseek", "deepseek-v4.1-flash-1017"], ["kimi", "kimi-k3.1-pro"]]) {
+for (const [family, newest] of [["qwen", "qwen4-35b"], ["deepseek", "deepseek-v4.1-flash-1214"], ["kimi", "kimi-k3.1-pro"]]) {
   go("#llm/all/family/" + family);
   assert.equal(ids.family.value, family);
   const matches = viewPairs("llm", "all").filter(p => p.a.startsWith(family) || p.b.startsWith(family));

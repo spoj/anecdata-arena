@@ -527,5 +527,13 @@
     "price_output": 40.0,
     "verbosity_mult": 1.55,
     "speed_tps": 55.0
+  },
+  "deepseek-v4.1-flash-1214": {
+    "label": "DeepSeek V4.1 Flash 1214",
+    "short": "V4.1 Flash 1214",
+    "sub": "DeepSeek",
+    "launch": "2026-12-14",
+    "announcement": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "launch_thread": 50889013
   }
 }
