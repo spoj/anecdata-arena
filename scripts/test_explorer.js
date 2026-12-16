@@ -237,6 +237,13 @@ assert.equal(api.state().key, "all");
 assert.ok(ids.leaders.innerHTML.includes('data-id="gpt-4o"'));
 assert.ok(ids.leaders.innerHTML.includes('data-id="gpt-6.3-astra"'));
 assert.ok(!ids.views.querySelectorAll().some(x => x.dataset.view === "history"));
+// Two judgments from one author's report share the note and source link.
+const ctRows = h.pairs.filter(p => p.u.endsWith("=50917778"));
+assert.equal(ctRows.length, 2);
+const card = api.commentCard(ctRows);
+assert.equal(card.match(/href="https:\/\/radaibench\.org\//g)?.length, 1);
+assert.equal(card.match(/RadAIBench test/g)?.length, 1);
+assert.doesNotMatch(api.commentCard([{...ctRows[0], report: "javascript:alert(1)"}]), /Author’s report/);
 for (const [family, newest] of [["qwen", "qwen4-35b"], ["deepseek", "deepseek-v4.1-flash-1214"], ["kimi", "kimi-k3.1-pro"]]) {
   go("#llm/all/family/" + family);
   assert.equal(ids.family.value, family);

@@ -216,7 +216,9 @@ def load_hn_pairs(path: Path, entities: list[str], t_ref_ts: float = T_REF_TS) -
             source = sources.get(url)
             if not source or not str(source.get("story_id")).isdigit():
                 raise ValueError(f"{path}:{lineno}: missing archived thread for {url}")
-            if llm_history.expanded(obj):
+            if obj.get("report_url") and obj["report_url"] != source.get("story_url"):
+                raise ValueError(f"{path}:{lineno}: report differs from the submitted story")
+            if llm_history.expanded(obj) or obj.get("report_url"):
                 llm_history.validate_backfill(obj, source, LLM_META)
 
             ts = parse_iso_ts(obj["created_at"])
@@ -1444,8 +1446,10 @@ def _lean_pair(r: dict[str, Any]) -> dict[str, Any]:
     }
     if "judgments" in r:
         result["judgments"] = r["judgments"]
-        if llm_history.expanded(r):
+        if llm_history.expanded(r) or r.get("report_url"):
             result["note"] = r["notes"]
+        if r.get("report_url"):
+            result["report"] = r["report_url"]
     elif "comparison_scope" in r:
         result.update(tag=r["comparison_scope"], la=r["llm_a"], lb=r["llm_b"])
     else:

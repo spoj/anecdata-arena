@@ -29,6 +29,8 @@ All models use the same comparison, judgment and evidence files. The flags below
 
 For these additions we checked the thread, date, author and exact excerpts against the archived Hacker News comment. Context can identify a release when the author replies directly to another comment or refers to the subject of a launch thread. Omit a comparison if the version remains ambiguous.
 
+When the author of a test names the winner in a comment and identifies the opponents in their own submission, `report_url` links to that submission. For [RadAIBench](https://news.ycombinator.com/item?id=50917778) we used the [author’s results](https://radaibench.org/articles/why-impressive-radiology-ai-scores-fall-apart-on-real-ct-reports/) to identify the two closest runners-up on full CT reports. The two comparisons share one author and one discussion. Replies repeating those results add no votes.
+
 We distinguish Qwen model sizes and separate Max, Coder, Coder Next and Flash Next. The original 235B includes its July updates. Kimi K2 includes the 0905 revision. K2 Thinking is separate. K3.1 Pro includes the faster serving option. DeepSeek V3 includes 0324, R1 includes 0528, V3.1 includes Terminus, V4 Pro includes 0813 and V4 Flash includes 0731. We exclude R1 distillations, V3.2 Exp and Speciale. We track the September V4.1 Flash, October 1017 and December 1214 releases separately. The [roster](../history/models.json) links each entry to a release source.
 
 Add a new model to the [release roster](../history/models.json) before adding its comparisons. The [timeline](../history/README.md) uses the scores from the selected ranking. No additional comparisons or verdicts go into the timeline.

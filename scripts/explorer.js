@@ -407,6 +407,9 @@ function verdict(r) {
 
 function commentCard(rows) {
   const r = rows[0];
+  const report = rows.find(p => p.report?.startsWith("https://"))?.report;
+  const reportLink = report ?
+    ` · <a href="${escapeHTML(report)}" target="_blank" rel="noopener noreferrer">Author’s report ↗</a>` : "";
   const item = r.u.match(/^https:\/\/news\.ycombinator\.com\/item\?id=(\d+)$/)?.[1];
   const excerpts = [...new Set(rows.map(p => p.q.trim()))];
   const quotes = excerpts.filter(q => !excerpts.some(other => other !== q && other.includes(q)));
@@ -418,7 +421,7 @@ function commentCard(rows) {
     ${[...new Set(rows.map(p => p.note).filter(Boolean))].map(note => `<p class="reading">${escapeHTML(note)}</p>`).join("")}
     ${quotes.map(q => `<blockquote>${escapeHTML(q)}</blockquote>`).join("")}
     ${expand}
-    <p class="source">${escapeHTML(r.au)} · <time>${escapeHTML(r.d)}</time> · ${hnLink(item, (r.st || "Hacker News") + " ↗")}</p>
+    <p class="source">${escapeHTML(r.au)} · <time>${escapeHTML(r.d)}</time> · ${hnLink(item, (r.st || "Hacker News") + " ↗")}${reportLink}</p>
   </article>`;
 }
 
