@@ -1,0 +1,1564 @@
+{
+  "title": "Decision models",
+  "window": [
+    "2026-09-19",
+    "2026-12-16"
+  ],
+  "meta": {
+    "jev": {
+      "label": "TypeSafe Jev",
+      "short": "Jev"
+    },
+    "clef": {
+      "label": "Cloudflare Clef",
+      "short": "Clef"
+    },
+    "openai-decisions": {
+      "label": "OpenAI Decisions",
+      "short": "OpenAI Decisions"
+    },
+    "gemini-decision-1": {
+      "label": "Gemini Decision 1",
+      "short": "Gemini Decision 1"
+    },
+    "gemini-decision-2": {
+      "label": "Gemini Decision 2",
+      "short": "Gemini Decision 2"
+    },
+    "laya": {
+      "label": "Laya",
+      "short": "Laya"
+    },
+    "clef-flash": {
+      "label": "Cloudflare Clef Flash",
+      "short": "Clef Flash"
+    },
+    "liquid-d1": {
+      "label": "Liquid d1",
+      "short": "Liquid d1"
+    },
+    "mercury-decide": {
+      "label": "Mercury Decide",
+      "short": "Mercury Decide"
+    },
+    "microsoft-decision-1": {
+      "label": "Microsoft Decision-1",
+      "short": "Microsoft Decision 1"
+    },
+    "strands-decider-2b": {
+      "label": "Strands Decider 2B",
+      "short": "Strands Decider 2B"
+    },
+    "strands-decider-v2": {
+      "label": "Strands Decider V2",
+      "short": "Strands Decider V2"
+    },
+    "jevk5": {
+      "label": "JevK5",
+      "short": "JevK5"
+    },
+    "perplexity-decider-1.3": {
+      "label": "Perplexity Decider 1.3",
+      "short": "Decider 1.3"
+    },
+    "perplexity-decider-1.2": {
+      "label": "Perplexity Decider 1.2",
+      "short": "Decider 1.2"
+    },
+    "decider-4b": {
+      "label": "Decider 4B",
+      "short": "Decider 4B"
+    },
+    "kev": {
+      "label": "Kev (size unspecified)",
+      "short": "Kev"
+    },
+    "kev-4b-bf16": {
+      "label": "Kev 4B BF16",
+      "short": "Kev 4B BF16"
+    },
+    "kev-8b-q8": {
+      "label": "Kev 8B Q8",
+      "short": "Kev 8B Q8"
+    },
+    "jeff": {
+      "label": "Jeff (size unspecified)",
+      "short": "Jeff"
+    },
+    "jeff-2b": {
+      "label": "Jeff 2B",
+      "short": "Jeff 2B"
+    },
+    "jeff-0.8b": {
+      "label": "Jeff 0.8B",
+      "short": "Jeff 0.8B"
+    },
+    "jeeves": {
+      "label": "Jeeves",
+      "short": "Jeeves"
+    },
+    "span-02": {
+      "label": "Span-02",
+      "short": "Span-02"
+    },
+    "mammoth-1": {
+      "label": "Mammoth-1",
+      "short": "Mammoth-1"
+    },
+    "d3": {
+      "label": "d3 (size unspecified)",
+      "short": "d3"
+    },
+    "flan-t5": {
+      "label": "FLAN-T5",
+      "short": "FLAN-T5",
+      "baseline": true
+    },
+    "gemini-2.5-flash-lite": {
+      "label": "Gemini 2.5 Flash-Lite",
+      "short": "Gemini 2.5 Flash-Lite",
+      "baseline": true
+    },
+    "glm-5.3-flash": {
+      "label": "GLM-5.3 Flash",
+      "short": "GLM-5.3 Flash",
+      "baseline": true
+    },
+    "gpt-5.6-luna": {
+      "label": "GPT-5.6 Luna",
+      "short": "GPT-5.6 Luna",
+      "baseline": true
+    },
+    "gpt-6-luna": {
+      "label": "GPT-6 Luna",
+      "short": "GPT-6 Luna",
+      "baseline": true
+    },
+    "muse-glimmer-tuned": {
+      "label": "Muse Glimmer (fine-tuned)",
+      "short": "Muse Glimmer (fine-tuned)",
+      "baseline": true
+    },
+    "qwen2-7b": {
+      "label": "Qwen2-7B",
+      "short": "Qwen2-7B",
+      "baseline": true
+    },
+    "qwen3.5-397b": {
+      "label": "Qwen3.5 397B",
+      "short": "Qwen3.5 397B",
+      "baseline": true
+    },
+    "scaledown-extract": {
+      "label": "ScaleDown Extract",
+      "short": "ScaleDown Extract",
+      "baseline": true
+    }
+  },
+  "views": {
+    "all": {
+      "comments": 85,
+      "authors": 75,
+      "threads": 38,
+      "comparisons": 56,
+      "notes": 37,
+      "models": [
+        {
+          "id": "jev",
+          "comments": 62,
+          "authors": 56,
+          "threads": 34,
+          "tasks": [
+            "Image analysis",
+            "Meal logging",
+            "Entity matching",
+            "Value for money",
+            "Booking requests",
+            "API latency",
+            "Classification",
+            "API evaluation",
+            "Local inference",
+            "Hosted inference",
+            "Domain testing",
+            "Production choice",
+            "Cloud hosting",
+            "Search filtering",
+            "Error correction",
+            "Production trial",
+            "Text tasks",
+            "Workplace trial",
+            "PDF classification",
+            "Command review",
+            "Browser tags",
+            "Interface labels",
+            "Citation checks",
+            "Prototype",
+            "Confidence scores",
+            "Moderation",
+            "Human review",
+            "Trial on 250 cases",
+            "Batch labeling",
+            "Irony detection",
+            "Text search",
+            "Reliability",
+            "Complex queries",
+            "Synthetic labels",
+            "Support tickets",
+            "Business labels",
+            "Unfamiliar tasks",
+            "Replacement trial",
+            "Launch pricing",
+            "Tone assessment",
+            "Pipeline trial",
+            "Label verification",
+            "Completion checks",
+            "Prompt testing",
+            "Model routing",
+            "Tool selection",
+            "Answer checking",
+            "Long context",
+            "Email triage",
+            "Rubric scoring",
+            "Speech segmentation",
+            "Navigation"
+          ],
+          "direct": 40,
+          "baseline": 7
+        },
+        {
+          "id": "openai-decisions",
+          "comments": 15,
+          "authors": 14,
+          "threads": 7,
+          "tasks": [
+            "Image analysis",
+            "Meal logging",
+            "API latency",
+            "API evaluation",
+            "Production choice",
+            "Production trial",
+            "Text tasks",
+            "Workplace trial",
+            "Browser tags",
+            "Interface labels",
+            "Job ads",
+            "Game testing",
+            "Tool selection",
+            "Probability estimates"
+          ],
+          "direct": 11,
+          "baseline": 0
+        },
+        {
+          "id": "clef",
+          "comments": 14,
+          "authors": 14,
+          "threads": 8,
+          "tasks": [
+            "Cloud hosting",
+            "Error correction",
+            "Text tasks",
+            "Command review",
+            "Browser tags",
+            "Hosted inference",
+            "Prototype",
+            "Moderation",
+            "Human review",
+            "Trial on 250 cases",
+            "PDF extraction",
+            "Model routing",
+            "Screen checks",
+            "Coin recognition"
+          ],
+          "direct": 10,
+          "baseline": 0
+        },
+        {
+          "id": "laya",
+          "comments": 10,
+          "authors": 10,
+          "threads": 5,
+          "tasks": [
+            "PDF classification",
+            "Text search",
+            "Reliability",
+            "Local inference",
+            "Complex queries",
+            "Synthetic labels",
+            "Support tickets",
+            "Business labels",
+            "Pipeline trial",
+            "Parity test"
+          ],
+          "direct": 8,
+          "baseline": 0
+        },
+        {
+          "id": "gemini-decision-1",
+          "comments": 4,
+          "authors": 4,
+          "threads": 4,
+          "tasks": [
+            "Meal logging",
+            "Value for money",
+            "Classification",
+            "Voice agents"
+          ],
+          "direct": 3,
+          "baseline": 0
+        },
+        {
+          "id": "mercury-decide",
+          "comments": 4,
+          "authors": 2,
+          "threads": 3,
+          "tasks": [
+            "Domain testing",
+            "Browser tags",
+            "Interface labels",
+            "Confidence scores"
+          ],
+          "direct": 4,
+          "baseline": 1
+        },
+        {
+          "id": "perplexity-decider-1.3",
+          "comments": 4,
+          "authors": 3,
+          "threads": 1,
+          "tasks": [
+            "Entity matching",
+            "Data extraction",
+            "PDF extraction"
+          ],
+          "direct": 2,
+          "baseline": 1
+        },
+        {
+          "id": "clef-flash",
+          "comments": 3,
+          "authors": 3,
+          "threads": 3,
+          "tasks": [
+            "API latency",
+            "Email triage"
+          ],
+          "direct": 1,
+          "baseline": 0
+        },
+        {
+          "id": "liquid-d1",
+          "comments": 3,
+          "authors": 3,
+          "threads": 3,
+          "tasks": [
+            "Command review",
+            "Job ads",
+            "Tool checks"
+          ],
+          "direct": 1,
+          "baseline": 0
+        },
+        {
+          "id": "jevk5",
+          "comments": 2,
+          "authors": 2,
+          "threads": 2,
+          "tasks": [
+            "Local inference",
+            "Answer checking"
+          ],
+          "direct": 1,
+          "baseline": 0
+        },
+        {
+          "id": "span-02",
+          "comments": 2,
+          "authors": 2,
+          "threads": 1,
+          "tasks": [
+            "Podcast ads",
+            "Hosted inference"
+          ],
+          "direct": 2,
+          "baseline": 0
+        },
+        {
+          "id": "strands-decider-2b",
+          "comments": 2,
+          "authors": 2,
+          "threads": 1,
+          "tasks": [
+            "Urgency checks",
+            "Email triage"
+          ],
+          "direct": 0,
+          "baseline": 0
+        },
+        {
+          "id": "decider-4b",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Local models"
+          ],
+          "direct": 1,
+          "baseline": 0
+        },
+        {
+          "id": "gemini-decision-2",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Launch pricing"
+          ],
+          "direct": 0,
+          "baseline": 0
+        },
+        {
+          "id": "jeeves",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Irony detection"
+          ],
+          "direct": 1,
+          "baseline": 0
+        },
+        {
+          "id": "jeff",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Classification"
+          ],
+          "direct": 1,
+          "baseline": 0
+        },
+        {
+          "id": "jeff-0.8b",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Job ads"
+          ],
+          "direct": 1,
+          "baseline": 0
+        },
+        {
+          "id": "jeff-2b",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Job ads"
+          ],
+          "direct": 1,
+          "baseline": 0
+        },
+        {
+          "id": "kev",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Local models"
+          ],
+          "direct": 1,
+          "baseline": 0
+        },
+        {
+          "id": "kev-4b-bf16",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Interface tests"
+          ],
+          "direct": 1,
+          "baseline": 0
+        },
+        {
+          "id": "kev-8b-q8",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Interface tests"
+          ],
+          "direct": 1,
+          "baseline": 0
+        },
+        {
+          "id": "mammoth-1",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Podcast ads"
+          ],
+          "direct": 1,
+          "baseline": 0
+        },
+        {
+          "id": "microsoft-decision-1",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "API evaluation"
+          ],
+          "direct": 1,
+          "baseline": 0
+        },
+        {
+          "id": "perplexity-decider-1.2",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Entity matching"
+          ],
+          "direct": 1,
+          "baseline": 0
+        },
+        {
+          "id": "strands-decider-v2",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Replacement trial"
+          ],
+          "direct": 0,
+          "baseline": 0
+        },
+        {
+          "id": "d3",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Local inference"
+          ],
+          "direct": 0,
+          "baseline": 0
+        }
+      ]
+    },
+    "direct": {
+      "comments": 41,
+      "authors": 36,
+      "threads": 21,
+      "comparisons": 47,
+      "notes": 0,
+      "matchups": [
+        {
+          "a": "jev",
+          "b": "clef",
+          "comments": 10,
+          "authors": 10,
+          "threads": 5,
+          "tallies": {
+            "quality": [
+              5,
+              2,
+              1
+            ],
+            "speed": [
+              6,
+              0,
+              0
+            ],
+            "cost": [
+              4,
+              0,
+              0
+            ],
+            "choice": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "openai-decisions",
+          "comments": 9,
+          "authors": 9,
+          "threads": 5,
+          "tallies": {
+            "quality": [
+              7,
+              0,
+              0
+            ],
+            "speed": [
+              5,
+              0,
+              0
+            ],
+            "cost": [
+              5,
+              0,
+              0
+            ],
+            "choice": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "laya",
+          "comments": 8,
+          "authors": 8,
+          "threads": 4,
+          "tallies": {
+            "quality": [
+              7,
+              0,
+              0
+            ],
+            "speed": [
+              0,
+              1,
+              0
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              1,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "gemini-decision-1",
+          "comments": 3,
+          "authors": 3,
+          "threads": 3,
+          "tallies": {
+            "quality": [
+              1,
+              2,
+              0
+            ],
+            "speed": [
+              1,
+              1,
+              0
+            ],
+            "cost": [
+              3,
+              0,
+              0
+            ],
+            "choice": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "mercury-decide",
+          "comments": 2,
+          "authors": 2,
+          "threads": 2,
+          "tallies": {
+            "quality": [
+              1,
+              1,
+              0
+            ],
+            "speed": [
+              1,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "openai-decisions",
+          "b": "mercury-decide",
+          "comments": 2,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              0,
+              1,
+              0
+            ],
+            "speed": [
+              0,
+              0,
+              1
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "decider-4b",
+          "b": "kev",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              1,
+              0,
+              0
+            ],
+            "speed": [
+              1,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jeff-2b",
+          "b": "jeff-0.8b",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              1,
+              0,
+              0
+            ],
+            "speed": [
+              0,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "clef-flash",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              0,
+              0,
+              0
+            ],
+            "speed": [
+              1,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "jeeves",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              1,
+              0,
+              0
+            ],
+            "speed": [
+              0,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "jeff",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              1,
+              0,
+              0
+            ],
+            "speed": [
+              0,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "jevk5",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              0,
+              0,
+              1
+            ],
+            "speed": [
+              0,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "liquid-d1",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              0,
+              0,
+              1
+            ],
+            "speed": [
+              0,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "microsoft-decision-1",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              0,
+              0,
+              1
+            ],
+            "speed": [
+              1,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              1,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "perplexity-decider-1.3",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              0,
+              1,
+              0
+            ],
+            "speed": [
+              0,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "span-02",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              0,
+              0,
+              0
+            ],
+            "speed": [
+              0,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              1,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "kev-4b-bf16",
+          "b": "kev-8b-q8",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              1,
+              0,
+              0
+            ],
+            "speed": [
+              0,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "perplexity-decider-1.3",
+          "b": "perplexity-decider-1.2",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              1,
+              0,
+              0
+            ],
+            "speed": [
+              0,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "span-02",
+          "b": "mammoth-1",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              0,
+              0,
+              1
+            ],
+            "speed": [
+              1,
+              0,
+              0
+            ],
+            "cost": [
+              1,
+              0,
+              0
+            ],
+            "choice": [
+              1,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "baseline": {
+      "comments": 8,
+      "authors": 8,
+      "threads": 8,
+      "comparisons": 9,
+      "notes": 0,
+      "matchups": [
+        {
+          "a": "jev",
+          "b": "flan-t5",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              0,
+              0,
+              1
+            ],
+            "speed": [
+              0,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "gemini-2.5-flash-lite",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              0,
+              0,
+              0
+            ],
+            "speed": [
+              1,
+              0,
+              0
+            ],
+            "cost": [
+              1,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "glm-5.3-flash",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              1,
+              0,
+              0
+            ],
+            "speed": [
+              0,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "gpt-5.6-luna",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              0,
+              0,
+              1
+            ],
+            "speed": [
+              1,
+              0,
+              0
+            ],
+            "cost": [
+              1,
+              0,
+              0
+            ],
+            "choice": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "gpt-6-luna",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              0,
+              0,
+              1
+            ],
+            "speed": [
+              0,
+              1,
+              0
+            ],
+            "cost": [
+              1,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "qwen2-7b",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              0,
+              0,
+              0
+            ],
+            "speed": [
+              0,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "jev",
+          "b": "qwen3.5-397b",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              0,
+              1,
+              0
+            ],
+            "speed": [
+              0,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "mercury-decide",
+          "b": "muse-glimmer-tuned",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              0,
+              0,
+              1
+            ],
+            "speed": [
+              1,
+              0,
+              0
+            ],
+            "cost": [
+              1,
+              0,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "a": "perplexity-decider-1.3",
+          "b": "scaledown-extract",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tallies": {
+            "quality": [
+              0,
+              1,
+              0
+            ],
+            "speed": [
+              0,
+              0,
+              0
+            ],
+            "cost": [
+              0,
+              1,
+              0
+            ],
+            "choice": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "notes": {
+      "comments": 37,
+      "authors": 35,
+      "threads": 23,
+      "comparisons": 0,
+      "notes": 37,
+      "models": [
+        {
+          "id": "jev",
+          "comments": 19,
+          "authors": 18,
+          "threads": 13,
+          "tasks": [
+            "Unfamiliar tasks",
+            "Replacement trial",
+            "Launch pricing",
+            "Search filtering",
+            "Classification",
+            "Tone assessment",
+            "Pipeline trial",
+            "Label verification",
+            "Completion checks",
+            "Prompt testing",
+            "Model routing",
+            "Tool selection",
+            "Answer checking",
+            "Long context",
+            "Email triage",
+            "Rubric scoring",
+            "Speech segmentation",
+            "Navigation"
+          ],
+          "direct": 0,
+          "baseline": 0
+        },
+        {
+          "id": "openai-decisions",
+          "comments": 5,
+          "authors": 5,
+          "threads": 3,
+          "tasks": [
+            "Job ads",
+            "Game testing",
+            "Tool selection",
+            "Probability estimates",
+            "API latency"
+          ],
+          "direct": 0,
+          "baseline": 0
+        },
+        {
+          "id": "clef",
+          "comments": 4,
+          "authors": 4,
+          "threads": 4,
+          "tasks": [
+            "PDF extraction",
+            "Model routing",
+            "Screen checks",
+            "Coin recognition"
+          ],
+          "direct": 0,
+          "baseline": 0
+        },
+        {
+          "id": "clef-flash",
+          "comments": 2,
+          "authors": 2,
+          "threads": 2,
+          "tasks": [
+            "Email triage"
+          ],
+          "direct": 0,
+          "baseline": 0
+        },
+        {
+          "id": "laya",
+          "comments": 2,
+          "authors": 2,
+          "threads": 2,
+          "tasks": [
+            "Pipeline trial",
+            "Parity test"
+          ],
+          "direct": 0,
+          "baseline": 0
+        },
+        {
+          "id": "liquid-d1",
+          "comments": 2,
+          "authors": 2,
+          "threads": 2,
+          "tasks": [
+            "Job ads",
+            "Tool checks"
+          ],
+          "direct": 0,
+          "baseline": 0
+        },
+        {
+          "id": "perplexity-decider-1.3",
+          "comments": 2,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "PDF extraction"
+          ],
+          "direct": 0,
+          "baseline": 0
+        },
+        {
+          "id": "strands-decider-2b",
+          "comments": 2,
+          "authors": 2,
+          "threads": 1,
+          "tasks": [
+            "Urgency checks",
+            "Email triage"
+          ],
+          "direct": 0,
+          "baseline": 0
+        },
+        {
+          "id": "gemini-decision-1",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Voice agents"
+          ],
+          "direct": 0,
+          "baseline": 0
+        },
+        {
+          "id": "gemini-decision-2",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Launch pricing"
+          ],
+          "direct": 0,
+          "baseline": 0
+        },
+        {
+          "id": "jevk5",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Answer checking"
+          ],
+          "direct": 0,
+          "baseline": 0
+        },
+        {
+          "id": "strands-decider-v2",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Replacement trial"
+          ],
+          "direct": 0,
+          "baseline": 0
+        },
+        {
+          "id": "d3",
+          "comments": 1,
+          "authors": 1,
+          "threads": 1,
+          "tasks": [
+            "Local inference"
+          ],
+          "direct": 0,
+          "baseline": 0
+        }
+      ]
+    }
+  }
+}
