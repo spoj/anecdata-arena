@@ -21,7 +21,6 @@ from typing import Any
 
 import numpy as np
 from scipy.optimize import minimize
-import llm_history
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ELO_BASE = 1500.0
@@ -30,6 +29,14 @@ T_REF_TS = datetime(2026, 12, 8, 23, 59, 59, tzinfo=timezone.utc).timestamp()
 PERSONAL_T_REF_TS = datetime(2026, 12, 11, 23, 59, 59, tzinfo=timezone.utc).timestamp()
 
 RELEASES = json.loads((REPO_ROOT / "llm" / "history" / "models.json").read_text(encoding="utf-8"))
+
+# The first 507 comparisons (b0c5dc5) had this coverage requirement.
+# A new comment on a later addition does not change the original cohort.
+ORIGINAL_LLM_ROSTER = frozenset({
+    "claude-fable-5.2", "claude-opus-5.5", "claude-sonnet-5.5",
+    "deepseek-v4.1-flash-1017", "gemini-4-carbon", "gemini-4-hydrogen",
+    "gemini-4-neon", "gpt-6-luna", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra",
+})
 
 ARENA_SPECS: dict[str, dict[str, Any]] = {
     "llm": {
@@ -359,8 +366,10 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
     # evidence are flagged individually in the combined ranking.
     sparse = set()
     if arena == "llm":
-        original = {r[k] for r in pairs if not llm_history.expanded(r) for k in ("model_a", "model_b")}
-        sparse = {e for e in entities if e not in original and 0 < ent_counts[e] < 15}
+        missing = ORIGINAL_LLM_ROSTER.difference(entities)
+        if missing:
+            errors.append(f"[llm] missing original contenders: {sorted(missing)}")
+        sparse = {e for e in entities if e not in ORIGINAL_LLM_ROSTER and 0 < ent_counts[e] < 15}
         report["sparse_llm_releases"] = {e: ent_counts[e] for e in sorted(sparse)}
     under_15 = [e for e in entities if ent_counts[e] < 15 and e not in sparse]
     if under_15:
@@ -447,7 +456,7 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
 
     parsed_data = json.loads(m_json.group(1))
     # The category routes differ only in which tab is initially selected.
-    for arena in ARENA_SPECS:
+    for arena in (*ARENA_SPECS, "decision"):
         route = REPO_ROOT / "docs" / arena / "index.html"
         if not route.is_file() or route.read_text(encoding="utf-8") != txt.replace(
             'data-start="llm"', f'data-start="{arena}"', 1
@@ -475,6 +484,20 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
     data = ba.explorer_data(*(part for name in ARENA_SPECS for part in (saved[name], records[name])))
     if parsed_data != data or ba.render_editorial_html(data) != txt:
         report["errors"].append("Generated HTML differs from current source, labels or results")
+    # This category has direct tallies, no fitted scores. Node independently
+    # counts judgments from displayed reports for every pair in both orders.
+    decisions = data["decision"]
+    outputs = REPO_ROOT / "decision" / "outputs"
+    summary = json.loads((outputs / "arena_results.json").read_text(encoding="utf-8"))
+    if summary != {k: decisions[k] for k in ("title", "meta", "window", "views")}:
+        report["errors"].append("Stale decision model results")
+    with (outputs / "matchups.csv").open(encoding="utf-8") as f:
+        if list(csv.reader(f)) != [list(map(str, row)) for row in ba.decision.csv_rows(decisions["views"])]:
+            report["errors"].append("Stale decision model matchup CSV")
+    report["arenas"]["decision"] = {
+        k: {field: view[field] for field in ("comparisons", "notes", "authors", "comments", "threads")}
+        for k, view in decisions["views"].items()
+    }
     for key, rows in (("all", llm), ("quality", ba.llm_criterion(llm, "quality"))):
         view = data["llm"]["views"][key]
         if view["gaps"] != ba.llm_history.release_gaps(RELEASES, rows):
@@ -488,7 +511,8 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
                 lo, hi = ranges[base][mid]
                 if lo > hi or [-hi, -lo] != ranges[mid][base]:
                     report["errors"].append(f"Inconsistent {key} interval for {base} vs {mid}")
-    for name, arena in data.items():
+    for name in ARENA_SPECS:
+        arena = data[name]
         for key, view in arena["views"].items():
             rows = view["leaderboard"]
             active = [r for r in rows if r["rank"] is not None]
@@ -522,7 +546,8 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
     report["explorer_rows"] = checked["checked"]
     report["explorer_matchups"] = checked["matchups"]
     ref = {}
-    for name, arena in data.items():
+    for name in ARENA_SPECS:
+        arena = data[name]
         for key in arena["views"]:
             rows = records[name]
             if key == "adjusted":
@@ -591,7 +616,7 @@ def audit_hygiene(report: dict[str, Any]) -> None:
             report["errors"].append(f"Non-HN file still present: {forbidden}")
     # Check relative links in READMEs
     missing_links = []
-    for subdir in ("", "llm", "llm/data", "llm/history", "harness", "personal", "lang"):
+    for subdir in ("", "llm", "llm/data", "llm/history", "decision", "harness", "personal", "lang"):
         rmd = REPO_ROOT / subdir / "README.md"
         if not rmd.exists():
             report["errors"].append(f"Missing README: {rmd.relative_to(REPO_ROOT)}")

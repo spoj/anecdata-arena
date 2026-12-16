@@ -174,8 +174,7 @@ footer { padding-top: 16px; border-top: 1px solid #b7c0cb; color: var(--muted); 
 }
 @media (max-width: 360px) {
   .wrap { padding-inline: 10px }
-  nav a span { display: none }
-  nav a { text-transform: capitalize }
+  nav { font-size: 12px }
   #views button { padding-inline: 4px; font-size: 12px }
   .section-title h2 { font-size: 19px }
   .count { width: 15% }
@@ -321,4 +320,48 @@ footer { padding-top: 16px; border-top: 1px solid #b7c0cb; color: var(--muted); 
   .released { font-size: 11px }
   #ranking-links { gap: 16px }
   #ranking-links button { font-size: 13px }
+}
+
+/* Decision models use direct tallies only. */
+#decision-table th:not(.name), #decision-table td { width: 14%; text-align: center }
+#decision-table .name { width: auto }
+#decision-table .read { margin: 0; padding: 2px 0 }
+#decision-table .reading { display: block; font-weight: 400; margin: 1px 0 }
+#decision-table .text-button { font-size: inherit; min-width: 36px }
+#decision-table .empty { color: var(--muted) }
+#decision-table .result { white-space: nowrap }
+#decision-table .result strong { color: var(--blue) }
+#decision-table .result small { font-size: inherit; color: var(--muted) }
+#decision-table .vs { font-weight: 400 }
+#decision-table .name .vs { display: block }
+#decision-table .name .vs, #decision-table .name .reading { pointer-events: none }
+@media (max-width: 700px) {
+  nav { gap: 0; justify-content: space-between }
+  #decision-table th:not(.name), #decision-table td { width: 15% }
+  #decision-table .reading { font-size: 12px }
+}
+@media (max-width: 600px) {
+  #decision-table td, #decision-table th { padding: 8px 2px }
+  #decision-table .result { font-size: 13px }
+  #decision-table th:not(.name), #decision-table td { width: 16% }
+  #decision-table .coverage th:not(.name), #decision-table .volume { width: 18% }
+  #decision-table .read { min-height: 36px }
+  #decision-table .name .vs { font-size: 12px }
+}
+@media (max-width: 415px) {
+  #decision-table thead th { font-size: 11px }
+  #decision-table .result { font-size: 12px }
+  #decision-table .read { font-size: 13px }
+  nav { font-size: 12px }
+}
+@media (max-width: 350px) {
+  nav { font-size: 11px }
+}
+#decision-links { display: flex; flex-wrap: wrap; gap: 5px 20px; margin: 9px 0 2px; font-size: 14px }
+#decision-links a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #bdccdd }
+#decision-table .wl { margin-top: 3px }
+@media (max-width: 600px) {
+  #decision-links { font-size: 13px; column-gap: 15px }
+  #decision-links a { padding-block: 3px }
+  #decision-table .wl { font-size: 10px }
 }

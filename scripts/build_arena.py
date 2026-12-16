@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Unified HN-Only Anecdata Arena statistical pipeline & editorial HTML generator.
 
-Builds 4 independent HN-only arenas with domain-tailored statistical models:
+Builds four rankings and a direct comparison explorer from Hacker News:
   1. llm/      — LLMs: pooled comparisons plus independent quality, speed, cost and preference fits
   2. harness/  — 10 Coding Agent Harnesses: Exponential Time Decay + Model-Halo Conditional Logit
   3. personal/ — 7 Personal / Always-On Agents: Criterion Slicing + Recency Decay + Deployment Views
   4. lang/     — 10 Programming Languages: Bradley-Terry + Criterion Slicing & Recency Decay
+  5. decision/ — decision models: direct results by question and separate field notes
 
 Outputs:
   - {llm,harness,personal,lang}/outputs/arena_results.json
   - {llm,harness,personal,lang}/outputs/arena_leaderboard.csv
-  - docs/index.html, docs/{llm,harness,personal,lang}/index.html
+  - decision/outputs/{arena_results.json,matchups.csv}
+  - docs/index.html, docs/{llm,decision,harness,personal,lang}/index.html
 """
 
 from __future__ import annotations
@@ -30,6 +32,7 @@ from typing import Any
 import numpy as np
 from scipy.special import expit, log_expit
 
+import decision
 import llm_history
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -1496,6 +1499,7 @@ def explorer_data(
         }
     return {
         "llm": models,
+        "decision": decision.build(REPO_ROOT / "decision"),
         "harness": _explorer_group(harness, harness_rows, {
             "adjusted": harness["fits"]["model_adjusted"]["180"],
             "all": harness["fits"]["raw_bundled"]["180"],
@@ -1517,13 +1521,14 @@ def render_editorial_html(data: dict[str, Any], initial_arena: str = "llm") -> s
         .replace("@@INITIAL@@", initial_arena)
         .replace("@@STYLE@@", (folder / "explorer.css").read_text(encoding="utf-8").rstrip())
         .replace("@@HISTORY@@", (folder / "history.js").read_text(encoding="utf-8").rstrip())
+        .replace("@@DECISION@@", (folder / "decision.js").read_text(encoding="utf-8").rstrip())
         .replace("@@SCRIPT@@", (folder / "explorer.js").read_text(encoding="utf-8").rstrip())
         .replace("@@DATA@@", _safe_json(data))
     )
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build HN-only 4-category Anecdata Arena.")
+    parser = argparse.ArgumentParser(description="Build HN-only 5-category Anecdata Arena.")
     parser.add_argument("--bootstrap-b", type=int, default=BOOTSTRAP_B,
                         help="Bootstrap resamples (default 2000, tenfold for LLM choice, speed and cost).")
     args = parser.parse_args()
@@ -1558,6 +1563,7 @@ def main() -> None:
         llm_res, llm_rows, harness_res, harness_rows,
         personal_res, personal_rows, lang_res, lang_rows,
     )
+    decision.write_outputs(REPO_ROOT / "decision" / "outputs", data["decision"])
     for route in ("", *data):
         path = REPO_ROOT / "docs" / route / "index.html"
         path.parent.mkdir(parents=True, exist_ok=True)

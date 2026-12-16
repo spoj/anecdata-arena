@@ -4,8 +4,14 @@ const el = id => document.getElementById(id);
 const DATA = JSON.parse(el("arena-data").textContent);
 const start = document.documentElement.dataset.start;
 const pageSize = 8;
-const names = {llm: "Model", harness: "Harness", personal: "Agent", lang: "Language"};
+const names = {decision: "Model", llm: "Model", harness: "Harness", personal: "Agent", lang: "Language"};
 const views = {
+  decision: {
+    all: ["All", "Decision models pick from fixed answers or score an input."],
+    direct: ["Head-to-head", "Each row compares two decision models. Each column shows wins, losses and ties for the first model. A dash means nobody gave a verdict."],
+    baseline: ["vs baselines", "Decision models against other methods on the same task. Each column shows wins, losses and ties for the decision model. A dash means nobody gave a verdict."],
+    notes: ["Field notes", "What people tried, including early tests, limitations and trials without a clear result. These comments add no wins, losses or ties."],
+  },
   llm: {
     all: ["All", "One verdict per comparison, including judgments about quality, speed, cost and personal preference."],
     quality: ["Quality", "Which model did better work, regardless of price or speed?"],
@@ -206,12 +212,19 @@ function methodText(fit) {
 }
 
 function renderRanking() {
+  const decisions = state.arena === "decision";
+  el("decision-table").hidden = !decisions;
+  el("rank-table").hidden = decisions;
+  el("decision-links").hidden = !decisions || state.key !== "all";
+  el("comments-title").textContent = decisions ? "Read the reports" : "Read the comparisons";
+  el("top").textContent = decisions ? "↑ Overview" : "↑ Rankings";
   el("timeline").hidden = !hasTimeline();
   el("gap-filter").hidden = !hasTimeline();
   el("ranking-links").hidden = !hasTimeline();
   for (const button of el("views").querySelectorAll("button")) {
     button.setAttribute("aria-pressed", String(button.dataset.view === state.key));
   }
+  if (decisions) return renderDecisions();
   if (hasTimeline()) renderTimeline();
   const fit = current();
   const stats = fit.sample_counts;
@@ -285,6 +298,7 @@ function renderFilters() {
   const noun = state.family && !state.gap ? families[state.family] + " model" : names[state.arena].toLowerCase();
   const option = id => `<option value="${escapeHTML(id)}">${label(id)}</option>`;
   const entities = [...group().entities].sort((a, b) => group().meta[a].label.localeCompare(group().meta[b].label, "en"));
+  if (state.arena === "decision") return decisionFilters(entities, option);
   el("first").innerHTML = `<option value="">Any ${noun}</option>` + entities.map(option).join("");
   el("first").value = state.first;
   el("second").innerHTML = '<option value="">Any opponent</option>' +
@@ -306,6 +320,7 @@ function selectedPairs() {
 
 function matchup(pairs) {
   if (!state.first) return "";
+  if (state.arena === "decision") return decisionMatchup(pairs);
   if (hasTimeline() && state.gap && !pairs.length) {
     return "<p>No direct comparisons in this release gap. Try Any gap.</p>";
   }
@@ -359,13 +374,14 @@ function commentGroups(pairs) {
     const r = rows[0];
     const text = [r.au, r.u, r.st, group().context?.[r.u]];
     for (const p of rows) {
-      text.push(p.q, p.note, group().meta[p.a].label, group().meta[p.b].label);
+      text.push(p.q, p.note, p.task, group().meta[p.a].label, group().meta[p.b]?.label);
     }
     return text.join(" ").toLowerCase().includes(term);
   }).sort(([a], [b]) => b.d.localeCompare(a.d) || b.u.localeCompare(a.u));
 }
 
 function verdict(r) {
+  if (state.arena === "decision") return decisionVerdict(r);
   const main = r.y === .5 ? `${short(r.a)} and ${short(r.b)} tied` :
     r.y === 1 ? `${short(r.a)} over ${short(r.b)}` : `${short(r.b)} over ${short(r.a)}`;
   const parts = [];
@@ -412,7 +428,8 @@ function renderEvidence() {
   const pages = Math.max(1, Math.ceil(groups.length / pageSize));
   state.page = Math.max(0, Math.min(pages - 1, state.page));
   const startAt = state.page * pageSize;
-  el("matchup").innerHTML = matchup(pairs) + (hasTimeline() ? pairEstimate() : "");
+  const tallyRows = state.arena === "decision" && state.search.trim() ? groups.flat() : pairs;
+  el("matchup").innerHTML = matchup(tallyRows) + (hasTimeline() ? pairEstimate() : "");
   const matches = hasTimeline() ? groups.reduce((total, group) => total + group.length, 0) : 0;
   const prefix = matches > groups.length ? count(matches, "comparison") + " in " : "";
   el("found").textContent = !pairs.length ? "" : groups.length ?
@@ -434,6 +451,7 @@ function showComments() {
 function selectPair(first = "", second = "") {
   state.first = first;
   state.second = first && second !== first ? second : "";
+  if (state.arena === "decision" && state.second && !selectedPairs().length) state.second = "";
   if (hasTimeline() && state.second && state.second !== state.base) {
     state.base = el("baseline").value = state.second;
     renderPlot();
@@ -443,7 +461,8 @@ function selectPair(first = "", second = "") {
   state.search = "";
   saveRoute();
   renderFilters();
-  el("leaders").innerHTML = rankingRows(current());
+  if (state.arena === "decision") renderDecisionTable();
+  else el("leaders").innerHTML = rankingRows(current());
   renderEvidence();
 }
 
@@ -477,6 +496,11 @@ el("views").addEventListener("click", event => {
   const inTime = hasTimeline() && el("timeline").getBoundingClientRect().top <= el("toolbar").offsetHeight + 40;
   const reading = el("evidence").getBoundingClientRect().top <= el("toolbar").offsetHeight + 40;
   state.key = key;
+  if (state.arena === "decision") {
+    if (!selectedPairs().length) state.second = "";
+    if (!selectedPairs().length) state.first = "";
+    renderFilters();
+  }
   state.page = 0;
   if (!hasTimeline()) state.gap = state.quarter = "";
   saveRoute(hasTimeline() && inTime && !reading);
@@ -499,6 +523,7 @@ function readModel(event) {
   selectPair(id);
   showComments();
 }
+el("decision-rows").addEventListener("click", readDecision);
 el("leaders").addEventListener("click", readModel);
 el("missing").addEventListener("click", readModel);
 el("first").addEventListener("change", event => selectPair(event.target.value, state.second));

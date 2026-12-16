@@ -61,9 +61,100 @@ const {api, ids, go, choose, select, window} = page;
 const {DATA, viewPairs} = api;
 const checked = {};
 const matchups = {tested: 0, no_direct_evidence: 0};
+// Decision reports contain independent verdicts or no verdict at all.
+// Count the actual comments behind every table cell in either orientation.
+function auditDecisions(arena) {
+  const rows = arena.pairs;
+  assert.equal(ids["rank-table"].hidden, true);
+  assert.equal(ids["decision-table"].hidden, false);
+  assert.equal(ids.timeline.hidden, true);
+  assert.equal(ids["family-filter"].hidden, true);
+  const distinct = (a, key) => new Set(a.map(r => String(r[key]).toLowerCase())).size;
+  for (const [key, view] of Object.entries(arena.views)) {
+    choose(key);
+    const group = viewPairs("decision", key);
+    const reports = group.filter(r => !Object.keys(r.judgments).length);
+    assert.equal(distinct(group, "au"), view.authors);
+    assert.equal(distinct(group, "story"), view.threads);
+    assert.equal(distinct(group, "u"), view.comments);
+    assert.equal(group.length - reports.length, view.comparisons);
+    assert.equal(reports.length, view.notes);
+    assert.equal(group.length, api.selectedPairs().length);
+    assert.doesNotMatch(ids["decision-rows"].innerHTML, /\bNaN\b|\bundefined\b|<script|<img/i);
+    assert.doesNotMatch(api.commentGroups(group).map(api.commentCard).join(""), /\bNaN\b|\bundefined\b|<script\b|<img\b/i);
+    for (const row of group) {
+      const tag = !Object.keys(row.judgments).length ? "notes" : arena.meta[row.b].baseline ? "baseline" : "direct";
+      assert.equal(row.tag, tag);
+      assert.ok(!arena.meta[row.a].baseline);
+      assert.ok(key === "all" || key === tag);
+    }
+    if (view.models) {
+      const active = new Set(group.flatMap(r => [r.a, r.b]).filter(id => id && !arena.meta[id].baseline));
+      assert.equal(view.models.length, active.size);
+      for (const m of view.models) {
+        assert.ok(active.delete(m.id));
+        ids["decision-rows"].fire("click", {dataset: {id: m.id}});
+        const selected = group.filter(r => [r.a, r.b].includes(m.id));
+        assert.equal(api.selectedPairs().length, selected.length);
+        assert.equal(distinct(selected, "u"), m.comments);
+        assert.equal(distinct(selected, "au"), m.authors);
+        assert.equal(m.direct, selected.filter(r => r.tag === "direct").length);
+        assert.equal(m.baseline, selected.filter(r => r.tag === "baseline").length);
+        assert.equal(ids.first.value, m.id);
+      }
+    } else {
+      assert.equal(view.matchups.length, new Set(group.map(r => [r.a, r.b].sort().join("/"))).size);
+      for (const p of view.matchups) {
+        const direct = group.filter(r => [r.a, r.b].includes(p.a) && [r.a, r.b].includes(p.b));
+        assert.equal(p.comments, direct.length);
+        assert.equal(p.authors, distinct(direct, "au"));
+        for (const [axis, tally] of Object.entries(p.tallies)) {
+          assert.deepEqual(Array.from(tally), [p.a,p.b,"tie"].map(v => direct.filter(r => r.judgments[axis] === v).length));
+        }
+        ids["decision-rows"].fire("click", {dataset: {id: p.a, opponent: p.b}});
+        assert.equal(window.location.hash, `#decision/${key}/${p.a}/${p.b}`);
+        assert.equal(api.selectedPairs().length, p.comments);
+        go(`#decision/${key}/${p.b}/${p.a}`);
+        assert.equal(api.selectedPairs().length, p.comments);
+        for (const [axis, [w,l,t]] of Object.entries(p.tallies)) {
+          if (w+l+t) assert.ok(ids.matchup.innerHTML.toLowerCase().includes(`${axis} ${l}–${w}`));
+        }
+      }
+    }
+    ids.clear.fire("click");
+    checked["decision/" + key] = group.length;
+  }
+  assert.equal(arena.views.all.comparisons, arena.views.direct.comparisons + arena.views.baseline.comparisons);
+  go("#decision");
+  ids["decision-rows"].fire("click", {dataset: {id: "jev", section: "direct"}});
+  assert.equal(window.location.hash, "#decision/direct/jev");
+  select("second", "gemini-decision-1");
+  ids.search.fire("input", {value: "50461867"});
+  assert.match(ids.matchup.innerHTML, /Quality 0–1/);
+  assert.match(ids.comments.innerHTML, /Quality → Gemini Decision 1/);
+  assert.match(ids.comments.innerHTML, /Cost → Jev/);
+  assert.match(ids.comments.innerHTML, /Full comment/);
+  ids.search.fire("input", {value: "no_such_task_ever"});
+  assert.equal(ids.matchup.innerHTML, "");
+  assert.match(ids.found.textContent, /No comments match/);
+  ids.clear.fire("click");
+  go("#decision/notes/gemini-decision-2");
+  assert.match(ids.comments.innerHTML, /Field note/);
+  assert.doesNotMatch(ids.matchup.innerHTML, /Quality|Speed|Cost|Choice/);
+  go("#decision/all/__proto__");
+  assert.equal(ids.first.value, "");
+  assert.equal(api.selectedPairs().length, rows.length);
+}
+
 for (const [name, arena] of Object.entries(DATA)) {
   assert.equal(loadPage(name).payload, page.payload);
   go("#" + name);
+  if (name === "decision") {
+    auditDecisions(arena);
+    continue;
+  }
+  assert.equal(ids["rank-table"].hidden, false);
+  assert.equal(ids["decision-table"].hidden, true);
   for (const [key, fit] of Object.entries(arena.views)) {
     choose(key);
     const entities = arena.entities;
@@ -289,6 +380,7 @@ function scores(arena, key, lambda, halfLife = "inf") {
 }
 const betas = {};
 for (const name of Object.keys(DATA)) {
+  if (name === "decision") continue;
   for (const key of Object.keys(DATA[name].views)) {
     if (key === "adjusted") continue;
     const lam = key === "all" ? .02 : key === "quality" ? .05 : .08;
