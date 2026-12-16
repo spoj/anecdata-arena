@@ -2,11 +2,11 @@
 
 [Open the explorer](https://spoj.github.io/anecdata-arena/) to see how people on Hacker News compare the tools they use. Pick a name, then an opponent, to read the comments behind a matchup.
 
-The December 16, 2026 snapshot contains **2,636 comparisons** plus 37 unscored field notes. The [LLM ranking](https://spoj.github.io/anecdata-arena/llm/#llm) covers 63 models. Follow [Qwen](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/qwen), [DeepSeek](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/deepseek) or [Kimi](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/kimi) release by release, or [compare all models over time](https://spoj.github.io/anecdata-arena/llm/#llm/all/time). People decide what to try and what to write about, and an editor selects and interprets each comparison.
+The December 16, 2026 snapshot contains **2,643 comparisons** plus 37 unscored field notes. The [LLM ranking](https://spoj.github.io/anecdata-arena/llm/#llm) covers 63 models. Follow [Qwen](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/qwen), [DeepSeek](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/deepseek) or [Kimi](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/kimi) release by release, or [compare all models over time](https://spoj.github.io/anecdata-arena/llm/#llm/all/time). People decide what to try and what to write about, and an editor selects and interprets each comparison.
 
 | Report | Comparisons | Authors | Threads | Leader | Rank range | Finished first |
 | --- | ---: | ---: | ---: | --- | ---: | ---: |
-| [LLMs](llm/README.md) | 1519 | 940 | 581 | Gemini 4 Neon | 1–4 | 42% |
+| [LLMs](llm/README.md) | 1526 | 945 | 585 | Gemini 4 Neon | 1–4 | 40% |
 | [Decision models](decision/README.md) | 56 | 42 | 26 | Direct results only | — | — |
 | [Coding harnesses](harness/README.md) | 503 | 328 | 259 | Pi | 1–2 | 92% |
 | [Personal agents](personal/README.md) | 149 | 116 | 60 | Grok Bot | 1–5 | 48% |
@@ -20,12 +20,12 @@ The new [decision model explorer](https://spoj.github.io/anecdata-arena/decision
 
 - **The release dates.** We found a direct comparison for 57% of model pairs released less than 90 days apart and 11% of pairs released further apart. [Release analysis](llm/history/README.md) shows when an estimate relies entirely on shared opponents.
 - **The question.** In the [Fable and Opus matchup](llm/README.md#fable-and-opus), Fable leads 26–18 on quality. Opus leads 18–4 on stated choice. A single comment can say both.
-- **The discussion.** [Astra 6.3](llm/README.md#astra-63) ranks second on quality. It moves to first if we leave out the 3D discussion and fourth if we leave out its launch discussion instead.
+- **The discussion.** [Astra 6.3](llm/README.md#astra-63) trails Gemini 4 Carbon by less than one Elo on quality. It moves to first if we leave out the 3D discussion and third if we leave out its launch discussion instead.
 - **The opponent.** Pi has a stable lead across the harness network. The [direct Pi–OpenCode count](harness/README.md) is 11–10.
 
 ## How it works
 
-A comment contributes at most two distinct pairs. In the four ranked categories, repeated judgments from the same author about the same pair are averaged into one vote per view. A tie gives half to each side. The LLM **All** ranking counts each comparison once. Its [filters](llm/data/README.md) use separate judgments for quality, choice, speed and cost. We reviewed 1,093 comparisons for all four questions and 426 for quality only.
+A comment contributes at most two distinct pairs. In the four ranked categories, repeated judgments from the same author about the same pair are averaged into one vote per view. A tie gives half to each side. The LLM **All** ranking counts each comparison once. Its [filters](llm/data/README.md) use separate judgments for quality, choice, speed and cost. We reviewed 1,100 comparisons for all four questions and 426 for quality only.
 
 Bradley–Terry estimates relative strength from direct and shared opponents. The fit uses a small ridge penalty and displays scores on an Elo scale centered at 1,500. Scores are relative to their own view. The harness default also adjusts for bundled model family and gives more weight to recent comparisons.
 
@@ -37,7 +37,7 @@ We withheld one discussion at a time, removed its authors’ other comments from
 
 | Selected comparisons | Bradley–Terry | Simple win rate |
 | --- | ---: | ---: |
-| LLMs | 62.1% | 59.4% |
+| LLMs | 62.4% | 59.6% |
 | Harnesses as used | 68.2% | 66.9% |
 | Personal agents | 70.5% | 62.7% |
 | Languages | 61.5% | 61.9% |
