@@ -172,6 +172,11 @@ for (const [name, arena] of Object.entries(DATA)) {
     assert.equal((table.match(/<tr /g) || []).length, fit.leaderboard.filter(r => r.rank != null).length);
     assert.doesNotMatch(table, /NaN|undefined/);
     assert.ok(ids.headline.innerHTML.includes(fit.bootstrap_kept ? "%" : "Too few"));
+    const leader = fit.leaderboard.find(r => r.rank === 1);
+    if (name === "llm" && leader?.threads_n === 1) {
+      assert.ok(ids.headline.innerHTML.includes(`item?id=${leader.largest_thread_id}`));
+      assert.match(ids.headline.innerHTML, /one thread/);
+    }
     if (fit.bootstrap_kept < fit.bootstrap_B) {
       assert.ok(ids.question.textContent.includes(fit.bootstrap_kept.toLocaleString("en-US")));
       assert.ok(ids.question.textContent.includes(fit.bootstrap_B.toLocaleString("en-US")));
@@ -237,6 +242,12 @@ assert.equal(api.state().key, "all");
 assert.ok(ids.leaders.innerHTML.includes('data-id="gpt-4o"'));
 assert.ok(ids.leaders.innerHTML.includes('data-id="gpt-6.3-astra"'));
 assert.ok(!ids.views.querySelectorAll().some(x => x.dataset.view === "history"));
+for (const row of h.views.all.leaderboard.filter(r => r.threads_n === 1)) {
+  go("#llm/all/" + row.id);
+  assert.match(ids.matchup.innerHTML, /removes every comparison/);
+  assert.doesNotMatch(ids.matchup.innerHTML, /when we left out one thread/);
+}
+go("#llm");
 // Two judgments from one author's report share the note and source link.
 const ctRows = h.pairs.filter(p => p.u.endsWith("=50917778"));
 assert.equal(ctRows.length, 2);
@@ -244,17 +255,24 @@ const card = api.commentCard(ctRows);
 assert.equal(card.match(/href="https:\/\/radaibench\.org\//g)?.length, 1);
 assert.equal(card.match(/RadAIBench test/g)?.length, 1);
 assert.doesNotMatch(api.commentCard([{...ctRows[0], report: "javascript:alert(1)"}]), /Author’s report/);
-for (const [family, newest] of [["qwen", "qwen4-35b"], ["deepseek", "deepseek-v4.1-flash-1214"], ["kimi", "kimi-k3.1-pro"]]) {
+for (const [family, newest, minimum] of [
+  ["qwen", "qwen4-35b", 7], ["deepseek", "deepseek-v4.1-flash-1214", 7], ["kimi", "kimi-k3.1-pro", 7],
+  ["gemini", "gemini-helium", 6], ["muse", "muse-ember-1.1", 1],
+]) {
   go("#llm/all/family/" + family);
   assert.equal(ids.family.value, family);
   const matches = viewPairs("llm", "all").filter(p => p.a.startsWith(family) || p.b.startsWith(family));
   assert.equal(api.selectedPairs().length, matches.length);
   assert.ok(ids.question.textContent.includes(matches.length + " comparisons"));
   const expected = h.entities.filter(id => id.startsWith(family));
-  assert.ok(expected.length >= 7 && expected.includes(newest));
+  assert.ok(expected.length >= minimum && expected.includes(newest));
   const rows = [...ids.leaders.innerHTML.matchAll(/class="rank">(\d+)[\s\S]*?data-id="([^"]+)"/g)];
   assert.equal(rows.length, expected.length);
   assert.equal(rows[0][2], newest);
+  if (expected.length === 1) {
+    assert.doesNotMatch(ids.headline.innerHTML, /highest/);
+    assert.doesNotMatch(ids.question.textContent, /including 0/);
+  }
   let last = "9999";
   for (const [, rank, id] of rows) {
     assert.ok(expected.includes(id));

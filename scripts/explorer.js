@@ -90,7 +90,7 @@ function modelFamily(id) {
   if (id.startsWith("gpt-")) return "openai";
   return id.match(/^[a-z]+/)?.[0] || id;
 }
-const families = {claude: "Claude", deepseek: "DeepSeek", gemini: "Gemini", kimi: "Kimi", openai: "OpenAI", qwen: "Qwen"};
+const families = {claude: "Claude", deepseek: "DeepSeek", gemini: "Gemini", kimi: "Kimi", muse: "Muse", openai: "OpenAI", qwen: "Qwen"};
 el("family").innerHTML = '<option value="">All model families</option>' +
   Object.entries(families).map(([key, name]) => `<option value="${key}">${name}</option>`).join("");
 const involvesFamily = row => modelFamily(row.a) === state.family || modelFamily(row.b) === state.family;
@@ -253,16 +253,23 @@ function renderRanking() {
     } else {
       scopeNote += ` We reviewed ${stats.not_reviewed} other comparisons for quality only. Ranks cover the largest connected group with at least two authors per model within the group.`;
     }
+    let leader = first;
     if (state.family) {
       const family = families[state.family];
       const releases = fit.leaderboard.filter(r => r.rank != null && inFamily(r));
+      leader = releases[0];
       const pairs = viewPairs("llm", state.key).filter(involvesFamily);
       const within = pairs.filter(r => modelFamily(r.a) === modelFamily(r.b)).length;
-      el("headline").innerHTML = releases.length ?
-        `${label(releases[0].id)} ranks highest in the ${family} family at <strong>#${releases[0].rank} of ${ranked}</strong>.` :
+      const best = releases.length > 1 ? ` highest in the ${family} family` : "";
+      el("headline").innerHTML = leader ?
+        `${label(leader.id)} ranks${best} at <strong>#${leader.rank} of ${ranked}</strong>.` :
         `No ranked ${family} releases in this view.`;
-      scopeNote = `${family} appears in ${count(pairs.length, "comparison")}, including ${within} between its own releases. ` +
+      const internal = within ? `, including ${within} between its own releases` : "";
+      scopeNote = `${family} appears in ${count(pairs.length, "comparison")}${internal}. ` +
         (hasTimeline() ? "The ranking and timeline use the full field." : scopeNote);
+    }
+    if (leader?.threads_n === 1) {
+      el("headline").innerHTML += ` Evidence: ${count(leader.raw_n, "comparison")} from ${hnLink(leader.largest_thread_id, "one thread")}.`;
     }
   }
   el("question").textContent = scopeNote + usable;
@@ -340,7 +347,9 @@ function matchup(pairs) {
     const row = fit.leaderboard.find(r => r.id === state.first);
     const note = [];
     if (row.prob_rank_1 != null) note.push(`First in ${escapeHTML(percentage(row.prob_rank_1))} of ${count(fit.bootstrap_kept, "comparable resample")}.`);
-    if (row.thread_rank_low != null) {
+    if (state.arena === "llm" && row.threads_n === 1) {
+      note.push("Leaving out this thread removes every comparison for this model.");
+    } else if (row.thread_rank_low != null) {
       const place = range(row.thread_rank_low, row.thread_rank_high);
       const total = fit.sample_counts.threads;
       const runs = fit.thread_fits === total ? "" : ` (${fit.thread_fits} of ${total} runs kept the same contenders)`;
