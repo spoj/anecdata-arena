@@ -2,9 +2,11 @@
 
 [Explore the comparisons](https://spoj.github.io/anecdata-arena/llm/) · [Labeling guide](data/README.md) · [Data](data/pairs_hn.jsonl) · [Judgments](data/judgments.jsonl) · [Evidence](evidence/hn_raw.jsonl) · [CSV](outputs/arena_leaderboard.csv) · [Full results](outputs/arena_results.json)
 
-**Gemini 4 Neon leads overall, followed by DeepSeek V4.1 Flash 1214. On [quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality), Gemini 4 Carbon and GPT-6.3 Astra are less than one Elo apart.** Carbon leads 2,000.35 to 1,999.47. The middle 95% of resampled gaps runs from Astra ahead by 206 to Carbon ahead by 200. Astra finished first in 38% of comparable author resamples and Carbon in 32%. The [only direct comparison](https://news.ycombinator.com/item?id=50869664) favored Astra.
+**[Gemini Helium](https://spoj.github.io/anecdata-arena/llm/#llm/all/gemini-helium) ranks first overall, but all 10 comparisons come from [one discussion](https://news.ycombinator.com/item?id=50953587).** Eight authors supplied those comparisons. [Gemini 4 Neon](https://spoj.github.io/anecdata-arena/llm/#llm/all/gemini-4-neon) ranks second on 167 comparisons across 51 discussions. Helium leads Neon by 80 Elo, but the middle 95% of differences when we resampled authors runs from Neon ahead by 182 to Helium ahead by 630. Remove the launch discussion and Helium drops out entirely. Neon leads the remaining 64 models.
 
-The [main ranking](https://spoj.github.io/anecdata-arena/llm/#llm/all) covers **1,526 comparisons from 1,256 comments** by 945 authors in 585 discussions. All 63 releases appear in both All and Quality. The [timeline](https://spoj.github.io/anecdata-arena/llm/#llm/all/time) plots the same scores by release date. [Read about the release gaps](history/README.md) or [browse the 352 comparisons at least 90 days apart](https://spoj.github.io/anecdata-arena/llm/#llm/all/gap/long).
+**[Gemini 4 Carbon leads on quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality)**, followed by Helium, Neon and GPT-6.3 Astra. Carbon has 46 quality comparisons from 37 authors. Helium has four from two authors. Helium’s quality rank range is 1–22.
+
+The [main ranking](https://spoj.github.io/anecdata-arena/llm/#llm/all) covers **1,589 comparisons from 1,305 comments** by 975 authors in 598 discussions. All 65 releases appear in both All and Quality. The [timeline](https://spoj.github.io/anecdata-arena/llm/#llm/all/time) plots the same scores by release date. [Read about the release gaps](history/README.md) or [browse the 357 comparisons at least 90 days apart](https://spoj.github.io/anecdata-arena/llm/#llm/all/gap/long).
 
 ## Follow a model family
 
@@ -12,103 +14,120 @@ Select a family to see its releases newest first. Each keeps its rank across the
 
 | Family | Releases | Comparisons | Between family members | Latest covered |
 | --- | ---: | ---: | ---: | --- |
-| [Qwen](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/qwen) | 14 | 205 | 73 | Qwen4 Max and Qwen4 35B-A3B |
-| [DeepSeek](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/deepseek) | 9 | 305 | 61 | V4.1 Flash 1017 and V4.1 Flash 1214 |
-| [Kimi](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/kimi) | 7 | 179 | 25 | K3 and K3.1 Pro |
+| [Gemini](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/gemini) | 6 | 347 | 40 | Gemini 4 Neon and Gemini Helium |
+| [Muse](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/muse) | 1 | 9 | 0 | Muse Ember 1.1 |
+| [Qwen](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/qwen) | 14 | 207 | 74 | Qwen4 Max and Qwen4 35B-A3B |
+| [DeepSeek](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/deepseek) | 9 | 325 | 66 | V4.1 Flash 1017 and V4.1 Flash 1214 |
+| [Kimi](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/kimi) | 7 | 180 | 25 | K3 and K3.1 Pro |
 
-A comparison between families appears in both counts and contributes one verdict to All. [Qwen4 35B vs Qwen3.8 27B](https://spoj.github.io/anecdata-arena/llm/#llm/all/qwen4-35b/qwen3.8-27b) is 6–4 in All. On [quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality/qwen4-35b/qwen3.8-27b) it is 4–3 with one tie. [One author](https://news.ycombinator.com/item?id=50879686) found both adequate for work and preferred the speed of the 35B on their hardware.
+A comparison between families appears in both counts and contributes one verdict to All. [Qwen4 35B vs Qwen3.8 27B](https://spoj.github.io/anecdata-arena/llm/#llm/all/qwen4-35b/qwen3.8-27b) is 7–4 in All. On [quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality/qwen4-35b/qwen3.8-27b) it is 4–3 with two ties. [One developer](https://news.ycombinator.com/item?id=50941669) found them equally good at coding but said the 35B was much faster.
 
 ## What counts?
 
-The December 16, 2026 evening update adds seven comparisons from five comments. Three came from December 16 comments. We found four more when we reread comments from December 14–15. A comment can compare two different pairs. We count each pair once in All, then average repeated votes by the same author on the same pair. This leaves 1,506 votes.
+The December 18, 2026 update adds 63 comparisons from 49 comments by 47 authors, posted December 16–18. A comment can compare two different pairs. We count each pair once in All, then average repeated votes by the same author on the same pair. This leaves 1,564 votes.
 
-We reviewed 1,100 comparisons for all four questions, including 57 earlier comparisons we revisited. The other 426 cover quality alone. Removing 204 comparisons without a quality judgment and 25 with mixed results leaves **1,297** for Quality. Each filter uses only its own [judgments](data/README.md).
+We reviewed 1,163 comparisons for all four questions, including 57 earlier comparisons we revisited. The other 426 cover quality alone. Removing 216 comparisons without a quality judgment and 25 with mixed results leaves **1,348** for Quality. Each filter uses only its own [judgments](data/README.md).
 
 | View | Comparisons | Authors | Ranked | Leader | Leader’s range | First | Usable resamples |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
-| [All](https://spoj.github.io/anecdata-arena/llm/#llm/all) | 1,526 | 945 | 63 | Gemini 4 Neon | 1–4 | 40% | 1,984 / 2,000 |
-| [Quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality) | 1,297 | 832 | 63 | Gemini 4 Carbon | 1–5 | 32% | 1,939 / 2,000 |
-| [Choice](https://spoj.github.io/anecdata-arena/llm/#llm/preference) | 236 | 188 | 33 | Gemini 4 Neon | 1–3 | 83% | 2,557 / 20,000 |
-| [Speed](https://spoj.github.io/anecdata-arena/llm/#llm/speed) | 157 | 126 | 26 | Gemini 4 Neon | 1–6 | 57% | 8,794 / 20,000 |
-| [Cost](https://spoj.github.io/anecdata-arena/llm/#llm/cost) | 219 | 163 | 40 | DeepSeek V4 Flash | 1–2 | 89% | 2,706 / 20,000 |
+| [All](https://spoj.github.io/anecdata-arena/llm/#llm/all) | 1,589 | 975 | 65 | Gemini Helium | 1–9 | 66% | 1,970 / 2,000 |
+| [Quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality) | 1,348 | 857 | 65 | Gemini 4 Carbon | 1–5 | 27% | 1,655 / 2,000 |
+| [Choice](https://spoj.github.io/anecdata-arena/llm/#llm/preference) | 242 | 193 | 34 | Gemini 4 Neon | 1–4 | 74% | 3,087 / 20,000 |
+| [Speed](https://spoj.github.io/anecdata-arena/llm/#llm/speed) | 167 | 134 | 28 | Gemini 4 Neon | 1–5 | 67% | 5,076 / 20,000 |
+| [Cost](https://spoj.github.io/anecdata-arena/llm/#llm/cost) | 228 | 170 | 41 | DeepSeek V4 Flash | 1–2 | 89% | 2,518 / 20,000 |
 
 The last column counts [author resamples](../README.md#how-it-works) that could rank the same group. The range covers the middle 95% of those ranks. **First** shows how often the leader placed first in those runs.
 
-For Choice, Speed and Cost some comparisons connect only a handful of models. We repeatedly remove models with fewer than two distinct authors comparing them to others still in the group, then rank the largest connected group. We fit all judgments and keep every direct tally available. An unranked model can still have comments. We hold the ranked group fixed and draw ten times as many samples for these three views because so many draws lose a link. Choice is especially sensitive to which authors remain.
+For Choice, Speed and Cost some comparisons connect only a handful of models. We repeatedly remove models with fewer than two distinct authors comparing them to others still in the group, then rank the largest connected group. We fit all judgments and keep every direct tally available. An unranked model can still have comments. We hold the ranked group fixed and draw ten times as many samples for these three views because so many draws lose a link. The low fractions of usable draws make these ranges especially sensitive to which authors remain.
 
 ## Combined ranking
 
 | Rank | Model | Comparisons | Authors | Threads | Elo | Rank range |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | Gemini 4 Neon | 147 | 111 | 44 | 1944 | 1–4 |
-| 2 | DeepSeek V4.1 Flash 1214 | 22 | 16 | 3 | 1912 | 1–7 |
-| 3 | Gemini 4 Hydrogen | 28 | 22 | 15 | 1871 | 1–9 |
-| 4 | GPT-6.3 Astra | 60 | 45 | 11 | 1855 | 1–8 |
-| 5 | Gemini 4 Carbon | 59 | 47 | 26 | 1813 | 2–10 |
-| 6 | Claude Opus 5.5 | 353 | 295 | 135 | 1764 | 4–10 |
-| 7 | GPT-6 Astra | 40 | 36 | 33 | 1708 | 4–21 |
-| 8 | Claude Fable 5 | 54 | 50 | 43 | 1705 | 4–19 |
-| 9 | Claude Fable 5.2 | 167 | 146 | 70 | 1672 | 7–21 |
-| 10 | GPT-5.6 Sol | 47 | 38 | 36 | 1657 | 6–27 |
-| 11 | Claude Sonnet 5.5 | 75 | 67 | 44 | 1641 | 8–28 |
-| 12 | Qwen3.8 Flash Next | 20 | 15 | 12 | 1640 | 4–31 |
-| 13 | GPT-6.2 Astra | 115 | 99 | 47 | 1627 | 8–31 |
-| 14 | Kimi K3.1 Pro | 36 | 28 | 18 | 1617 | 8–33 |
-| 15 | Qwen3.8 Max | 15 | 14 | 9 | 1616 | 4–43 |
-| 16 | DeepSeek V4.1 Flash 1017 | 116 | 86 | 42 | 1615 | 9–30 |
-| 17 | GPT-6.2 Sol | 65 | 60 | 29 | 1604 | 9–37 |
-| 18 | Kimi K3 | 48 | 33 | 26 | 1583 | 9–37 |
-| 19 | Qwen4 35B-A3B | 30 | 27 | 12 | 1579 | 8–41 |
-| 20 | Qwen3.7 Max | 11 | 6 | 6 | 1564 | 1–62 |
-| 21 | Claude Opus 4.5 | 74 | 62 | 57 | 1560 | 10–34 |
-| 22 | GPT-5.5 | 52 | 48 | 41 | 1555 | 12–37 |
-| 23 | DeepSeek V4.1 Flash (Sep) | 37 | 32 | 16 | 1552 | 11–44 |
-| 24 | GPT-5.4 | 35 | 34 | 32 | 1536 | 11–42 |
-| 25 | Qwen4 Max | 8 | 8 | 7 | 1535 | 4–62 |
-| 26 | Kimi K2.6 | 33 | 24 | 21 | 1534 | 12–44 |
-| 27 | Claude Opus 4.8 | 47 | 44 | 36 | 1531 | 15–43 |
-| 28 | DeepSeek V4 Flash | 39 | 32 | 27 | 1529 | 13–45 |
-| 29 | GPT-6 Luna | 42 | 37 | 29 | 1522 | 15–49 |
-| 30 | Kimi K2.5 | 29 | 27 | 20 | 1511 | 12–47 |
-| 31 | Claude Opus 4 | 30 | 25 | 23 | 1503 | 10–48 |
-| 32 | Kimi K2 Thinking | 13 | 9 | 7 | 1501 | 7–58 |
-| 33 | Qwen3.5 397B | 9 | 6 | 6 | 1491 | 6–61 |
-| 34 | Claude Opus 4.6 | 66 | 62 | 54 | 1484 | 21–44 |
-| 35 | Claude Opus 5 | 41 | 33 | 30 | 1481 | 18–54 |
-| 36 | Kimi K2.7 Code | 17 | 14 | 14 | 1477 | 14–56 |
-| 37 | DeepSeek V3.2 | 12 | 6 | 9 | 1473 | 1–62 |
-| 38 | Claude Sonnet 4.5 | 47 | 44 | 35 | 1461 | 21–49 |
-| 39 | Gemini 3 Pro | 41 | 38 | 26 | 1452 | 20–51 |
-| 40 | GPT-5.2 | 38 | 34 | 28 | 1412 | 24–58 |
-| 41 | Claude Sonnet 4 | 53 | 49 | 45 | 1402 | 27–54 |
-| 42 | Claude Opus 4.7 | 38 | 33 | 29 | 1393 | 28–59 |
-| 43 | Qwen3.6 35B-A3B | 34 | 29 | 24 | 1389 | 25–60 |
-| 44 | Qwen3.8 27B | 44 | 38 | 29 | 1385 | 31–60 |
-| 45 | DeepSeek V3 | 24 | 22 | 18 | 1379 | 22–60 |
-| 46 | DeepSeek V4 Pro | 43 | 36 | 31 | 1367 | 33–61 |
-| 47 | Kimi K2 | 28 | 23 | 18 | 1366 | 27–60 |
-| 48 | OpenAI o3 | 41 | 38 | 35 | 1362 | 29–59 |
-| 49 | DeepSeek V3.1 | 15 | 13 | 9 | 1349 | 24–62 |
-| 50 | Qwen3.6 27B | 28 | 25 | 19 | 1340 | 30–62 |
-| 51 | Qwen3-Coder 480B | 20 | 15 | 12 | 1336 | 20–62 |
-| 52 | Gemini 2.5 Pro | 70 | 62 | 47 | 1336 | 38–59 |
-| 53 | Qwen3.5 27B | 13 | 13 | 8 | 1333 | 23–63 |
-| 54 | OpenAI o1 | 35 | 33 | 27 | 1324 | 34–61 |
-| 55 | Claude 3.5 Sonnet | 49 | 43 | 40 | 1321 | 37–60 |
-| 56 | DeepSeek R1 | 58 | 47 | 39 | 1317 | 38–60 |
-| 57 | OpenAI o3-mini | 24 | 22 | 15 | 1312 | 31–62 |
-| 58 | Claude 3.7 Sonnet | 52 | 46 | 36 | 1295 | 41–61 |
-| 59 | GPT-5 | 51 | 46 | 36 | 1263 | 44–63 |
-| 60 | Qwen3-Coder-Next | 15 | 12 | 9 | 1254 | 40–63 |
-| 61 | GPT-4o | 68 | 64 | 58 | 1229 | 51–63 |
-| 62 | Qwen3.5 35B-A3B | 22 | 21 | 13 | 1191 | 50–63 |
-| 63 | Qwen3 235B | 9 | 8 | 6 | 1172 | 38–63 |
+| 1 | Gemini Helium | 10 | 8 | 1 | 1993 | 1–9 |
+| 2 | Gemini 4 Neon | 167 | 127 | 51 | 1913 | 1–4 |
+| 3 | GPT-6.3 Astra | 71 | 55 | 19 | 1826 | 1–9 |
+| 4 | DeepSeek V4.1 Flash 1214 | 37 | 29 | 10 | 1822 | 1–10 |
+| 5 | Gemini 4 Hydrogen | 33 | 27 | 16 | 1812 | 2–13 |
+| 6 | Gemini 4 Carbon | 66 | 51 | 29 | 1783 | 3–13 |
+| 7 | Claude Opus 5.5 | 369 | 308 | 142 | 1745 | 5–12 |
+| 8 | Claude Fable 5 | 55 | 51 | 44 | 1701 | 4–20 |
+| 9 | GPT-6 Astra | 40 | 36 | 33 | 1695 | 4–23 |
+| 10 | Muse Ember 1.1 | 9 | 6 | 1 | 1680 | 4–42 |
+| 11 | Claude Fable 5.2 | 172 | 147 | 72 | 1654 | 8–23 |
+| 12 | GPT-5.6 Sol | 47 | 38 | 36 | 1648 | 7–30 |
+| 13 | Claude Sonnet 5.5 | 77 | 69 | 46 | 1630 | 9–29 |
+| 14 | Qwen3.8 Flash Next | 20 | 15 | 12 | 1627 | 4–32 |
+| 15 | Kimi K3.1 Pro | 37 | 29 | 19 | 1618 | 8–33 |
+| 16 | Qwen3.8 Max | 15 | 14 | 9 | 1603 | 4–46 |
+| 17 | GPT-6.2 Astra | 117 | 100 | 48 | 1602 | 10–35 |
+| 18 | DeepSeek V4.1 Flash 1017 | 124 | 91 | 46 | 1590 | 12–33 |
+| 19 | GPT-6.2 Sol | 67 | 61 | 31 | 1575 | 11–41 |
+| 20 | Kimi K3 | 48 | 33 | 26 | 1574 | 11–39 |
+| 21 | Qwen4 35B-A3B | 31 | 27 | 13 | 1566 | 10–43 |
+| 22 | Qwen3.7 Max | 11 | 6 | 6 | 1560 | 1–63 |
+| 23 | Claude Opus 4.5 | 74 | 62 | 57 | 1556 | 11–36 |
+| 24 | GPT-5.5 | 52 | 48 | 41 | 1551 | 14–38 |
+| 25 | GPT-5.4 | 36 | 34 | 33 | 1550 | 9–42 |
+| 26 | Claude Opus 4.8 | 48 | 45 | 37 | 1534 | 16–43 |
+| 27 | DeepSeek V4.1 Flash (Sep) | 38 | 32 | 17 | 1533 | 14–45 |
+| 28 | Kimi K2.6 | 33 | 24 | 21 | 1528 | 14–46 |
+| 29 | Qwen4 Max | 8 | 8 | 7 | 1519 | 4–65 |
+| 30 | DeepSeek V4 Flash | 40 | 33 | 28 | 1511 | 17–47 |
+| 31 | Kimi K2.5 | 29 | 27 | 20 | 1507 | 14–48 |
+| 32 | GPT-6 Luna | 42 | 37 | 29 | 1502 | 16–52 |
+| 33 | Claude Opus 4 | 30 | 25 | 23 | 1499 | 12–49 |
+| 34 | Kimi K2 Thinking | 13 | 9 | 7 | 1498 | 7–60 |
+| 35 | Qwen3.5 397B | 9 | 6 | 6 | 1488 | 6–63 |
+| 36 | Claude Opus 4.6 | 67 | 62 | 55 | 1484 | 22–45 |
+| 37 | Kimi K2.7 Code | 17 | 14 | 14 | 1472 | 15–58 |
+| 38 | DeepSeek V3.2 | 12 | 6 | 9 | 1469 | 1–63 |
+| 39 | Claude Sonnet 4.5 | 47 | 44 | 35 | 1457 | 21–50 |
+| 40 | Claude Opus 5 | 45 | 36 | 33 | 1457 | 23–57 |
+| 41 | Gemini 3 Pro | 41 | 38 | 26 | 1449 | 21–52 |
+| 42 | GPT-5.2 | 38 | 34 | 28 | 1410 | 25–59 |
+| 43 | Claude Sonnet 4 | 53 | 49 | 45 | 1398 | 30–55 |
+| 44 | Claude Opus 4.7 | 38 | 33 | 29 | 1389 | 31–60 |
+| 45 | Qwen3.6 35B-A3B | 34 | 29 | 24 | 1381 | 26–62 |
+| 46 | Qwen3.8 27B | 46 | 38 | 30 | 1376 | 33–62 |
+| 47 | DeepSeek V3 | 24 | 22 | 18 | 1376 | 24–62 |
+| 48 | Kimi K2 | 28 | 23 | 18 | 1362 | 30–62 |
+| 49 | OpenAI o3 | 41 | 38 | 35 | 1359 | 30–60 |
+| 50 | DeepSeek V4 Pro | 43 | 36 | 31 | 1358 | 36–63 |
+| 51 | DeepSeek V3.1 | 15 | 13 | 9 | 1345 | 26–64 |
+| 52 | Qwen3.6 27B | 28 | 25 | 19 | 1334 | 31–64 |
+| 53 | Qwen3-Coder 480B | 20 | 15 | 12 | 1333 | 26–64 |
+| 54 | Gemini 2.5 Pro | 70 | 62 | 47 | 1332 | 41–60 |
+| 55 | Qwen3.5 27B | 13 | 13 | 8 | 1325 | 26–64 |
+| 56 | OpenAI o1 | 35 | 33 | 27 | 1321 | 36–63 |
+| 57 | Claude 3.5 Sonnet | 49 | 43 | 40 | 1317 | 39–62 |
+| 58 | DeepSeek R1 | 58 | 47 | 39 | 1314 | 40–62 |
+| 59 | OpenAI o3-mini | 24 | 22 | 15 | 1308 | 35–64 |
+| 60 | Claude 3.7 Sonnet | 52 | 46 | 36 | 1291 | 44–63 |
+| 61 | GPT-5 | 51 | 46 | 36 | 1260 | 46–65 |
+| 62 | Qwen3-Coder-Next | 15 | 12 | 9 | 1248 | 41–65 |
+| 63 | GPT-4o | 68 | 64 | 58 | 1226 | 53–65 |
+| 64 | Qwen3.5 35B-A3B | 22 | 21 | 13 | 1185 | 53–65 |
+| 65 | Qwen3 235B | 9 | 8 | 6 | 1168 | 41–65 |
 
-Seven releases have fewer than 15 comparisons. The explorer marks them as having limited evidence. Qwen4 Max has just 8 comparisons and a rank range of 4–62. Its point estimate is particularly uncertain.
+Nine releases have fewer than 15 comparisons. The explorer marks them as having limited evidence. For example, Qwen4 Max has eight comparisons and a rank range of 4–65.
+
+## Helium and Ember
+
+Six of Helium’s ten comparisons concern speed or price. Two authors found it cheaper than Neon, and two [found it faster than Hydrogen](https://spoj.github.io/anecdata-arena/llm/#llm/speed/gemini-helium/gemini-4-hydrogen). [One author](https://news.ycombinator.com/item?id=50953933) found it slower than Astra 6.3 on low effort. [Another](https://news.ycombinator.com/item?id=50954799) reported identical token prices for Helium and Hydrogen.
+
+The four [quality comparisons](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gemini-helium) come from two tests:
+
+- [KradleBench](https://news.ycombinator.com/item?id=50953733) put Helium ahead of Hydrogen and Neon in Minecraft. Leave out this comment and Helium ranks 12th on quality.
+- The [DuoBench author](https://news.ycombinator.com/item?id=50953739) put Helium on par with Neon for storytelling and production quality but below Opus 5.5. Leave out this comment instead and Helium ranks first.
+
+Helium finishes first in 41% of usable quality resamples, more often than Carbon at 27%. The full sample puts Carbon first by 17 Elo. Carbon outscores Helium in 862 of 1,655 comparable draws (52%). With only two authors evaluating Helium, resampling can give one test all the weight. Draws with neither author cannot rank Helium and are excluded.
+
+[Muse Ember 1.1](https://spoj.github.io/anecdata-arena/llm/#llm/all/muse-ember-1.1) also has just [one discussion](https://news.ycombinator.com/item?id=50925648). Its nine comparisons from six authors put it tenth overall (range 4–42). It ranks 34th on seven quality judgments (range 12–61). [One author testing Rust tasks](https://news.ycombinator.com/item?id=50926577) found Ember as capable as Flash 1017 on high effort at a quarter of the cost, but less capable than Flash 1214. [Another](https://news.ycombinator.com/item?id=50928633) switched routine reviews to Ember and kept GPT-6.2 Sol for higher-level review.
 
 ## Fable and Opus
 
-All five authors who compared [Opus 5.5 with Opus 5](https://spoj.github.io/anecdata-arena/llm/#llm/quality/claude-opus-5.5/claude-opus-5) on quality favored 5.5. The [latest comment](https://news.ycombinator.com/item?id=50917334) describes a jump in capability. A [different author](https://news.ycombinator.com/item?id=50890757) used the most tokens with GPT-5.5 but chose Opus 5.5 as their model of the year. That counts toward choice alone.
+All seven authors who compared [Opus 5.5 with Opus 5](https://spoj.github.io/anecdata-arena/llm/#llm/quality/claude-opus-5.5/claude-opus-5) on quality favored 5.5. Two recent comments highlight [readable English](https://news.ycombinator.com/item?id=50927754) and [less verbose answers](https://news.ycombinator.com/item?id=50928364). A [different author](https://news.ycombinator.com/item?id=50890757) used the most tokens with GPT-5.5 but chose Opus 5.5 as their model of the year. That counts toward choice alone.
 
 Of 75 comparisons, [53 address quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality/claude-fable-5.2/claude-opus-5.5). Fable 5.2 leads Opus 5.5 by **26–18**, with nine ties. [22 express a choice](https://spoj.github.io/anecdata-arena/llm/#llm/preference/claude-fable-5.2/claude-opus-5.5). Opus leads **18–4**. Opus also wins all six speed and all [13 cost judgments](https://spoj.github.io/anecdata-arena/llm/#llm/cost/claude-fable-5.2/claude-opus-5.5).
 
@@ -116,29 +135,31 @@ The sets overlap. [One author](https://news.ycombinator.com/item?id=50787676) ju
 
 ## Astra 6.3
 
-Astra ranks fourth overall and second on quality. The [launch discussion](https://news.ycombinator.com/item?id=50857431) supplies 25 of its 60 comparisons and 20 of its 51 quality judgments. Removing that discussion leaves Astra fourth overall and third on quality. Removing the [3D discussion](https://news.ycombinator.com/item?id=50899404) instead puts it third overall and first on quality.
+Astra ranks third overall and fourth on quality. The [launch discussion](https://news.ycombinator.com/item?id=50857431) supplies 25 of its 71 comparisons and 20 of its 61 quality judgments. Removing that discussion leaves Astra fourth in both views. Removing the [3D discussion](https://news.ycombinator.com/item?id=50899404) instead leaves Astra third overall and puts it first on quality.
 
-Astra 6.3 leads [Astra 6.2 by 16–2 on quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gpt-6.3-astra/gpt-6.2-astra). One [game developer](https://news.ycombinator.com/item?id=50908138) got better 3D results with fewer tokens. The [RadAIBench author](https://news.ycombinator.com/item?id=50917778) ranked Astra 6.3 first on full CT reports. In [that test](https://radaibench.org/articles/why-impressive-radiology-ai-scores-fall-apart-on-real-ct-reports/), the automated judge, Opus 5.5, found no major errors in 13 of 70 reports from Astra 6.3, eight from Fable 5.2 and seven from Astra 6.2. We counted two comparisons from this one author, pairing the winner with each of the next two finishers.
+[Carbon leads Astra](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gemini-4-carbon/gpt-6.3-astra) by 34 Elo on quality. The middle 95% of paired differences runs from Astra ahead by 143 to Carbon ahead by 200. The [only direct comparison](https://news.ycombinator.com/item?id=50869664), a physics paper review, favored Astra.
+
+Astra 6.3 leads [Astra 6.2 by 18–2 on quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gpt-6.3-astra/gpt-6.2-astra). One [game developer](https://news.ycombinator.com/item?id=50908138) got better 3D results with fewer tokens. The [RadAIBench author](https://news.ycombinator.com/item?id=50917778) ranked Astra 6.3 first on full CT reports. In [that test](https://radaibench.org/articles/why-impressive-radiology-ai-scores-fall-apart-on-real-ct-reports/), the automated judge, Opus 5.5, found no major errors in 13 of 70 reports from Astra 6.3, eight from Fable 5.2 and seven from Astra 6.2. We counted two comparisons from this one author, pairing the winner with each of the next two finishers.
 
 Five people compared [two simulations of a car crash](https://news.ycombinator.com/item?id=50901134). The creator and [one viewer](https://news.ycombinator.com/item?id=50901461) favored Astra 6.3. Three others gave Fable 5.2 the edge for [following the prompt](https://news.ycombinator.com/item?id=50902090), [humor](https://news.ycombinator.com/item?id=50906865) or [physics](https://news.ycombinator.com/item?id=50909740). In the same thread, [one developer](https://news.ycombinator.com/item?id=50902308) said Opus 5.5 and Qwen4 35B found two reproducible bugs that Astra missed. Astra caught one on a second try.
 
-Three authors expressed a [choice about Astra](https://spoj.github.io/anecdata-arena/llm/#llm/preference/gpt-6.3-astra). One [preferred 6.3 to 6.2](https://news.ycombinator.com/item?id=50867891), another [stayed with Opus 5.5](https://news.ycombinator.com/item?id=50877600) and the third [would take $200 of Astra 6.3 over $800 of Sol 5.6](https://news.ycombinator.com/item?id=50912181). Astra ranks 13th among 33 for choice, with a range of 3–28.
+Four authors expressed a [choice about Astra](https://spoj.github.io/anecdata-arena/llm/#llm/preference/gpt-6.3-astra). One [preferred 6.3 to 6.2](https://news.ycombinator.com/item?id=50867891), another [stayed with Opus 5.5](https://news.ycombinator.com/item?id=50877600) and a third [would take $200 of Astra 6.3 over $800 of Sol 5.6](https://news.ycombinator.com/item?id=50912181). The [fourth](https://news.ycombinator.com/item?id=50931780) alternated Astra and Neon for implementation and review, preferring both to Fable 5.2. Astra ranks 11th among 34 for choice, with a range of 3–27.
 
-[Astra and Neon](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gpt-6.3-astra/gemini-4-neon) tied on [web development](https://news.ycombinator.com/item?id=50865734). Three authors favored Astra. Two cited [reviewing a physics paper](https://news.ycombinator.com/item?id=50869664) and [mathematical writing](https://news.ycombinator.com/item?id=50871883). The [third](https://news.ycombinator.com/item?id=50885132) could delegate more work with each step from Opus 5.5 to Neon to Astra 6.3. The physics review also supplies the only direct comparison with Carbon.
+[Astra leads Neon 5–0](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gpt-6.3-astra/gemini-4-neon) on quality with one [web development tie](https://news.ycombinator.com/item?id=50865734). [One developer](https://news.ycombinator.com/item?id=50946222) said Astra diagnosed an interaction between a Windows setting and a CSS rule without the hints Neon needed. Across all opponents Neon ranks just four Elo above Astra.
 
 The author of a [game port](https://news.ycombinator.com/item?id=50865282) reported progress with Astra after both Fable and Opus failed. In [another test](https://news.ycombinator.com/item?id=50864237) Astra stopped early and Fable was still running. The original verdict credited Fable’s persistence. The separate judgments leave the result open.
 
 ## DeepSeek V4.1 Flash 1214
 
-[Flash 1214](https://spoj.github.io/anecdata-arena/llm/#llm/all/deepseek-v4.1-flash-1214) ranks second overall (range 1–7) and fifth on [quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality/deepseek-v4.1-flash-1214) (range 1–13). Its 22 comparisons come from 16 authors across three discussions. The [launch thread](https://news.ycombinator.com/item?id=50889013) supplies 12 of 17 quality judgments. Leaving that thread out puts 1214 first on quality with only five judgments left.
+[Flash 1214](https://spoj.github.io/anecdata-arena/llm/#llm/all/deepseek-v4.1-flash-1214) ranks fourth overall (range 1–10) and sixth on [quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality/deepseek-v4.1-flash-1214) (range 3–19). Its 37 comparisons come from 29 authors across ten discussions. The [launch thread](https://news.ycombinator.com/item?id=50889013) supplies 12 of 30 quality judgments. Leaving that thread out puts 1214 fifth overall and still sixth on quality.
 
-All six comparisons from December 15 favor 1214. Two authors rated it above 1017 for [interaction](https://news.ycombinator.com/item?id=50903351) and [drawing](https://news.ycombinator.com/item?id=50903939), bringing the [direct tally](https://spoj.github.io/anecdata-arena/llm/#llm/quality/deepseek-v4.1-flash-1214/deepseek-v4.1-flash-1017) to **8–0** on quality and 9–0 overall. [One programmer](https://news.ycombinator.com/item?id=50907898) rated it above both Kimi K3.1 Pro and Qwen4 Max for coding. The other two comparisons concern [API cost relative to Neon](https://news.ycombinator.com/item?id=50901847) and [choosing Flash for tasks that might challenge Qwen4 35B](https://news.ycombinator.com/item?id=50900842).
+[Flash 1214 leads 1017](https://spoj.github.io/anecdata-arena/llm/#llm/quality/deepseek-v4.1-flash-1214/deepseek-v4.1-flash-1017) **11–0 on quality with one tie**, and 12–0 with one tie overall. The [Requesty team](https://news.ycombinator.com/item?id=50925036) reported [113 of 129 coding tasks solved versus 94](https://www.requesty.ai/blog/deepseek-v4-1-flash-1214-coding-benchmark). On [another test](https://news.ycombinator.com/item?id=50924514), the two versions were within the margin of error. That tester rated Kimi K3.1 Pro slightly higher than 1214 but recommended Flash for value. It finished in 98 minutes versus 437 for Kimi.
 
-The [two direct comparisons with Neon](https://spoj.github.io/anecdata-arena/llm/#llm/all/deepseek-v4.1-flash-1214/gemini-4-neon) split 1–1. One author could afford to use Flash through the API but needed a subscription for Neon. The other rated [Neon’s figures](https://news.ycombinator.com/item?id=50896933) higher. In other tests, Flash [tied Astra 6.3 on code analysis](https://news.ycombinator.com/item?id=50889518) while running faster and costing less, [placed between Opus 5.5 and Hydrogen](https://news.ycombinator.com/item?id=50894816) on a private benchmark and [trailed Sonnet and Hydrogen](https://news.ycombinator.com/item?id=50890085) on a long story.
+In the [three comparisons with Neon](https://spoj.github.io/anecdata-arena/llm/#llm/all/deepseek-v4.1-flash-1214/gemini-4-neon), Flash won on [API affordability](https://news.ycombinator.com/item?id=50901847). Neon won on [figures](https://news.ycombinator.com/item?id=50896933) and [optimizing Metal and Triton kernels](https://news.ycombinator.com/item?id=50936383). In [a test of 71 TypeScript and Rust tasks](https://news.ycombinator.com/item?id=50927170), Opus 5.5 solved 70, Astra 6.3 solved 57 and Flash solved 56. The author ran Opus in Claude Code and the other models in Pi, so the differences also reflect the tools.
 
 ## Price and wait scenarios
 
-We use the combined quality estimates for the 11 models with [price and speed assumptions](history/models.json). The [scenario CSV](outputs/scenarios.csv) asks what would happen if each doubling of output cost **or** generation time offset a 50-point quality lead. We chose 50 Elo as an illustration. The scenarios apply one penalty at a time and recenter each set of scores at 1,500. Hydrogen leads both examples, edging Neon by 3.7 Elo in the wait example. Neither changes the rankings or the comments in the explorer.
+We use the combined quality estimates for the 11 models with [price and speed assumptions](history/models.json). The [scenario CSV](outputs/scenarios.csv) asks what would happen if each doubling of output cost **or** generation time offset a 50-point quality lead. We chose 50 Elo as an illustration. The scenarios apply one penalty at a time and recenter each set of scores at 1,500. Hydrogen leads Neon by 8.7 Elo in the price example. Neon leads Hydrogen by 17.6 Elo in the wait example. Neither changes the rankings or the comments in the explorer.
 
 For 1,000 baseline output tokens, the assumed dollar cost equals the output price per million times relative response length divided by 1,000. Seconds equal 1,000 times relative response length divided by tokens per second. The [input assumptions](history/models.json) use list prices and estimated response lengths and speeds. For example, Astra 6.3 uses 1.55 times the baseline length and an estimated 55 tokens per second.
 
