@@ -1,6 +1,7 @@
 """Describe the release dates and score gaps of a single LLM ranking."""
 from collections import defaultdict
 from datetime import date
+from html.parser import HTMLParser
 from itertools import combinations
 import json
 from pathlib import Path
@@ -17,6 +18,28 @@ def read_models(path: Path) -> dict:
             raise ValueError(f"Invalid model or release source for {mid}")
         date.fromisoformat(m["launch"])
     return dict(sorted(models.items(), key=lambda item: (item[1]["launch"], item[0])))
+
+
+class _CommentLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.urls = set()
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            self.urls.add(dict(attrs).get("href"))
+
+
+def report_in_source(url, item):
+    """A test author can submit their report or link it in their own comment."""
+    if not url.startswith("https://"):
+        return False
+    if url == item.get("story_url"):
+        return True
+    links = _CommentLinks()
+    links.feed(item.get("raw_html") or "")
+    links.close()
+    return url in links.urls
 
 
 def expanded(row):

@@ -203,6 +203,19 @@ class PredictionChecks(unittest.TestCase):
 
 
 class HistoryTests(unittest.TestCase):
+    def test_report_must_match_a_source_link(self):
+        item = {
+            "story_url": "https://example.org/story",
+            "raw_html": 'See <a href="https:&#x2F;&#x2F;example.org/test?a=1&amp;b=2">https://other.org/</a>',
+        }
+        linked = arena.llm_history.report_in_source
+        self.assertTrue(linked(item["story_url"], item))
+        self.assertTrue(linked("https://example.org/test?a=1&b=2", item))
+        for url in ("https://other.org/", "https://example.org/test", "https://example.org/story/extra"):
+            self.assertFalse(linked(url, item))
+        self.assertFalse(linked("javascript:alert(1)", {"raw_html": '<a href="javascript:alert(1)">test</a>'}))
+        self.assertFalse(linked("https://example.org/", {}))
+
     def test_release_boundaries_and_winner_direction(self):
         start = date(2025, 1, 1)
         for i, days in enumerate(((0,), (1, 29), (30, 89), (90, 179), (180, 364), (365, 900))):
