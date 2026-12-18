@@ -517,6 +517,14 @@
     "announcement": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
     "launch_thread": 50755448
   },
+  "muse-ember-1.1": {
+    "label": "Muse Ember 1.1",
+    "short": "Ember 1.1",
+    "sub": "Meta",
+    "launch": "2026-12-07",
+    "announcement": "https://dev.meta.ai/resources/blog/build-with-muse-ember-1-1",
+    "launch_thread": 50925648
+  },
   "gpt-6.3-astra": {
     "label": "GPT-6.3 Astra",
     "launch": "2026-12-11",
@@ -535,5 +543,13 @@
     "launch": "2026-12-14",
     "announcement": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
     "launch_thread": 50889013
+  },
+  "gemini-helium": {
+    "label": "Gemini Helium",
+    "short": "Helium",
+    "sub": "Google DeepMind",
+    "launch": "2026-12-18",
+    "announcement": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+    "launch_thread": 50953587
   }
 }
