@@ -67,7 +67,7 @@
         </thead>
         <tbody id="leaders"></tbody>
       </table>
-      <p id="missing" hidden></p>
+      <div id="missing" hidden></div>
       <div class="legend">
         <p id="key"></p>
         <details id="how">
@@ -86,7 +86,7 @@
         <select id="baseline"></select>
       </div>
       <p class="caption" id="chart-key"></p>
-      <div id="plot" role="group" aria-label="Filter models by release quarter"></div>
+      <div id="plot" role="group" aria-label="Browse models by release period"></div>
       <p id="latest"></p>
       <p class="caption" id="plot-caption"></p>
       <section id="releases" hidden tabindex="-1" aria-labelledby="release-title">
@@ -101,7 +101,7 @@
             <tr>
               <th scope="col">Model</th>
               <th scope="col" class="wide">Authors</th>
-              <th scope="col" class="band-col wide">Middle 95% of estimates</th>
+              <th scope="col" class="band-col wide">Estimate and interval</th>
               <th scope="col">Elo gap</th>
               <th scope="col">Direct<br><span class="wl">W · L · T</span></th>
             </tr>

@@ -1732,7 +1732,9 @@ def explorer_data(
         **{key: llm["fits"][key] for key in ("quality", "preference", "speed", "cost")},
     })
     for mid, meta in llm["meta"].items():
-        models["meta"][mid].update(launch=meta["launch"], story=meta["launch_thread"])
+        models["meta"][mid].update(
+            launch=meta["launch"], story=meta.get("launch_thread"), announcement=meta["announcement"],
+        )
     # A saved excerpt may describe just one of the judgments. Make its full
     # source available on demand, once per comment, including when offline.
     excerpts = {r["url"]: r["quote"] for r in llm_rows}

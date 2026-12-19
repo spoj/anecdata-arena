@@ -112,7 +112,7 @@ function buildWinMatrixJS(pairs, entities, hl, llmCommentBudget = false) {
   return {W, rc, rawN, authorsN: authors.map(s => s.size), netVotes: groups.size, nAuthors: allAuthors.size};
 }
 
-function fitBTJS(W, lam) {
+function fitBTJS(W, lam, {betaOnly = false} = {}) {
   const M = W.length;
   function ev(beta) {
     let ll = 0;
@@ -152,6 +152,7 @@ function fitBTJS(W, lam) {
   }
   const mb = beta.reduce((a, b) => a + b, 0) / M;
   beta = beta.map(x => x - mb);
+  if (betaOnly) return {beta};
   const fin = ev(beta);
   const seB = helmertSE(fin.H, M, 0);
   return {beta, elo: beta.map(b => ELO_BASE + ELO_SCALE * b), seElo: seB.map(s => ELO_SCALE * s)};

@@ -66,7 +66,7 @@ function hnLink(id, label) {
 
 // Use the selected question both for the ranking's evidence and the direct tally.
 // A missing or mixed judgment never inherits the original comparison's result.
-function viewPairs(arena, key) {
+function projectPairs(arena, key) {
   const pairs = DATA[arena].pairs;
   if (key === "all" || key === "adjusted") return pairs;
   if (arena !== "llm") return pairs.filter(r => r.tag === key);
@@ -80,19 +80,80 @@ function viewPairs(arena, key) {
   return active;
 }
 
+// All evidence stays in the index, whether or not either model has an Elo.
+// Build once per visited view rather than scanning the corpus for each matchup.
+const evidenceIndex = new WeakMap();
+function viewEvidence(arena, key) {
+  const fit = DATA[arena].views[key];
+  if (evidenceIndex.has(fit)) return evidenceIndex.get(fit);
+  const rows = projectPairs(arena, key), models = new Map(), opponents = new Map();
+  const add = (map, id, row) => {
+    if (!map.has(id)) map.set(id, []);
+    map.get(id).push(row);
+  };
+  for (const row of rows) {
+    for (const [a, b] of [[row.a, row.b], [row.b, row.a]]) {
+      if (!a) continue;
+      add(models, a, row);
+      if (!b) continue;
+      if (!opponents.has(a)) opponents.set(a, new Map());
+      add(opponents.get(a), b, row);
+    }
+  }
+  const result = {rows, models, opponents};
+  evidenceIndex.set(fit, result);
+  return result;
+}
+function viewPairs(arena, key) {
+  return viewEvidence(arena, key).rows;
+}
+
 for (const row of DATA.llm.pairs) row.gap = releaseDistance(row.a, row.b);
+const llmReleases = [...DATA.llm.entities].sort((a, b) =>
+  DATA.llm.meta[a].launch.localeCompare(DATA.llm.meta[b].launch) || a.localeCompare(b));
 const hasTimeline = () => state.arena === "llm" && Boolean(current().gaps);
-const validGap = value => value === "long" || DATA.llm.views.all.gaps.some(b => String(b.start) === value);
+const validGap = (value, gaps) => Boolean(gaps) && (value === "long" || gaps.some(b => String(b.start) === value));
 const gapBand = () => state.gap === "long" ? {start:90, end:null} :
   current().gaps.find(b => String(b.start) === state.gap);
 
-function modelFamily(id) {
-  if (id.startsWith("gpt-")) return "openai";
-  return id.match(/^[a-z]+/)?.[0] || id;
+const ratingsIndex = new WeakMap();
+function ratings(fit) {
+  if (!ratingsIndex.has(fit)) ratingsIndex.set(fit, new Map(fit.leaderboard.map(row => [row.id, row])));
+  return ratingsIndex.get(fit);
 }
-const families = {claude: "Claude", deepseek: "DeepSeek", gemini: "Gemini", kimi: "Kimi", muse: "Muse", openai: "OpenAI", qwen: "Qwen"};
+const isRanked = row => Number.isInteger(row?.rank) && row.rank > 0 && Number.isFinite(row.elo);
+const rankedRows = fit => fit.leaderboard.filter(isRanked);
+function defaultBaseline(fit) {
+  if (isRanked(ratings(fit).get("gpt-4o"))) return "gpt-4o";
+  return rankedRows(fit).reduce((best, row) => !best || row.rank < best.rank ? row : best, null)?.id || "";
+}
+function validBaseline(fit, id) {
+  return isRanked(ratings(fit).get(id)) ? id : defaultBaseline(fit);
+}
+
+// Old snapshots predate explicit family metadata. Recover their family
+// keys from the IDs and use the casing found in model labels when possible.
+const familyByModel = new Map(), families = new Map(), familyNamePriority = new Map();
+for (const id of DATA.llm.entities) {
+  const meta = DATA.llm.meta[id];
+  const explicit = typeof meta.family === "string" ? meta.family.trim() : "";
+  const named = typeof meta.family_label === "string" ? meta.family_label.trim() : "";
+  const prefix = id.match(/^[a-z]+/)?.[0] || id.split(/[.-]/)[0];
+  const family = explicit.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") ||
+    (prefix === "gpt" ? "openai" : prefix);
+  const labelPrefix = meta.label.match(/^[a-z]+/i)?.[0];
+  const inferred = labelPrefix?.toLowerCase() === family ? labelPrefix : "";
+  const priority = named ? 3 : explicit ? 2 : inferred ? 1 : 0;
+  familyByModel.set(id, family);
+  if (priority > (familyNamePriority.get(family) ?? -1)) {
+    families.set(family, named || explicit || inferred || family[0].toUpperCase() + family.slice(1));
+    familyNamePriority.set(family, priority);
+  }
+}
+const modelFamily = id => familyByModel.get(id);
 el("family").innerHTML = '<option value="">All model families</option>' +
-  Object.entries(families).map(([key, name]) => `<option value="${key}">${name}</option>`).join("");
+  [...families].sort((a, b) => a[1].localeCompare(b[1], "en")).map(([key, name]) =>
+    `<option value="${escapeHTML(key)}">${escapeHTML(name)}</option>`).join("");
 const involvesFamily = row => modelFamily(row.a) === state.family || modelFamily(row.b) === state.family;
 
 function readRoute() {
@@ -105,12 +166,13 @@ function readRoute() {
   const {entities} = data;
   const first = entities.includes(a) ? a : "";
   const second = first && a !== b && entities.includes(b) ? b : "";
-  const analysis = Boolean(data.views[key].gaps);
+  const fit = data.views[key];
+  const analysis = arena === "llm" && Boolean(fit.gaps);
   const timeline = analysis && (a === "time" || a === "base" || (legacy && !a));
-  const base = timeline && entities.includes(b) ? b : (analysis && second) || "gpt-4o";
+  const base = analysis ? validBaseline(fit, timeline ? b : second) : "";
   const candidate = a === "gap" ? b : gapId;
-  const gap = analysis && validGap(candidate) ? candidate : "";
-  const family = arena === "llm" && a === "family" && Object.hasOwn(families, b) ? b : "";
+  const gap = analysis && validGap(candidate, fit.gaps) ? candidate : "";
+  const family = arena === "llm" && a === "family" && families.has(b) ? b : "";
   return {arena, key, family, first, second, page: 0, search: "", gap, base, quarter: "", timeline};
 }
 
@@ -126,7 +188,7 @@ function saveRoute(timeline = false) {
   if (timeline || state.first || state.gap || state.family || state.key !== Object.keys(group().views)[0]) parts.push(state.key);
   if (timeline) {
     parts.push("time");
-    if (state.base !== "gpt-4o") parts.push(state.base);
+    if (state.base && state.base !== defaultBaseline(current())) parts.push(state.base);
   } else if (state.first) {
     parts.push(state.first);
     if (state.second || state.gap) parts.push(state.second);
@@ -140,8 +202,9 @@ function saveRoute(timeline = false) {
   }
 }
 
+const hasRankInterval = (lo, hi) => validInterval(lo, hi) && lo >= 1;
 function rankInterval(row, size) {
-  if (row.rank_low == null) return "—";
+  if (!hasRankInterval(row.rank_low, row.rank_high)) return "—";
   const at = n => (n - 1) * 100 / Math.max(1, size - 1);
   const left = at(row.rank_low);
   return `<span class="interval">
@@ -168,7 +231,7 @@ function concentration(row) {
 const inFamily = row => !state.family || modelFamily(row.id) === state.family;
 
 function rankingRows(fit) {
-  const ranked = fit.leaderboard.filter(r => r.rank != null);
+  const ranked = rankedRows(fit);
   const rows = ranked.filter(inFamily);
   if (state.family) {
     const {meta} = group();
@@ -177,7 +240,7 @@ function rankingRows(fit) {
   return rows.map(row => {
     const selected = row.id === state.first || row.id === state.second;
     const model = group().meta[row.id];
-    const date = model.launch ? `<span class="released">${hnLink(String(model.story), shownDate(model.launch))}</span>` : "";
+    const date = model.launch ? `<span class="released">${releaseLink(model)}</span>` : "";
     const sparse = state.arena === "llm" && row.raw_n < 15 ? '<span class="caution">Limited evidence</span>' : "";
     return `<tr class="${selected ? "selected" : ""}">
       <td class="rank">${row.rank}</td>
@@ -207,10 +270,13 @@ function methodText(fit) {
   const weighting = state.arena === "llm" ?
     `If an author's weights for a pair add to more than one, we scale those weights down proportionally to one. Ties split their weight between the models.` :
     `We average repeat judgments from one author about the same pair, leaving ${count(stats.net_votes, "vote")}. Ties split a vote.`;
+  const uncertainty = fit.bootstrap_kept ?
+    "Where available, ranges show the middle 95% of ranks. The first-place share measures how often the leader stayed first in these samples." :
+    "Rank ranges and first-place shares are unavailable.";
   return `<p>${specific[state.arena]}</p>
     <p>${count(stats.unique_authors, "author")} wrote ${count(stats.comments, "comment")} across ${count(stats.threads, "thread")}, yielding ${count(stats.raw_quotes, "comparison")}. ${weighting}</p>
-    <p>Bradley–Terry gives more credit for beating a strong opponent. A small penalty keeps extreme scores in check. Elo is relative to this group. A model can rank above another through shared opponents, even when nobody compared them directly.</p>
-    <p>We sampled authors with replacement ${draws} times, keeping each author’s comparisons together.${kept} The range shows the middle 95% of those ranks. The first-place share measures how often the leader stayed first in these samples.</p>
+    <p>Bradley–Terry gives more credit for beating a strong opponent. A small penalty keeps extreme scores in check. Elo is relative to the ranked group in this view. A model can rank above another through shared opponents, even when nobody compared them directly. Comparisons with unranked models are still available to read.</p>
+    <p>We sampled authors with replacement ${draws} times, keeping each author’s comparisons together.${kept} ${uncertainty}</p>
     <p>We also remove one discussion at a time and fit again. The table flags contenders whose comparisons mostly come from one thread. These checks measure stability within the selected comments. The selection and our reading of each comment can still affect the result.</p>`;
 }
 
@@ -231,20 +297,21 @@ function renderRanking() {
   if (hasTimeline()) renderTimeline();
   const fit = current();
   const stats = fit.sample_counts;
-  const first = fit.leaderboard.find(row => row.rank === 1);
+  const first = fit.leaderboard.find(row => row.rank === 1 && isRanked(row));
   const choices = views[state.arena];
   const partial = fit.bootstrap_kept < fit.bootstrap_B;
   const scope = partial ? "of comparable author resamples" : "of the time when we resampled authors";
-  document.title = `${families[state.family] || group().title} · ${choices[state.key][0]} · Anecdata Arena`;
-  const ranked = fit.leaderboard.filter(row => row.rank !== null).length;
+  document.title = `${families.get(state.family) || group().title} · ${choices[state.key][0]} · Anecdata Arena`;
+  const ranked = rankedRows(fit).length;
   el("sample").textContent = state.arena === "llm" ? [
-    count(stats.raw_quotes, "comparison"), count(stats.comments, "comment"), count(ranked, "model"),
+    count(stats.raw_quotes, "comparison"), count(stats.comments, "comment"), `${count(ranked, "model")} ranked`,
   ].join(" · ") : [
     count(stats.raw_quotes, "comparison"), count(stats.unique_authors, "author"), count(stats.threads, "thread"),
   ].join(" · ");
-  el("headline").innerHTML = first && first.prob_rank_1 != null ?
+  el("headline").innerHTML = first && fit.bootstrap_kept && Number.isFinite(first.prob_rank_1) ?
     `${label(first.id)} came first ${partial ? "in " : ""}<strong>${escapeHTML(percentage(first.prob_rank_1))}</strong> ${scope}.` :
-    "Too few linked comparisons for a stable ranking.";
+    first ? `${label(first.id)} ranks first. Too few comparable resamples for a first-place share.` :
+    "Too few linked comparisons for a ranking.";
   const usable = partial ?
     ` We could rank the same group in ${fit.bootstrap_kept.toLocaleString("en-US")} of ${count(fit.bootstrap_B, "resample")}.` : "";
   let scopeNote = choices[state.key][1];
@@ -254,19 +321,19 @@ function renderRanking() {
     } else if (state.key === "quality") {
       scopeNote += ` We leave out ${stats.unreported} comparisons without a quality judgment and ${stats.mixed} with mixed results.`;
     } else {
-      scopeNote += ` We reviewed ${stats.not_reviewed} other comparisons for quality only. Ranks cover the largest connected group with at least two authors per model within the group.`;
+      scopeNote += ` We reviewed ${stats.not_reviewed} other comparisons for quality only. Models without Elo can still have direct comparisons in this view.`;
     }
     let leader = first;
     if (state.family) {
-      const family = families[state.family];
-      const releases = fit.leaderboard.filter(r => r.rank != null && inFamily(r));
+      const family = families.get(state.family);
+      const releases = rankedRows(fit).filter(inFamily);
       leader = releases[0];
       const pairs = viewPairs("llm", state.key).filter(involvesFamily);
       const within = pairs.filter(r => modelFamily(r.a) === modelFamily(r.b)).length;
       const best = releases.length > 1 ? ` highest in the ${family} family` : "";
       el("headline").innerHTML = leader ?
-        `${label(leader.id)} ranks${best} at <strong>#${leader.rank} of ${ranked}</strong>.` :
-        `No ranked ${family} releases in this view.`;
+        `${label(leader.id)} ranks${escapeHTML(best)} at <strong>#${leader.rank} of ${ranked}</strong>.` :
+        `No ranked ${escapeHTML(family)} releases in this view.`;
       const internal = within ? `, including ${within} between its own releases` : "";
       scopeNote = `${family} appears in ${count(pairs.length, "comparison")}${internal}. ` +
         (hasTimeline() ? "The ranking and timeline use the full field." : scopeNote);
@@ -279,21 +346,29 @@ function renderRanking() {
   el("column").textContent = names[state.arena];
   renderTable();
   const source = partial ? "those resamples" : count(fit.bootstrap_kept, "resample");
-  el("key").textContent = `Ranges show the middle 95% of ranks across ${source}. Select a name to read comments.`;
+  const intervals = fit.leaderboard.some(row => isRanked(row) && hasRankInterval(row.rank_low, row.rank_high));
+  el("key").textContent = (intervals ? `Where available, ranges show the middle 95% of ranks across ${source}.` :
+    "Rank ranges are unavailable in this view.") + " Select a name to read comments.";
   el("method").innerHTML = methodText(fit);
 }
 
 function renderTable() {
   const fit = current();
   const rows = fit.leaderboard.filter(inFamily);
-  const ranked = fit.leaderboard.filter(r => r.rank != null).length;
+  if (state.arena === "llm") {
+    const scores = ratings(fit), {models} = viewEvidence("llm", state.key);
+    for (const id of group().entities) {
+      if (!scores.has(id) && inFamily({id})) rows.push({id, raw_n: models.get(id)?.length ?? 0});
+    }
+  }
+  const ranked = rankedRows(fit).length;
   el("family-filter").hidden = state.arena !== "llm";
   el("family").value = state.family;
   el("family-count").textContent = state.family ?
-    `${rows.filter(r => r.rank != null).length} ranked · Newest first · Ranks out of ${ranked}` : "";
+    `${rows.filter(isRanked).length} ranked · Newest first · Ranks out of ${ranked}` : "";
   el("leaders").innerHTML = rankingRows(fit);
   const missing = rows.filter(r => !r.raw_n).map(r => label(r.id));
-  const unranked = rows.filter(r => r.raw_n && r.rank == null);
+  const unranked = rows.filter(r => r.raw_n && !isRanked(r));
   el("missing").hidden = !missing.length && !unranked.length;
   el("missing").innerHTML = missing.length > 8 ?
     `<details><summary>${count(missing.length, "model")} without comparisons in this view</summary>${missing.join(", ")}</details>` :
@@ -305,7 +380,7 @@ function renderTable() {
 }
 
 function renderFilters() {
-  const noun = state.family && !state.gap ? families[state.family] + " model" : names[state.arena].toLowerCase();
+  const noun = state.family && !state.gap ? escapeHTML(families.get(state.family)) + " model" : names[state.arena].toLowerCase();
   const option = id => `<option value="${escapeHTML(id)}">${label(id)}</option>`;
   const entities = [...group().entities].sort((a, b) => group().meta[a].label.localeCompare(group().meta[b].label, "en"));
   if (state.arena === "decision") return decisionFilters(entities, option);
@@ -320,12 +395,11 @@ function renderFilters() {
 
 function selectedPairs() {
   const band = hasTimeline() && gapBand();
-  return viewPairs(state.arena, state.key).filter(r =>
-    inBand(r.gap, band) &&
-    (!state.family || state.first || band || involvesFamily(r)) &&
-    (!state.first || r.a === state.first || r.b === state.first) &&
-    (!state.second || r.a === state.second || r.b === state.second)
-  );
+  const {rows, models, opponents} = viewEvidence(state.arena, state.key);
+  const active = state.second ? opponents.get(state.first)?.get(state.second) || [] :
+    state.first ? models.get(state.first) || [] : rows;
+  if (band) return active.filter(r => inBand(r.gap, band));
+  return state.family && !state.first ? active.filter(involvesFamily) : active;
 }
 
 function matchup(pairs) {
@@ -347,19 +421,22 @@ function matchup(pairs) {
   }
   if (!state.second) {
     const fit = current();
-    const row = fit.leaderboard.find(r => r.id === state.first);
+    const row = ratings(fit).get(state.first);
+    const authors = row?.authors_n ?? new Set(pairs.map(p => p.au.toLowerCase())).size;
+    const threads = row?.threads_n;
     const note = [];
-    if (row.prob_rank_1 != null) note.push(`First in ${escapeHTML(percentage(row.prob_rank_1))} of ${count(fit.bootstrap_kept, "comparable resample")}.`);
-    if (state.arena === "llm" && row.threads_n === 1) {
+    if (!isRanked(row)) note.push("No rank or Elo in this view.");
+    if (isRanked(row) && fit.bootstrap_kept && Number.isFinite(row.prob_rank_1)) note.push(`First in ${escapeHTML(percentage(row.prob_rank_1))} of ${count(fit.bootstrap_kept, "comparable resample")}.`);
+    if (state.arena === "llm" && threads === 1) {
       note.push("Leaving out this thread removes every comparison for this model.");
-    } else if (row.thread_rank_low != null) {
+    } else if (isRanked(row) && hasRankInterval(row.thread_rank_low, row.thread_rank_high)) {
       const place = range(row.thread_rank_low, row.thread_rank_high);
       const total = fit.sample_counts.threads;
       const runs = fit.thread_fits === total ? "" : ` (${fit.thread_fits} of ${total} runs kept the same contenders)`;
       note.push(`Rank ${place} when we left out one thread at a time${runs}.`);
     }
-    return `<p><strong>${label(state.first)}</strong> · ${count(row.authors_n, "author")} · ${count(row.threads_n, "thread")}</p>
-      <p>${note.join(" ")}</p>`;
+    return `<p><strong>${label(state.first)}</strong> · ${count(authors, "author")}${threads == null ? "" : ` · ${count(threads, "thread")}`}</p>` +
+      (note.length ? `<p>${note.join(" ")}</p>` : "");
   }
   let wins = 0, ties = 0;
   for (const r of pairs) {
@@ -369,7 +446,7 @@ function matchup(pairs) {
   const other = pairs.length - ties - wins;
   const tally = [`<strong>${wins}</strong> for ${short(state.first)}`, `<strong>${other}</strong> for ${short(state.second)}`];
   if (ties) tally.push(count(ties, "tie"));
-  const authors = new Set(pairs.map(r => r.gid)).size;
+  const authors = new Set(pairs.map(r => r.au.toLowerCase())).size;
   return `<p>${tally.join(" · ")}</p>
     <p>${count(pairs.length, "direct comment")} by ${count(authors, "author")}, before weighting.</p>`;
 }
@@ -467,7 +544,7 @@ function selectPair(first = "", second = "") {
   state.first = first;
   state.second = first && second !== first ? second : "";
   if (state.arena === "decision" && state.second && !selectedPairs().length) state.second = "";
-  if (hasTimeline() && state.second && state.second !== state.base) {
+  if (hasTimeline() && isRanked(ratings(current()).get(state.second)) && state.second !== state.base) {
     state.base = el("baseline").value = state.second;
     renderPlot();
     renderReleases();
@@ -518,6 +595,11 @@ el("views").addEventListener("click", event => {
   }
   state.page = 0;
   if (!hasTimeline()) state.gap = state.quarter = "";
+  else {
+    const fit = current();
+    state.base = validBaseline(fit, isRanked(ratings(fit).get(state.second)) ? state.second : state.base);
+    if (!validGap(state.gap, fit.gaps)) state.gap = "";
+  }
   saveRoute(hasTimeline() && inTime && !reading);
   renderRanking();
   renderEvidence();
@@ -526,7 +608,7 @@ el("views").addEventListener("click", event => {
   else window.scrollTo(0, 0);
 });
 el("family").addEventListener("change", event => {
-  state.family = Object.hasOwn(families, event.target.value) ? event.target.value : "";
+  state.family = families.has(event.target.value) ? event.target.value : "";
   state.gap = el("gap").value = "";
   selectPair();
   renderRanking();
@@ -579,6 +661,7 @@ el("jump-time").addEventListener("click", () => {
 el("jump-evidence").addEventListener("click", showComments);
 el("jump-comments").addEventListener("click", showComments);
 el("baseline").addEventListener("change", e => {
+  if (!hasTimeline() || !isRanked(ratings(current()).get(e.target.value))) return;
   state.base = e.target.value;
   state.gap = el("gap").value = "";
   selectPair();
@@ -587,13 +670,14 @@ el("baseline").addEventListener("change", e => {
   renderReleases();
 });
 el("coverage").addEventListener("click", e => {
-  if (!validGap(e.target.dataset.gap)) return;
+  if (!hasTimeline() || !validGap(e.target.dataset.gap, current().gaps)) return;
   state.gap = el("gap").value = e.target.dataset.gap;
   selectPair();
   showComments();
 });
 el("gap").addEventListener("change", e => {
-  state.gap = e.target.value;
+  if (!hasTimeline()) return;
+  state.gap = validGap(e.target.value, current().gaps) ? e.target.value : "";
   state.page = 0;
   saveRoute();
   renderFilters();

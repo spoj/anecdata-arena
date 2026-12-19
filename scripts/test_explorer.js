@@ -19,10 +19,14 @@ function element(dataset = {}) {
   };
 }
 
-function loadPage(route) {
-  const html = fs.readFileSync(path.join(root, "docs", route, "index.html"), "utf8");
-  const [markup, tail] = html.split('<script id="arena-data" type="application/json">');
-  const [payload, source] = tail.split("</script>\n<script>\n");
+const scriptFile = file => fs.readFileSync(path.join(__dirname, file), "utf8");
+const template = scriptFile("explorer.html");
+const liveSource = ["history.js", "decision.js", "explorer.js"].map(scriptFile).join("\n");
+function loadPage(route, {live = false, data} = {}) {
+  const html = data ? "" : fs.readFileSync(path.join(root, "docs", route, "index.html"), "utf8");
+  const [publishedMarkup, tail] = html.split('<script id="arena-data" type="application/json">');
+  const [payload, source] = data ? [JSON.stringify(data), ""] : tail.split("</script>\n<script>\n");
+  const markup = live ? template.replace("@@INITIAL@@", route || "llm") : publishedMarkup;
   const start = markup.match(/data-start="(\w+)"/)[1];
   assert.equal(start, route || "llm");
   const ids = Object.fromEntries([...markup.matchAll(/\bid="([^"]+)"/g)].map(m => [m[1], element()]));
@@ -41,8 +45,8 @@ function loadPage(route) {
   const window = Object.assign(element(), {location: {hash: ""}});
   const history = {replaceState(_state, _title, hash) { window.location.hash = hash; }};
   const context = vm.createContext({document, window, history});
-  const api = vm.runInContext(source.split("\n</script>")[0] +
-    "\n;({DATA, viewPairs, selectedPairs, commentGroups, commentCard, hnLink, state: () => state})",
+  const api = vm.runInContext((live ? liveSource : source.split("\n</script>")[0]) +
+    "\n;({DATA, viewPairs, selectedPairs, commentGroups, commentCard, hnLink, modelFamily, releaseQuarter, state: () => state})",
     context, {filename: "explorer.js", timeout: 4000});
   assert.equal(api.state().arena, start);
   const go = hash => { window.location.hash = hash; window.fire("hashchange"); };
@@ -52,15 +56,24 @@ function loadPage(route) {
     ids.views.fire("click", button);
     assert.equal(ids.views.querySelector().dataset.view, key);
   };
-  const select = (id, value) => ids[id].fire("change", {value});
+  const select = (id, value) => {
+    ids[id].value = value;
+    ids[id].fire("change");
+  };
   return {ids, document, window, api, go, choose, select, payload};
 }
 
-const page = loadPage("");
+const useSource = process.argv.includes("--source");
+const page = loadPage("", {live: useSource});
 const {api, ids, go, choose, select, window} = page;
 const {DATA, viewPairs} = api;
 const checked = {};
 const matchups = {tested: 0, no_direct_evidence: 0};
+const ranked = row => Number.isInteger(row?.rank) && row.rank > 0 && Number.isFinite(row.elo);
+const sample = (items, max) => items.length <= max ? items :
+  Array.from({length: max}, (_, i) => items[Math.floor(i * (items.length - 1) / (max - 1))]);
+const pairKey = (a, b) => a < b ? `${a}/${b}` : `${b}/${a}`;
+const noInvalidValues = /\b(?:NaN|Infinity|undefined|null)\b/;
 // Decision reports contain independent verdicts or no verdict at all.
 // Count the actual comments behind every table cell in either orientation.
 function auditDecisions(arena) {
@@ -147,7 +160,7 @@ function auditDecisions(arena) {
 }
 
 for (const [name, arena] of Object.entries(DATA)) {
-  assert.equal(loadPage(name).payload, page.payload);
+  assert.equal(loadPage(name, {live: useSource}).payload, page.payload);
   go("#" + name);
   if (name === "decision") {
     auditDecisions(arena);
@@ -166,13 +179,13 @@ for (const [name, arena] of Object.entries(DATA)) {
     assert.equal(new Set(rows.map(r => r.gid)).size, size.net_votes);
     const table = ids.leaders.innerHTML;
     if (fit.gaps) {
-      const sparse = fit.leaderboard.filter(r => r.raw_n && r.raw_n < 15).length;
+      const sparse = fit.leaderboard.filter(r => ranked(r) && r.raw_n < 15).length;
       assert.equal((table.match(/Limited evidence/g) || []).length, sparse);
     }
-    assert.equal((table.match(/<tr /g) || []).length, fit.leaderboard.filter(r => r.rank != null).length);
-    assert.doesNotMatch(table, /NaN|undefined/);
-    assert.ok(ids.headline.innerHTML.includes(fit.bootstrap_kept ? "%" : "Too few"));
-    const leader = fit.leaderboard.find(r => r.rank === 1);
+    assert.equal((table.match(/<tr /g) || []).length, fit.leaderboard.filter(ranked).length);
+    assert.doesNotMatch(table, noInvalidValues);
+    const leader = fit.leaderboard.find(r => ranked(r) && r.rank === 1);
+    assert.ok(ids.headline.innerHTML.includes(leader && leader.prob_rank_1 != null && fit.bootstrap_kept ? "%" : "Too few"));
     if (name === "llm" && leader?.threads_n === 1) {
       assert.ok(ids.headline.innerHTML.includes(`item?id=${leader.largest_thread_id}`));
       assert.match(ids.headline.innerHTML, /one thread/);
@@ -181,52 +194,88 @@ for (const [name, arena] of Object.entries(DATA)) {
       assert.ok(ids.question.textContent.includes(fit.bootstrap_kept.toLocaleString("en-US")));
       assert.ok(ids.question.textContent.includes(fit.bootstrap_B.toLocaleString("en-US")));
     }
-    for (const row of fit.leaderboard) {
-      const selected = rows.filter(r => [r.a, r.b].includes(row.id));
-      assert.equal(selected.length, row.raw_n);
-      assert.equal(table.includes('data-id="' + row.id + '"'), row.rank != null);
-      if (row.rank == null && row.raw_n) {
-        assert.ok(ids.missing.innerHTML.includes('data-id="' + row.id + '"'));
-        ids.missing.fire("click", {dataset: {id: row.id}});
-        assert.equal(api.selectedPairs().length, selected.length);
-        ids.clear.fire("click");
+    const byPair = new Map(), rawCounts = new Map(), neighbors = new Map(entities.map(id => [id, new Set()]));
+    for (const row of rows) {
+      const key = pairKey(row.a, row.b);
+      if (!byPair.has(key)) byPair.set(key, []);
+      byPair.get(key).push(row);
+      for (const [a, b] of [[row.a, row.b], [row.b, row.a]]) {
+        rawCounts.set(a, (rawCounts.get(a) || 0) + 1);
+        neighbors.get(a).add(b);
       }
     }
+    const component = new Map();
+    for (const model of entities) {
+      if (component.has(model)) continue;
+      const reach = new Set([model]);
+      for (const a of reach) {
+        component.set(a, model);
+        for (const b of neighbors.get(a)) reach.add(b);
+      }
+    }
+    const unranked = [];
+    for (const row of fit.leaderboard) {
+      assert.equal(rawCounts.get(row.id) || 0, row.raw_n);
+      assert.equal(table.includes('data-id="' + row.id + '"'), ranked(row));
+      if (!ranked(row) && row.raw_n) {
+        assert.ok(ids.missing.innerHTML.includes('data-id="' + row.id + '"'));
+        unranked.push(row);
+      }
+    }
+    for (const row of sample(unranked, 12)) {
+      ids.missing.fire("click", {dataset: {id: row.id}});
+      assert.equal(api.selectedPairs().length, row.raw_n);
+    }
+    ids.clear.fire("click");
     assert.ok(!groups.map(api.commentCard).join("").match(/<script\b|<img\b/i));
-    // Test both orders. Changing the order may change the labels on the
-    // tally, but should never change the winner or the source comments.
-    for (const a of entities) {
-      ids.leaders.fire("click", {dataset: {id: a}});
-      for (const b of entities) {
-        if (a === b) continue;
-        select("second", b);
-        const direct = rows.filter(r => (r.a === a && r.b === b) || (r.a === b && r.b === a));
-        matchups.tested++;
-        if (!direct.length) {
-          matchups.no_direct_evidence++;
-          assert.match(ids.matchup.innerHTML, /No direct comparisons/);
-          assert.equal(ids.comments.innerHTML, "");
-          if (fit.gaps) {
-            const links = [...ids.matchup.innerHTML.matchAll(/href="#llm\/(?:all|quality)\/([^/"]+)\/([^/"]+)"/g)];
+    // Both orientations; bound DOM renders on large fields. Include direct,
+    // indirect, and disconnected pairs when present.
+    const bins = [[], [], []];
+    for (const [i, a] of entities.entries()) {
+      for (let j = i + 1; j < entities.length; j++) {
+        const b = entities[j];
+        const bin = byPair.has(pairKey(a, b)) ? 0 : component.get(a) === component.get(b) ? 1 : 2;
+        bins[bin].push([a, b]);
+      }
+    }
+    const checkMatchup = (a, b) => {
+      select("first", a);
+      select("second", b);
+      const direct = byPair.get(pairKey(a, b)) || [];
+      matchups.tested++;
+      assert.doesNotMatch(ids.matchup.innerHTML, noInvalidValues);
+      assert.deepEqual(Array.from(api.selectedPairs()), direct);
+      if (!direct.length) {
+        matchups.no_direct_evidence++;
+        assert.match(ids.matchup.innerHTML, /No direct comparisons/);
+        assert.equal(ids.comments.innerHTML, "");
+        if (fit.gaps) {
+          const links = [...ids.matchup.innerHTML.matchAll(/href="#llm\/(?:all|quality)\/([^/"]+)\/([^/"]+)"/g)];
+          if (component.get(a) !== component.get(b)) {
+            assert.equal(links.length, 0);
+          } else {
             assert.ok(links.length >= 2);
             let current = a;
             for (const [, from, to] of links) {
               assert.equal(from, current);
-              assert.ok(rows.some(r => (r.a === from && r.b === to) || (r.b === from && r.a === to)));
+              assert.ok(byPair.has(pairKey(from, to)));
               current = to;
             }
             assert.equal(current, b);
           }
-          continue;
         }
-        const tally = [...ids.matchup.innerHTML.matchAll(/<strong>(\d+)<\/strong>/g)].map(m => +m[1]);
-        const winners = direct.map(r => r.y === 1 ? r.a : r.y === 0 ? r.b : null);
-        assert.deepEqual(tally, [a, b].map(id => winners.filter(w => w === id).length));
-        const nTies = winners.filter(w => !w).length;
-        if (nTies) assert.ok(ids.matchup.innerHTML.includes(nTies + " tie"));
-        assert.equal(api.selectedPairs().length, direct.length);
-        assert.equal((ids.comments.innerHTML.match(/<article>/g) || []).length, Math.min(direct.length, 8));
+        return;
       }
+      const tally = [...ids.matchup.innerHTML.matchAll(/<strong>(\d+)<\/strong>/g)].map(m => +m[1]);
+      const winners = direct.map(r => r.y === 1 ? r.a : r.y === 0 ? r.b : null);
+      assert.deepEqual(tally, [a, b].map(id => winners.filter(w => w === id).length));
+      const nTies = winners.filter(w => !w).length;
+      if (nTies) assert.ok(ids.matchup.innerHTML.includes(nTies + " tie"));
+      assert.equal((ids.comments.innerHTML.match(/<article>/g) || []).length, Math.min(new Set(direct.map(r => r.u)).size, 8));
+    };
+    for (const bin of bins) for (const [a, b] of sample(bin, 24)) {
+      checkMatchup(a, b);
+      checkMatchup(b, a);
     }
     ids.clear.fire("click");
     checked[name + "/" + key] = rows.length;
@@ -239,8 +288,6 @@ assert.equal(h.history, undefined);
 assert.equal(h.views.history, undefined);
 go("#llm");
 assert.equal(api.state().key, "all");
-assert.ok(ids.leaders.innerHTML.includes('data-id="gpt-4o"'));
-assert.ok(ids.leaders.innerHTML.includes('data-id="gpt-6.3-astra"'));
 assert.ok(!ids.views.querySelectorAll().some(x => x.dataset.view === "history"));
 for (const row of h.views.all.leaderboard.filter(r => r.threads_n === 1)) {
   go("#llm/all/" + row.id);
@@ -255,43 +302,41 @@ const card = api.commentCard(ctRows);
 assert.equal(card.match(/href="https:\/\/radaibench\.org\//g)?.length, 1);
 assert.equal(card.match(/RadAIBench test/g)?.length, 1);
 assert.doesNotMatch(api.commentCard([{...ctRows[0], report: "javascript:alert(1)"}]), /Author’s report/);
-for (const [family, newest, minimum] of [
-  ["qwen", "qwen4-35b", 7], ["deepseek", "deepseek-v4.1-flash-1214", 7], ["kimi", "kimi-k3.1-pro", 7],
-  ["gemini", "gemini-helium", 6], ["muse", "muse-glimmer-1.5", 2],
-]) {
+const familyOptions = [...ids.family.innerHTML.matchAll(/<option value="([^"]+)"/g)].map(m => m[1]);
+assert.ok(familyOptions.length > 0);
+for (const family of sample(familyOptions, 10)) {
   go("#llm/all/family/" + family);
   assert.equal(ids.family.value, family);
-  const matches = viewPairs("llm", "all").filter(p => p.a.startsWith(family) || p.b.startsWith(family));
+  const member = id => api.modelFamily(id) === family;
+  const matches = viewPairs("llm", "all").filter(p => member(p.a) || member(p.b));
   assert.equal(api.selectedPairs().length, matches.length);
-  assert.ok(ids.question.textContent.includes(matches.length + " comparisons"));
-  const expected = h.entities.filter(id => id.startsWith(family));
-  assert.ok(expected.length >= minimum && expected.includes(newest));
+  const n = matches.length;
+  assert.ok(ids.question.textContent.includes(`${n.toLocaleString("en-US")} comparison${n === 1 ? "" : "s"}`));
+  const expected = h.views.all.leaderboard.filter(r => ranked(r) && member(r.id));
   const rows = [...ids.leaders.innerHTML.matchAll(/class="rank">(\d+)[\s\S]*?data-id="([^"]+)"/g)];
   assert.equal(rows.length, expected.length);
-  assert.equal(rows[0][2], newest);
-  if (expected.length === 1) {
-    assert.doesNotMatch(ids.headline.innerHTML, /highest/);
-    assert.doesNotMatch(ids.question.textContent, /including 0/);
-  }
+  if (expected.length <= 1) assert.doesNotMatch(ids.headline.innerHTML, /highest/);
   let last = "9999";
   for (const [, rank, id] of rows) {
-    assert.ok(expected.includes(id));
+    const match = expected.find(r => r.id === id);
+    assert.ok(match);
     assert.ok(last >= h.meta[id].launch);
     last = h.meta[id].launch;
-    assert.equal(Number(rank), h.views.all.leaderboard.find(r => r.id === id).rank);
+    assert.equal(Number(rank), match.rank);
   }
   choose("quality");
   assert.equal(api.state().family, family);
-  assert.equal((ids.leaders.innerHTML.match(/<tr /g) || []).length, expected.length);
+  const qualified = h.views.quality.leaderboard.filter(ranked);
+  assert.equal((ids.leaders.innerHTML.match(/<tr /g) || []).length, qualified.filter(r => member(r.id)).length);
   select("family", "");
   assert.equal(api.selectedPairs().length, h.views.quality.sample_counts.raw_quotes);
   assert.equal(window.location.hash, "#llm/quality");
-  assert.equal((ids.leaders.innerHTML.match(/<tr /g) || []).length, h.entities.length);
+  assert.equal((ids.leaders.innerHTML.match(/<tr /g) || []).length, qualified.length);
 }
 go("#llm/all/family/__proto__");
 assert.equal(ids.family.value, "");
-select("family", "qwen");
-assert.equal(window.location.hash, "#llm/all/family/qwen");
+select("family", familyOptions[0]);
+assert.equal(window.location.hash, "#llm/all/family/" + familyOptions[0]);
 go("#lang");
 assert.equal(ids["family-filter"].hidden, true);
 for (const key of ["all", "quality"]) {
@@ -299,9 +344,12 @@ for (const key of ["all", "quality"]) {
   const fit = h.views[key], full = viewPairs("llm", key);
   assert.equal(ids.timeline.hidden, false);
   assert.equal(ids.releases.hidden, true);
-  assert.equal(ids.baseline.value, "gpt-4o");
+  const scores = fit.leaderboard.filter(ranked);
+  const base = scores.find(r => r.id === "gpt-4o") || scores.find(r => r.rank === 1);
+  assert.equal(ids.baseline.value, base?.id || "");
   assert.ok(ids.sample.textContent.includes(fit.sample_counts.comments.toLocaleString("en-US") + " comments"));
-  assert.equal(ids.plot.innerHTML.match(/class="point/g).length, h.entities.length);
+  assert.equal((ids.plot.innerHTML.match(/class="point/g) || []).length, scores.length);
+  assert.doesNotMatch(ids.plot.innerHTML, noInvalidValues);
   ids["jump-time"].fire("click");
   assert.equal(window.location.hash, "#llm/" + key + "/time");
   for (const band of fit.gaps) {
@@ -320,14 +368,19 @@ for (const key of ["all", "quality"]) {
   assert.equal(api.selectedPairs().length, full.filter(r => r.gap >= 90).length);
   ids.clear.fire("click");
   assert.equal(api.selectedPairs().length, full.length);
-  select("baseline", "claude-opus-4.5");
-  assert.equal(window.location.hash, "#llm/" + key + "/time/claude-opus-4.5");
-  ids.plot.fire("click", {dataset: {quarter: "Q1 2025"}});
+  const alternate = scores.find(r => r.id !== base?.id);
+  if (alternate) {
+    select("baseline", alternate.id);
+    assert.equal(window.location.hash, `#llm/${key}/time/${alternate.id}`);
+  }
+  const release = h.entities.find(id => id !== ids.baseline.value);
+  const period = api.releaseQuarter(h.meta[release].launch);
+  ids.plot.fire("click", {dataset: {quarter: period}});
   assert.equal(ids.releases.hidden, false);
-  assert.match(ids["release-rows"].innerHTML, /deepseek-r1/);
-  assert.doesNotMatch(ids["release-rows"].innerHTML, /gpt-4o/);
-  ids["release-rows"].fire("click", {dataset: {model: "deepseek-r1"}});
-  assert.equal(window.location.hash, "#llm/" + key + "/deepseek-r1/claude-opus-4.5");
+  const visible = [...ids["release-rows"].innerHTML.matchAll(/data-model="([^"]+)"/g)].map(m => m[1]).sort();
+  assert.deepEqual(visible, Array.from(h.entities.filter(id => api.releaseQuarter(h.meta[id].launch) === period)).sort());
+  ids["release-rows"].fire("click", {dataset: {model: release}});
+  assert.equal(window.location.hash, `#llm/${key}/${release}` + (ids.baseline.value ? `/${ids.baseline.value}` : ""));
   ids["all-releases"].fire("click");
   assert.equal(ids.releases.hidden, true);
 }
@@ -335,7 +388,9 @@ go("#llm/history");
 assert.equal(api.state().key, "quality");
 assert.ok(api.state().timeline);
 go("#llm/history/base/claude-opus-4.5");
-assert.equal(ids.baseline.value, "claude-opus-4.5");
+const qualityScores = h.views.quality.leaderboard.filter(ranked);
+assert.equal(ids.baseline.value, (qualityScores.find(r => r.id === "claude-opus-4.5") ||
+  qualityScores.find(r => r.id === "gpt-4o") || qualityScores.find(r => r.rank === 1))?.id || "");
 go("#llm/history/deepseek-r1/gpt-4o");
 assert.ok(api.selectedPairs().length);
 assert.equal(api.state().key, "quality");
@@ -389,6 +444,142 @@ assert.equal(api.state().arena, "llm");
 assert.equal(api.state().key, "all");
 assert.doesNotMatch(api.hnLink("anything", "<script>"), /<script>|href/);
 
+// Render a sparse payload with the working source, not the saved HTML. No
+// generated data or snapshot update is needed to exercise changed behavior.
+function auditSparseExplorer() {
+  const base = "gpt-4o", first = "qwen-fixture", second = "claude-fixture", leaf = "atlas-early",
+    island = "nebula-island", peer = "nebula-peer", latest = "atlas-cost";
+  const model = (label, launch, extra = {}) => ({label, short: label, launch, story: 123, ...extra});
+  const meta = {
+    [second]: model("Claude Fixture", "2025-01-02"),
+    [base]: model("GPT-4o", "2024-05-13"),
+    [leaf]: model("Atlas Early", "2023-02-08", {
+      family: "Retro Labs", launch_thread: null, story: null, announcement: "https://release.example/atlas?a=1&b=2",
+    }),
+    [first]: model("Qwen Fixture", "2025-01-01"),
+    [island]: model("Nebula Island", "2022-01-01"),
+    [peer]: model("Nebula Peer", "2022-04-01", {story: null, announcement: "javascript:alert(1)"}),
+    [latest]: model("Atlas Cost", "2026-12-01", {family: "Retro Labs"}),
+  };
+  // The remaining releases have no votes in these views but are still browsable.
+  for (let i = 0; i < 293; i++) {
+    meta[`archive-model-${i}`] = model(`Archive Model ${i}`, "2024-01-01");
+  }
+  const pairs = [[leaf, first], [first, second], [island, peer], [base, first], [latest, first]].map(([a, b], i) => ({
+    a, b, y: 1, au: "person" + i, d: "2026-12-02", u: `https://news.ycombinator.com/item?id=${1000 + i}`,
+    st: "Fixture", q: "Comparison " + i, gid: `p${i}`, judgments: i < 3 ? {quality: a} : {cost: a},
+  }));
+  const fit = (key, order, scores, extras = {}) => {
+    const rows = key === "all" ? pairs : pairs.filter(r => r.judgments.quality);
+    return {
+      bootstrap_B: 20, bootstrap_kept: 0,
+      sample_counts: {raw_quotes: rows.length, comments: rows.length, threads: rows.length, net_votes: rows.length,
+        unique_authors: rows.length, quality_only: 0, unreported: 2, mixed: 0},
+      leaderboard: [...order, ...Object.keys(meta).filter(id => !order.includes(id))].map(id => {
+        const at = order.indexOf(id), n = rows.filter(r => r.a === id || r.b === id).length;
+        return {id, rank: at < 0 ? null : at + 1, elo: scores[id] ?? null, raw_n: n, authors_n: n,
+          threads_n: n, largest_thread_n: n ? 1 : 0, largest_thread_id: "123",
+          rank_low: at >= 0 ? 1 : null, rank_high: null};
+      }),
+      gaps: [{start: 0, end: 0, label: "Same day", possible: 0, observed: 0, comparisons: 0, newer: 0, older: 0, ties: 0}],
+      ...extras,
+    };
+  };
+  const data = {llm: {title: "LLMs", window: ["2025-01-01", "2026-12-02"], entities: Object.keys(meta), meta, pairs,
+    views: {
+      all: fit("all", [first, base, second], {[first]: 1520, [base]: 1500, [second]: 1480}, {
+        bootstrap_kept: 3, difference_ranges: {[first]: {[second]: [-48, -21], [base]: [null, 10], [leaf]: [-200, -100]}},
+      }),
+      quality: fit("quality", [first, second], {[first]: 1510, [second]: 1490}, {difference_ranges: {[first]: null}}),
+    },
+  }};
+  const p = loadPage("llm", {live: true, data}), e = p.ids;
+  assert.equal((e.plot.innerHTML.match(/class="point/g) || []).length, 3);
+  assert.doesNotMatch(e.leaders.innerHTML, /class="extent"/);
+  assert.match(e["chart-key"].innerHTML, /GPT-4o/);
+  assert.match(e.latest.innerHTML, /Atlas Cost vs GPT-4o.*Elo gap unavailable/);
+  assert.doesNotMatch(e.latest.innerHTML, /Indirect estimate only/);
+  assert.doesNotMatch(e["coverage-note"].innerHTML, noInvalidValues);
+  assert.match(e.family.innerHTML, /value="retro-labs">Retro Labs</);
+  p.go("#llm/all/family/retro-labs");
+  assert.match(e.headline.innerHTML, /No ranked Retro Labs releases/);
+  assert.equal(p.api.selectedPairs().length, 2);
+  p.go("#llm/all/time/" + leaf);
+  assert.equal(e.baseline.value, base);
+  assert.doesNotMatch(e.baseline.innerHTML, /atlas|nebula/);
+  e.evidence.getBoundingClientRect = () => ({top: 999});
+  p.choose("quality");
+  assert.equal(e.baseline.value, first);
+  assert.equal(p.window.location.hash, "#llm/quality/time");
+  assert.match(e.headline.innerHTML, /ranks first.*Too few comparable resamples/);
+  assert.doesNotMatch(e.plot.innerHTML, noInvalidValues);
+  assert.equal((e.plot.innerHTML.match(/class="point/g) || []).length, 2);
+  assert.match(e.plot.innerHTML, /data-quarter="2023"[^>]*\s+aria-label="Show 2023, 1 model, 0 plotted"/);
+  assert.match(e.plot.innerHTML, /’22/);
+  e.plot.fire("click", {dataset: {quarter: "2023"}});
+  assert.match(e["release-rows"].innerHTML, /href="https:\/\/release\.example\/atlas\?a=1&amp;b=2"/);
+  assert.match(e["release-rows"].innerHTML, /Unavailable/);
+  assert.match(e["release-rows"].innerHTML, /1 · 0 · 0/);
+  assert.doesNotMatch(e["release-rows"].innerHTML, /class="(?:dot|band)"|NaN|Infinity/);
+  e["release-rows"].fire("click", {dataset: {model: leaf}});
+  assert.equal(p.window.location.hash, `#llm/quality/${leaf}/${first}`);
+  assert.match(e.matchup.innerHTML, /Elo gap unavailable/);
+  assert.match(e.comments.innerHTML, /Comparison 0/);
+  p.go(`#llm/quality/${first}/${leaf}`);
+  assert.equal(e.baseline.value, first);
+  assert.equal(e.second.value, leaf);
+  assert.match(e.matchup.innerHTML, /<strong>0<\/strong> for Qwen Fixture/);
+  assert.doesNotMatch(e.matchup.innerHTML, / −?\d+ Elo|middle 95%/);
+  p.select("second", second);
+  assert.equal(e.baseline.value, second);
+  assert.match(e.matchup.innerHTML, /\+20 Elo; interval unavailable/);
+  p.go(`#llm/all/${first}/${second}`);
+  assert.match(e.matchup.innerHTML, /\+40 Elo \(middle 95% from \+21 to \+48\)/);
+  p.go(`#llm/all/${first}/${base}`);
+  assert.match(e.matchup.innerHTML, /\+20 Elo; interval unavailable/);
+  p.go(`#llm/all/${leaf}/${first}`);
+  assert.match(e.matchup.innerHTML, /Elo gap unavailable/);
+  assert.doesNotMatch(e.matchup.innerHTML, /−200|middle 95%/);
+  p.go(`#llm/quality/${leaf}/${second}`);
+  assert.match(e.matchup.innerHTML, /Elo gap unavailable/);
+  assert.match(e.matchup.innerHTML, /One way the comments connect these models/);
+  p.go(`#llm/quality/${island}/${first}`);
+  assert.match(e.matchup.innerHTML, /No direct comparisons/);
+  assert.doesNotMatch(e.matchup.innerHTML, /class="path"/);
+  p.go(`#llm/quality/${latest}`);
+  assert.equal(e.first.value, latest);
+  assert.match(e.matchup.innerHTML, /No comparisons/);
+  p.go(`#llm/all/${latest}/${first}`);
+  assert.match(e.matchup.innerHTML, /Elo gap unavailable/);
+  assert.match(e.comments.innerHTML, /Comparison 4/);
+
+  data.llm.views.quality = fit("quality", [], {}, {difference_ranges: null});
+  data.llm.views.quality.leaderboard = data.llm.views.quality.leaderboard.filter(r => r.id !== peer);
+  data.llm.window[0] = "2026-01-01";
+  const empty = loadPage("llm", {live: true, data});
+  empty.go(`#llm/quality/time/${base}`);
+  const f = empty.ids;
+  assert.equal(f.baseline.value, "");
+  assert.equal(f.baseline.disabled, true);
+  assert.equal(f.latest.hidden, true);
+  assert.match(f["chart-key"].innerHTML, /No ranked baseline/);
+  assert.doesNotMatch(f.plot.innerHTML, /grid-line|class="point"|NaN|Infinity/);
+  assert.match(f.plot.innerHTML, /data-quarter="2025"/);
+  assert.match(f.plot.innerHTML, /data-quarter="Q4 2026"/);
+  assert.match(f.missing.innerHTML, /Nebula Peer \(1\)/);
+  f.plot.fire("click", {dataset: {quarter: "2022"}});
+  assert.match(f["release-rows"].innerHTML, /Nebula Peer<\/button>\s*<small>1 Apr 2022 · 1 total/);
+  assert.doesNotMatch(f["release-rows"].innerHTML, /javascript:|class="(?:dot|band)"/);
+  f["release-rows"].fire("click", {dataset: {model: island}});
+  assert.equal(empty.window.location.hash, `#llm/quality/${island}`);
+  assert.match(f.matchup.innerHTML, /No rank or Elo/);
+  assert.match(f.comments.innerHTML, /Comparison 2/);
+  empty.go(`#llm/quality/${first}/${second}`);
+  assert.match(f.matchup.innerHTML, /Elo gap unavailable/);
+  assert.match(f.comments.innerHTML, /Comparison 1/);
+}
+auditSparseExplorer();
+
 // Repeat the fits in JS using exactly the comparison subsets displayed by the page.
 const solvers = vm.runInNewContext(fs.readFileSync(path.join(__dirname, "verify_solvers.js"), "utf8") +
   "\n;({buildWinMatrixJS, fitBTJS, fitHarnessJointJS})");
@@ -417,7 +608,7 @@ function scores(arena, key, lambda, halfLife = "inf") {
   const rows = canonical(viewPairs(arena, key));
   const {W} = solvers.buildWinMatrixJS(rows, DATA[arena].entities, halfLife, arena === "llm");
   if (arena === "llm") llm_weights[key] = W.reduce((s, row) => s + row.reduce((a, b) => a + b, 0), 0);
-  return solvers.fitBTJS(W, lambda).beta;
+  return solvers.fitBTJS(W, lambda, {betaOnly: true}).beta;
 }
 const betas = {};
 for (const name of Object.keys(DATA)) {
