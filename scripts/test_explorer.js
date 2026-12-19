@@ -348,6 +348,18 @@ for (const key of ["all", "quality"]) {
   const scores = fit.leaderboard.filter(ranked);
   const base = scores.find(r => r.id === "gpt-4o") || scores.find(r => r.rank === 1);
   assert.equal(ids.baseline.value, base?.id || "");
+  assert.equal(ids.activity.hidden, false);
+  const postingMonth = full[0].d.slice(0, 7);
+  const inMonth = new Set(full.filter(r => r.d.startsWith(postingMonth)).map(r => r.u));
+  const monthly = [...ids.months.innerHTML.matchAll(/data-month="(\d{4}-\d{2})"[^>]*>\w+<br>(\d+|–)<\/button>/g)];
+  assert.equal(monthly.reduce((sum, [, , n]) => sum + (Number(n) || 0), 0), fit.sample_counts.comments);
+  assert.equal(Number(monthly.find(([, m]) => m === postingMonth)[2]), inMonth.size);
+  ids.months.fire("click", {dataset: {month: postingMonth}});
+  assert.equal(ids.search.value, postingMonth);
+  assert.ok(ids.found.textContent.includes(inMonth.size.toLocaleString("en-US") + " comment"));
+  assert.equal(api.selectedPairs().length, full.length);
+  ids.months.fire("click", {dataset: {month: postingMonth}});
+  assert.equal(ids.search.value, "");
   assert.ok(ids.sample.textContent.includes(fit.sample_counts.comments.toLocaleString("en-US") + " comments"));
   assert.equal((ids.plot.innerHTML.match(/class="point/g) || []).length, scores.length);
   assert.doesNotMatch(ids.plot.innerHTML, noInvalidValues);

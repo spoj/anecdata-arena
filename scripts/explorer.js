@@ -402,6 +402,10 @@ function selectedPairs() {
   return state.family && !state.first ? active.filter(involvesFamily) : active;
 }
 
+function authorCount(pairs) {
+  return new Set(pairs.map(p => state.arena === "llm" ? p.au : p.au.toLowerCase())).size;
+}
+
 function matchup(pairs) {
   if (!state.first) return "";
   if (state.arena === "decision") return decisionMatchup(pairs);
@@ -415,14 +419,14 @@ function matchup(pairs) {
     return `<p>No comparisons for ${short(state.first)} in this view.</p>`;
   }
   if (!state.second && state.gap) {
-    const people = new Set(pairs.map(p => p.au.toLowerCase())).size;
+    const people = new Set(pairs.map(p => p.au)).size;
     const date = shownDate(group().meta[state.first].launch);
     return `<p><strong>${label(state.first)}</strong> · ${date} · ${count(pairs.length, "comparison")} by ${count(people,"author")}</p>`;
   }
   if (!state.second) {
     const fit = current();
     const row = ratings(fit).get(state.first);
-    const authors = row?.authors_n ?? new Set(pairs.map(p => p.au.toLowerCase())).size;
+    const authors = row?.authors_n ?? authorCount(pairs);
     const threads = row?.threads_n;
     const note = [];
     if (!isRanked(row)) note.push("No rank or Elo in this view.");
@@ -446,7 +450,7 @@ function matchup(pairs) {
   const other = pairs.length - ties - wins;
   const tally = [`<strong>${wins}</strong> for ${short(state.first)}`, `<strong>${other}</strong> for ${short(state.second)}`];
   if (ties) tally.push(count(ties, "tie"));
-  const authors = new Set(pairs.map(r => r.au.toLowerCase())).size;
+  const authors = authorCount(pairs);
   return `<p>${tally.join(" · ")}</p>
     <p>${count(pairs.length, "direct comment")} by ${count(authors, "author")}, before weighting.</p>`;
 }
@@ -461,6 +465,7 @@ function commentGroups(pairs) {
   return [...groups.values()].filter(rows => {
     if (!term) return true;
     const r = rows[0];
+    if (state.arena === "llm" && /^\d{4}-\d\d(?:-\d\d)?$/.test(term)) return r.d.startsWith(term);
     const text = [r.au, r.u, r.st, group().context?.[r.u]];
     for (const p of rows) {
       text.push(p.q, p.note, p.task, group().meta[p.a].label, group().meta[p.b]?.label);
@@ -514,8 +519,37 @@ function commentCard(rows) {
   </article>`;
 }
 
+function renderActivity(pairs) {
+  el("activity").hidden = state.arena !== "llm" || !pairs.length;
+  if (el("activity").hidden) return;
+  const monthly = new Map(), comments = new Set();
+  for (const {u, d} of pairs) {
+    if (comments.has(u)) continue;
+    comments.add(u);
+    const month = d.slice(0, 7);
+    monthly.set(month, (monthly.get(month) || 0) + 1);
+  }
+  const names = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const years = [...new Set(group().window.map(d => d.slice(0, 4)).concat([...monthly.keys()].map(k => k.slice(0, 4))))].sort();
+  const totals = [];
+  el("months").innerHTML = years.map(year => {
+    let total = 0;
+    const cells = names.map((name, i) => {
+      const month = year + "-" + String(i + 1).padStart(2, "0");
+      const n = monthly.get(month) || 0;
+      total += n;
+      return `<button type="button" data-month="${month}" aria-pressed="${state.search === month}" ` +
+        `aria-label="${name} ${year}: ${count(n, "comment")}"${n ? "" : " disabled"}>${name}<br>${n || "–"}</button>`;
+    });
+    totals.push(year + ": " + total.toLocaleString("en-US"));
+    return `<div><strong>${year}</strong><div class="months">${cells.join("")}</div></div>`;
+  }).join("");
+  el("activity-label").textContent = "Comments by posting month · " + totals.join(" · ");
+}
+
 function renderEvidence() {
   const pairs = selectedPairs();
+  renderActivity(pairs);
   const groups = commentGroups(pairs);
   const pages = Math.max(1, Math.ceil(groups.length / pageSize));
   state.page = Math.max(0, Math.min(pages - 1, state.page));
@@ -559,7 +593,6 @@ function selectPair(first = "", second = "") {
 }
 
 function renderArena() {
-  el("audit-note").hidden = state.arena !== "llm";
   const data = group();
   for (const tab of document.querySelectorAll("[data-arena]")) {
     if (tab.dataset.arena === state.arena) tab.setAttribute("aria-current", "page");
@@ -626,6 +659,14 @@ el("leaders").addEventListener("click", readModel);
 el("missing").addEventListener("click", readModel);
 el("first").addEventListener("change", event => selectPair(event.target.value, state.second));
 el("second").addEventListener("change", event => selectPair(state.first, event.target.value));
+el("months").addEventListener("click", event => {
+  const month = event.target.dataset.month;
+  if (!month || !/^\d{4}-\d\d$/.test(month)) return;
+  state.search = el("search").value = state.search === month ? "" : month;
+  state.page = 0;
+  renderEvidence();
+  el("months").querySelector?.(`[data-month="${month}"]`)?.focus({preventScroll: true});
+});
 el("search").addEventListener("input", event => {
   state.search = event.target.value;
   state.page = 0;

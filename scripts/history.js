@@ -95,14 +95,14 @@ function renderTimeline() {
   renderGaps();
   renderReleases();
   const scope = state.key === "all"
-    ? "All combines the original verdicts with a collection selected for quality. Choose Quality above to compare only judgments about the work."
+    ? "All uses one verdict per pair: explicit choice, then quality, speed or cost. Choose Quality to compare the work itself."
     : "Quality counts clear judgments of the work itself, including explicit ties.";
   const uncertainty = fit.bootstrap_kept ?
     `Where available, the middle 95% uses score differences from the ${count(fit.bootstrap_kept, "comparable author resample")}.` :
     "Elo intervals are unavailable: no comparable author resamples.";
-  el("history-explanation").innerHTML = `<p>${scope} The chart shows Elo differences between ranked models only. Direct counts use the original judgments before author weighting, including comparisons with unranked models.</p>
+  el("history-explanation").innerHTML = `<p>${scope} The chart shows Elo differences between ranked models only. Direct counts include comparisons with unranked models, before weighting.</p>
     <p>${uncertainty} A 100 Elo lead corresponds to about a 64% chance of winning under the model.</p>
-    <p>Dates refer to the first public version of each named model. Releases before the first year of the comment window are grouped by year; later releases by quarter. People, tasks, model versions and the way we searched for comparisons changed over time.</p>`;
+    <p>Dates mark the first documented availability used for each named model. Releases before the first year of the comment window are grouped by year; later releases by quarter. The same search rules apply throughout, but people, tasks and models change. See posting months below to check when the evidence was written.</p>`;
 }
 
 function renderPlot() {
@@ -197,7 +197,7 @@ function renderReleases() {
     const graphic = gap === null ? "" : `<span class="track" aria-hidden="true"><span class="zero-mark" style="left:${x(0)}%"></span>${band}
       <span class="dot" style="left:${x(gap)}%"></span></span>`;
     const total = r?.raw_n ?? models.get(id)?.length ?? 0;
-    const authors = r?.authors_n ?? new Set(models.get(id)?.map(row => row.au.toLowerCase())).size;
+    const authors = r?.authors_n ?? new Set(models.get(id)?.map(row => row.au)).size;
     const sparse = total > 0 && total < 15 ? '<small class="caution">Limited evidence</small>' : "";
     return `<tr class="${ref ? "selected" : ""}">
       <th scope="row"><button type="button" class="read" data-model="${escapeHTML(id)}">${label(id)}</button>

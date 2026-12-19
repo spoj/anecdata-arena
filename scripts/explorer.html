@@ -16,7 +16,6 @@
     <div>
       <h1>Anecdata Arena</h1>
       <p>Selected Hacker News comments <span id="period"></span></p>
-      <p id="audit-note" hidden><strong>Provisional LLM rankings · Dec 20, 2026.</strong> Only source-checked comments are included. Coverage checks are still running.</p>
     </div>
     <a href="https://github.com/spoj/anecdata-arena" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   </header>
@@ -126,7 +125,7 @@
           </thead>
           <tbody id="gap-rows"></tbody>
         </table>
-        <p class="caption">“Pairs seen” counts matchups with a direct comment out of all possible pairs in each group. We specifically searched for comparisons across generations. Select a gap to read the comments.</p>
+        <p class="caption">“Pairs seen” counts matchups with a direct comment out of all possible pairs in each group. The gap measures time between releases, not when comments were posted. Select a gap to read the comments.</p>
       </section>
       <details id="history-method">
         <summary>How to read the estimates</summary>
@@ -149,6 +148,11 @@
         <input type="search" id="search" autocomplete="off" aria-label="Search comments, authors or threads" placeholder="Search comments">
         <button type="button" class="text-button" id="clear">Clear</button>
       </div>
+      <details id="activity" hidden>
+        <summary id="activity-label">Comments by posting month</summary>
+        <p>Each comment counts once, even if it compares several pairs. These counts follow the filters above, before text search. Select a month to read its comments without changing the ranking. December 2026 ends on the 19th at 18:00 UTC.</p>
+        <div id="months"></div>
+      </details>
       <div id="matchup" aria-live="polite"></div>
       <p id="found" role="status"></p>
       <div id="comments"></div>

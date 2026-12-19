@@ -274,6 +274,14 @@ footer { padding-top: 16px; border-top: 1px solid #b7c0cb; color: var(--muted); 
 .release-table .track { margin-inline: 5% }
 .zero-mark { position: absolute; top: -9px; height: 19px; border-left: 1px dashed #896645 }
 #history-method { margin: 12px 0 }
+#activity { margin: 12px 0; color: var(--muted); font-size: 13px }
+#activity p { max-width: 76ch; margin: 8px 0 }
+#months > div { display: flex; gap: 10px; align-items: center; margin: 6px 0 }
+.months { display: grid; flex: 1; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px }
+.months button { color: var(--blue); background: var(--tint); padding: 5px 0; border-radius: 4px }
+.months button:disabled { color: var(--muted); background: transparent; cursor: default }
+.months button[aria-pressed="true"], .months button:enabled:hover { color: white; background: var(--blue) }
+@media (max-width: 650px) { .months { grid-template-columns: repeat(6, minmax(0, 1fr)) } }
 #history-explanation p { color: var(--ink); font-size: 14px; max-width: 76ch; margin-top: 10px }
 .reading { max-width: 82ch; margin-top: 4px }
 
