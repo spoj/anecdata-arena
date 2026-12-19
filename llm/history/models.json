@@ -551,5 +551,13 @@
     "launch": "2026-12-18",
     "announcement": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
     "launch_thread": 50953587
+  },
+  "muse-glimmer-1.5": {
+    "label": "Muse Glimmer 1.5 30B",
+    "short": "Glimmer 1.5",
+    "sub": "Meta",
+    "launch": "2026-12-18",
+    "announcement": "https://research.meta.ai/blog/muse-glimmer-1-5",
+    "launch_thread": 50957517
   }
 }

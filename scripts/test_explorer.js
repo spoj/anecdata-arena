@@ -257,7 +257,7 @@ assert.equal(card.match(/RadAIBench test/g)?.length, 1);
 assert.doesNotMatch(api.commentCard([{...ctRows[0], report: "javascript:alert(1)"}]), /Author’s report/);
 for (const [family, newest, minimum] of [
   ["qwen", "qwen4-35b", 7], ["deepseek", "deepseek-v4.1-flash-1214", 7], ["kimi", "kimi-k3.1-pro", 7],
-  ["gemini", "gemini-helium", 6], ["muse", "muse-ember-1.1", 1],
+  ["gemini", "gemini-helium", 6], ["muse", "muse-glimmer-1.5", 2],
 ]) {
   go("#llm/all/family/" + family);
   assert.equal(ids.family.value, family);
