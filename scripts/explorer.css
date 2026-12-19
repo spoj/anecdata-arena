@@ -70,6 +70,8 @@ tbody tr:hover, tbody tr:focus-within, .selected { background: var(--tint) }
 .caution a { color: inherit; text-decoration: underline; text-underline-offset: 2px }
 .interval { display: flex; align-items: center; gap: 8px }
 .extent { width: 3.2em; flex: none; white-space: nowrap }
+#ranking:has(.released) .extent { width: calc(6ch + .7em) }
+#ranking:has(.released) .rank { width: max(5%, 3ch + 6px) }
 .track {
   display: block; flex: 1; background: #dce2e9; height: 1px; position: relative; margin: 0 5px;
 }
@@ -324,7 +326,7 @@ footer { padding-top: 16px; border-top: 1px solid #b7c0cb; color: var(--muted); 
 }
 @media (max-width: 415px) {
   #ranking:has(.released) .score { display: table-cell; width: 14% }
-  #ranking:has(.released) .range { width: 20% }
+  #ranking:has(.released) .range { width: max(20%, 6ch + 16px) }
   .released { font-size: 11px }
   #ranking-links { gap: 16px }
   #ranking-links button { font-size: 13px }
