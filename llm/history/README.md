@@ -1,64 +1,79 @@
-# LLM progress over time
+# When were these comparisons made?
 
-[See progress below the ranking](https://spoj.github.io/anecdata-arena/llm/#llm/all/time) · [Release dates and sources](models.json) · [All comparisons](../data/pairs_hn.jsonl) · [Source comments](../evidence/hn_raw.jsonl) · [Results](../outputs/arena_results.json)
+The [quality timeline](https://spoj.github.io/anecdata-arena/llm/#llm/quality/time) groups models by **release date**. The table below counts comments by **posting date**. These answer different questions. A 2026 comparison of two older models belongs in 2026 below.
 
-The timeline plots the scores from the [main ranking](https://spoj.github.io/anecdata-arena/llm/#llm/all). **All** uses 1,629 comparisons from 1,337 comments. [Quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality/time) uses 1,373 comparisons from 1,134 comments. Both include all 66 models. Comments run from January 2, 2025 through December 19, 2026.
+## Monthly coverage
 
-## How much better did the work get?
+[Download the monthly counts](coverage.csv). Each comment counts once in its posting month. The rows labeled 2025 and 2026 are annual totals.
 
-All puts [Astra 6.3 ahead of GPT-4o by 606 Elo](https://spoj.github.io/anecdata-arena/llm/#llm/all/gpt-6.3-astra/gpt-4o). The middle 95% of resampled differences runs from +396 to +879. To isolate how people judged the work, the examples below use **Quality**.
-
-Pick any model as the baseline. The dots show the estimated gap in Elo for each release. Select a quarter to see the models, dates, estimated ranges and direct wins, losses and ties. Each date links to the release discussion. Each model links to its comparisons with the baseline.
-
-| Model | Release | Estimated gap vs GPT-4o | Middle 95% of resampled gaps | Direct W · L · T |
-| --- | --- | ---: | ---: | ---: |
-| [DeepSeek R1](https://spoj.github.io/anecdata-arena/llm/#llm/quality/deepseek-r1/gpt-4o) | Jan 2025 | +103 | −8 to +223 | 5 · 0 · 2 |
-| [OpenAI o3](https://spoj.github.io/anecdata-arena/llm/#llm/quality/openai-o3/gpt-4o) | Apr 2025 | +166 | +32 to +330 | 7 · 2 · 0 |
-| [Qwen3 235B](https://spoj.github.io/anecdata-arena/llm/#llm/quality/qwen3-235b/gpt-4o) | Apr 2025 | −277 | −579 to −5 | None |
-| [Kimi K2](https://spoj.github.io/anecdata-arena/llm/#llm/quality/kimi-k2/gpt-4o) | Jul 2025 | +93 | −80 to +295 | 1 · 1 · 0 |
-| [GPT-5](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gpt-5/gpt-4o) | Aug 2025 | +49 | −99 to +222 | 3 · 8 · 0 |
-| [Claude Opus 4.5](https://spoj.github.io/anecdata-arena/llm/#llm/quality/claude-opus-4.5/gpt-4o) | Nov 2025 | +372 | +236 to +567 | 1 · 0 · 0 |
-| [DeepSeek V4.1 Flash 1017](https://spoj.github.io/anecdata-arena/llm/#llm/quality/deepseek-v4.1-flash-1017/gpt-4o) | Oct 2026 | +242 | +50 to +486 | None |
-| [Kimi K3.1 Pro](https://spoj.github.io/anecdata-arena/llm/#llm/quality/kimi-k3.1-pro/gpt-4o) | Oct 2026 | +365 | +154 to +625 | None |
-| [Qwen4 Max](https://spoj.github.io/anecdata-arena/llm/#llm/quality/qwen4-max/gpt-4o) | Nov 2026 | +330 | −95 to +712 | None |
-| [Qwen4 35B-A3B](https://spoj.github.io/anecdata-arena/llm/#llm/quality/qwen4-35b/gpt-4o) | Dec 2026 | +360 | +146 to +625 | None |
-| [Muse Ember 1.1](https://spoj.github.io/anecdata-arena/llm/#llm/quality/muse-ember-1.1/gpt-4o) | Dec 2026 | +233 | −125 to +577 | None |
-| [GPT-6.3 Astra](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gpt-6.3-astra/gpt-4o) | Dec 2026 | +686 | +487 to +988 | None |
-| [DeepSeek V4.1 Flash 1214](https://spoj.github.io/anecdata-arena/llm/#llm/quality/deepseek-v4.1-flash-1214/gpt-4o) | Dec 2026 | +518 | +302 to +817 | None |
-| [Gemini Helium](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gemini-helium/gpt-4o) | Dec 2026 | +682 | +211 to +1,204 | None |
-| [Muse Glimmer 1.5 30B](https://spoj.github.io/anecdata-arena/llm/#llm/quality/muse-glimmer-1.5/gpt-4o) | Dec 2026 | +679 | +241 to +1,185 | None |
-
-The distinction matters. Eight of eleven direct comparisons favored GPT-4o over GPT-5, including one about [keeping track of characters in a story](https://news.ycombinator.com/item?id=44842280). GPT-5 came out slightly ahead when we included all other opponents. Its range spans zero. For Astra and GPT-4o the entire estimate is indirect. The explorer links to one chain of actual matchups so you can inspect the evidence. The fit uses every comparison.
-
-### Comparing generations in one family
-
-The [October DeepSeek V4.1 Flash 1017 and R1](https://spoj.github.io/anecdata-arena/llm/#llm/quality/deepseek-v4.1-flash-1017/deepseek-r1) have no direct comparisons or common opponents in this sample. Longer chains of comparisons put Flash 1017 139 Elo ahead on quality (1,737 of 1,880 comparable resamples, middle 95% range −57 to +363 Elo).
-
-The [December V4.1 Flash 1214](https://spoj.github.io/anecdata-arena/llm/#llm/quality/deepseek-v4.1-flash-1214/deepseek-r1) stands 415 Elo ahead of R1 (1,880 of 1,880 resamples, +194 to +711) and 276 Elo ahead of [1017](https://spoj.github.io/anecdata-arena/llm/#llm/quality/deepseek-v4.1-flash-1214/deepseek-v4.1-flash-1017) (+146 to +467). Twelve direct quality judgments favor 1214 and [one is a tie](https://news.ycombinator.com/item?id=50924514). The [September and October Flash releases](https://spoj.github.io/anecdata-arena/llm/#llm/quality/deepseek-v4.1-flash-1017/deepseek-v4.1-flash) have seven direct comparisons. Five favor October, one favors September and one is a tie.
-
-## How far apart were the releases?
-
-The [combined ranking](https://spoj.github.io/anecdata-arena/llm/#llm/all/time) has direct evidence for 266 of 497 pairs under 90 days apart and 165 of 1,648 at least 90 days apart. The following breakdown uses **Quality**.
-
-| Release gap | Pairs with a direct comparison | Comparisons | Newer won | Older won | Ties |
+| UTC period | HN comment bodies | Shortlisted | Scored comments | With quality verdict | Scored comparisons |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Same day | 6 / 7 | 32 | — | — | 4 |
-| 1–29 days | 97 / 166 | 446 | 209 | 173 | 64 |
-| 30–89 days | 146 / 324 | 571 | 283 | 193 | 95 |
-| 90–179 days | 79 / 384 | 150 | 75 | 54 | 21 |
-| 180–364 days | 58 / 634 | 138 | 79 | 38 | 21 |
-| [365+ days](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gap/365) | 20 / 630 | 36 | 19 | 13 | 4 |
+| 2025 | 3,264,297 | 19,564 | 1,964 | 1,454 | 2,895 |
+| 2025-01 | 276,952 | 1,719 | 194 | 152 | 252 |
+| 2025-02 | 268,451 | 1,420 | 190 | 137 | 261 |
+| 2025-03 | 270,822 | 1,157 | 102 | 78 | 161 |
+| 2025-04 | 256,945 | 1,717 | 225 | 171 | 383 |
+| 2025-05 | 242,092 | 1,431 | 113 | 81 | 180 |
+| 2025-06 | 230,753 | 1,351 | 127 | 89 | 197 |
+| 2025-07 | 271,129 | 1,554 | 115 | 80 | 182 |
+| 2025-08 | 288,485 | 2,591 | 319 | 230 | 435 |
+| 2025-09 | 293,417 | 1,377 | 124 | 92 | 158 |
+| 2025-10 | 294,212 | 1,457 | 141 | 114 | 211 |
+| 2025-11 | 274,704 | 1,599 | 152 | 109 | 210 |
+| 2025-12 | 296,335 | 2,191 | 162 | 121 | 265 |
+| 2026 | 3,662,791 | 48,801 | 5,058 | 3,549 | 7,308 |
+| 2026-01 | 331,036 | 2,101 | 148 | 120 | 271 |
+| 2026-02 | 296,864 | 3,197 | 331 | 241 | 471 |
+| 2026-03 | 315,949 | 2,456 | 207 | 131 | 308 |
+| 2026-04 | 302,906 | 4,504 | 499 | 347 | 703 |
+| 2026-05 | 309,988 | 3,581 | 432 | 271 | 589 |
+| 2026-06 | 316,810 | 5,152 | 579 | 414 | 808 |
+| 2026-07 | 313,928 | 5,321 | 613 | 420 | 917 |
+| 2026-08 | 312,043 | 4,768 | 507 | 339 | 672 |
+| 2026-09 | 324,388 | 5,364 | 592 | 416 | 864 |
+| 2026-10 | 326,244 | 3,981 | 394 | 289 | 536 |
+| 2026-11 | 310,359 | 4,894 | 476 | 352 | 698 |
+| 2026-12 | 202,276 | 3,482 | 280 | 209 | 471 |
 
-We found direct comments for **249 of 497** pairs released less than 90 days apart, versus **157 of 1,648** at least 90 days apart. In those [324 longer-gap comparisons](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gap/long) the newer model won 173 times, the older one 105 times, with 46 ties. The widest gap was 824 days. [One author](https://news.ycombinator.com/item?id=50003331) thought Claude 3.5 Sonnet anticipated a reader’s background better than Opus 5.5.
+December 2026 stops on the 19th at 18:00 UTC. We screened 6,927,088 indexed comment bodies, excluding placeholders and adding rediscovered public comments. Sol evaluated 150,254 candidates. The two readers received the same 68,365 shortlisted comments. The source cross-check traversed 718 UTC dates, including the partial last day. That checks the search traversal, not whether every historical HN record survives.
 
-These fractions describe coverage of the selected roster. We deliberately looked for comparisons between generations, including older models that people remembered fondly. Model availability, tasks and who chose to comment changed over time. The counts cannot tell us how often a typical user compared models or how much better a model would be on a fixed task.
+**72.0% of scored comments are from 2026.** We apply the same inclusion rules throughout, not equal quotas or weights by month. A popular launch can still dominate a period. The shortlist depends on detectable names and comparisons; shorthand, replies with missing context and comments about unreleased or ambiguous versions are harder to include. See [selection and weighting](../data/README.md).
 
-## What went into the estimates?
+## How often do people compare different generations?
 
-- We searched Hacker News by model name and release discussion across each quarter and checked selected comments and their threads against the HN API. The [combined table](../data/pairs_hn.jsonl) includes 507 original comparisons, 483 selected for quality, 461 more involving Qwen, DeepSeek or Kimi, and 178 from December 14–19. The [judgments](../data/judgments.jsonl) supply 381, 483, 371 and 138 quality verdicts respectively.
-- The December 19 snapshot kept at most two different pairs per comment. Current fits share one unit of starting weight across all eligible distinct pairs in each comment and cap each author at one unit per pair per view. A direct quality judgment requires an explicit comparison or an author reporting the two results on the same task. A tie requires parity on that task. Price, speed and switching alone do not count toward quality.
-- The [labeling guide](../data/README.md) describes which revisions we grouped together. The release gap measures days between the first public releases of the named models. The explorer flags models with fewer than 15 comparisons in the selected view.
-- Direct counts use the original judgments. The December 19 Quality fit averaged repeated judgments per author and pair, yielding 1,353 votes. A tie splits its weight between the models. We use a ridge penalty of 0.05 and no time discount. An advantage of 100 Elo corresponds to about a 64% win probability under the model.
-- We resample authors together with all their judgments. In 1,880 of 2,000 draws all 66 models stayed connected. For each pair we subtract the two scores within each draw and report the middle 95% of those differences. The range shows sensitivity to the authors sampled. It leaves the model selection, searches and editorial judgments fixed.
+This is the Quality view. “Pairs seen” counts distinct unordered matchups out of all possible pairs of the 330 releases with evidence in All. Counts include unranked releases. Same-day pairs have no newer member.
 
-[Build and verification commands](../../README.md#reproduce)
+| Release gap | Pairs seen | Comparisons | Newer won | Older won | Ties |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Same day | 72 / 196 | 294 | — | — | 15 |
+| 1–29 days | 509 / 3,456 | 1,996 | 980 | 868 | 148 |
+| 30–89 days | 670 / 6,911 | 2,686 | 1353 | 1055 | 278 |
+| 90–179 days | 396 / 9,507 | 1,030 | 499 | 438 | 93 |
+| 180–364 days | 303 / 15,493 | 793 | 472 | 242 | 79 |
+| 365+ days | 190 / 18,722 | 423 | 310 | 86 | 27 |
+
+## Quality relative to GPT-4o
+
+A few points from the same fit, not an estimate of what users knew on release day. The last column gives raw wins, losses and ties for the named model against GPT-4o. Where there is no direct comparison, the estimate rests entirely on other opponents. The intervals use paired differences in 1,767 comparable author resamples. A 100 Elo advantage corresponds to about a 64% modeled win probability, not a 64% improvement in quality.
+
+| Release | Model | Elo difference | Middle 95% | Direct W–L–T |
+| --- | --- | ---: | ---: | --- |
+| 2025-01-20 | [DeepSeek R1](https://spoj.github.io/anecdata-arena/llm/#llm/quality/deepseek-r1/gpt-4o) | +148 | +69 to +233 | 11–1–1 |
+| 2025-02-24 | [Claude 3.7 Sonnet](https://spoj.github.io/anecdata-arena/llm/#llm/quality/claude-sonnet-3.7/gpt-4o) | +121 | +53 to +199 | 11–2–1 |
+| 2025-03-25 | [Gemini 2.5 Pro](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gemini-2.5-pro/gpt-4o) | +126 | +64 to +201 | 7–1–0 |
+| 2025-08-07 | [GPT-5](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gpt-5/gpt-4o) | +153 | +89 to +224 | 34–25–2 |
+| 2025-11-24 | [Claude Opus 4.5](https://spoj.github.io/anecdata-arena/llm/#llm/quality/claude-opus-4.5/gpt-4o) | +368 | +295 to +464 | 1–0–0 |
+| 2025-12-11 | [GPT-5.2](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gpt-5.2/gpt-4o) | +276 | +175 to +403 | 0–4–0 |
+| 2026-02-05 | [Claude Opus 4.6](https://spoj.github.io/anecdata-arena/llm/#llm/quality/claude-opus-4.6/gpt-4o) | +407 | +334 to +505 | No direct comparisons |
+| 2026-04-23 | [GPT-5.5](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gpt-5.5/gpt-4o) | +434 | +346 to +547 | 2–0–0 |
+| 2026-04-24 | [DeepSeek V4 Pro](https://spoj.github.io/anecdata-arena/llm/#llm/quality/deepseek-v4-pro/gpt-4o) | +168 | +61 to +279 | No direct comparisons |
+| 2026-05-28 | [Claude Opus 4.8](https://spoj.github.io/anecdata-arena/llm/#llm/quality/claude-opus-4.8/gpt-4o) | +375 | +291 to +476 | No direct comparisons |
+| 2026-07-09 | [GPT-5.6 Sol](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gpt-5.6-sol/gpt-4o) | +480 | +380 to +616 | 1–0–0 |
+| 2026-08-14 | [Qwen3.8 27B](https://spoj.github.io/anecdata-arena/llm/#llm/quality/qwen3.8-27b/gpt-4o) | +259 | +166 to +372 | No direct comparisons |
+| 2026-09-22 | [Claude Opus 5.5](https://spoj.github.io/anecdata-arena/llm/#llm/quality/claude-opus-5.5/gpt-4o) | +620 | +533 to +748 | No direct comparisons |
+| 2026-11-18 | [Gemini 4 Neon](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gemini-4-neon/gpt-4o) | +802 | +665 to +1,016 | No direct comparisons |
+| 2026-12-11 | [GPT-6.3 Astra](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gpt-6.3-astra/gpt-4o) | +780 | +625 to +1,002 | No direct comparisons |
+
+[Release metadata and announcement links](models.json) give the availability dates used for identity checks. These are day-level dates, not guarantees of universal access. Different tiers, sizes or explicitly distinguished variants can be separate releases. A provider may also update an endpoint under the same public model name. An HN launch thread is useful context, not an eligibility condition. The estimates are about the named releases as discussed, not immutable weights or the isolated effect of time.
+
+[All and Quality results](../README.md) · [Browse direct evidence](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gap/long)

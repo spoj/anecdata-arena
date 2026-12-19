@@ -1,4 +1,84 @@
 {
+  "gpt-3": {
+    "label": "GPT-3",
+    "launch": "2020-06-11",
+    "announcement": "https://openai.com/index/openai-api/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-3"
+  },
+  "openai-davinci": {
+    "label": "davinci",
+    "launch": "2022-01-20",
+    "announcement": "https://community.openai.com/t/engine-names-documentation-update/14703",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "davinci"
+  },
+  "gpt-3.5-turbo": {
+    "label": "GPT-3.5 Turbo",
+    "launch": "2023-03-01",
+    "announcement": "https://community.openai.com/t/introducing-chatgpt-and-whisper-apis/80485",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-3.5 Turbo"
+  },
+  "gpt-4": {
+    "label": "GPT-4",
+    "launch": "2023-03-14",
+    "announcement": "https://openai.com/index/gpt-4/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-4"
+  },
+  "llama-2-7b-chat": {
+    "label": "Llama 2 7B Chat",
+    "launch": "2023-07-18",
+    "announcement": "https://ai.meta.com/blog/llama-2/",
+    "launch_thread": null,
+    "sub": "Meta",
+    "short": "Llama 2 7B Chat"
+  },
+  "gpt-4-turbo": {
+    "label": "GPT-4 Turbo",
+    "launch": "2023-11-06",
+    "announcement": "https://openai.com/index/new-models-and-developer-products-announced-at-devday/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-4 Turbo"
+  },
+  "claude-opus-3": {
+    "label": "Claude 3 Opus",
+    "launch": "2024-03-04",
+    "announcement": "https://www.anthropic.com/news/claude-3-family",
+    "launch_thread": null,
+    "sub": "Anthropic",
+    "short": "Claude 3 Opus"
+  },
+  "claude-sonnet-3": {
+    "label": "Claude 3 Sonnet",
+    "launch": "2024-03-04",
+    "announcement": "https://www.anthropic.com/news/claude-3-family",
+    "launch_thread": null,
+    "sub": "Anthropic",
+    "short": "Claude 3 Sonnet"
+  },
+  "claude-haiku-3": {
+    "label": "Claude 3 Haiku",
+    "launch": "2024-03-13",
+    "announcement": "https://www.anthropic.com/news/claude-3-haiku",
+    "launch_thread": null,
+    "sub": "Anthropic",
+    "short": "Claude 3 Haiku"
+  },
+  "gemini-1.5-pro": {
+    "label": "Gemini 1.5 Pro",
+    "launch": "2024-04-09",
+    "announcement": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/google-cloud-next-2024-generative-ai-gemini/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemini 1.5 Pro"
+  },
   "gpt-4o": {
     "label": "GPT-4o",
     "launch": "2024-05-13",
@@ -7,13 +87,149 @@
     "sub": "OpenAI",
     "short": "GPT-4o"
   },
+  "gemini-1.5-flash": {
+    "label": "Gemini 1.5 Flash",
+    "launch": "2024-05-14",
+    "announcement": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-gemma-developer-updates-may-2024/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemini 1.5 Flash"
+  },
   "claude-sonnet-3.5": {
     "label": "Claude 3.5 Sonnet",
     "launch": "2024-06-20",
     "announcement": "https://www.anthropic.com/news/claude-3-5-sonnet",
     "launch_thread": 40738916,
     "sub": "Anthropic",
-    "short": "3.5 Sonnet"
+    "short": "Claude 3.5 Sonnet"
+  },
+  "gpt-4o-mini": {
+    "label": "GPT-4o mini",
+    "launch": "2024-07-18",
+    "announcement": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/",
+    "launch_thread": 40997585,
+    "sub": "OpenAI",
+    "short": "GPT-4o mini"
+  },
+  "llama-3.1-405b": {
+    "label": "Llama 3.1 405B",
+    "launch": "2024-07-23",
+    "announcement": "https://ai.meta.com/blog/meta-llama-3-1/",
+    "launch_thread": null,
+    "sub": "Meta",
+    "short": "Llama 3.1 405B"
+  },
+  "llama-3.1-70b": {
+    "label": "Llama 3.1 70B",
+    "launch": "2024-07-23",
+    "announcement": "https://ai.meta.com/blog/meta-llama-3-1/",
+    "launch_thread": null,
+    "sub": "Meta",
+    "short": "Llama 3.1 70B"
+  },
+  "llama-3.1-8b": {
+    "label": "Llama 3.1 8B",
+    "launch": "2024-07-23",
+    "announcement": "https://ai.meta.com/blog/meta-llama-3-1/",
+    "launch_thread": null,
+    "sub": "Meta",
+    "short": "Llama 3.1 8B"
+  },
+  "gemma-2-2b": {
+    "label": "Gemma 2 2B",
+    "launch": "2024-07-31",
+    "announcement": "https://developers.googleblog.com/en/smaller-safer-more-transparent-advancing-responsible-ai-with-gemma/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemma 2 2B"
+  },
+  "grok-2": {
+    "label": "Grok 2",
+    "launch": "2024-08-13",
+    "announcement": "https://spacexsi.com/news/grok-2",
+    "launch_thread": null,
+    "sub": "xAI",
+    "short": "Grok 2"
+  },
+  "openai-o1-mini": {
+    "label": "OpenAI o1-mini",
+    "launch": "2024-09-12",
+    "announcement": "https://openai.com/index/openai-o1-mini-advancing-cost-efficient-reasoning/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "OpenAI o1-mini"
+  },
+  "openai-o1-preview": {
+    "label": "OpenAI o1-preview",
+    "launch": "2024-09-12",
+    "announcement": "https://openai.com/index/introducing-openai-o1-preview/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "OpenAI o1-preview"
+  },
+  "llama-3.2-1b": {
+    "label": "Llama 3.2 1B",
+    "launch": "2024-09-25",
+    "announcement": "https://ai.meta.com/blog/llama-3-2-connect-2024-vision-edge-mobile-devices/",
+    "launch_thread": null,
+    "sub": "Meta",
+    "short": "Llama 3.2 1B"
+  },
+  "llama-3.2-3b": {
+    "label": "Llama 3.2 3B",
+    "launch": "2024-09-25",
+    "announcement": "https://ai.meta.com/blog/llama-3-2-connect-2024-vision-edge-mobile-devices/",
+    "launch_thread": null,
+    "sub": "Meta",
+    "short": "Llama 3.2 3B"
+  },
+  "llama-3.2-90b-vision": {
+    "label": "Llama 3.2 90B Vision",
+    "launch": "2024-09-25",
+    "announcement": "https://ai.meta.com/blog/llama-3-2-connect-2024-vision-edge-mobile-devices/",
+    "launch_thread": null,
+    "sub": "Meta",
+    "short": "Llama 3.2 90B Vision"
+  },
+  "claude-haiku-3.5": {
+    "label": "Claude 3.5 Haiku",
+    "launch": "2024-11-04",
+    "announcement": "https://aws.amazon.com/about-aws/whats-new/2024/11/anthropics-claude-3-5-haiku-model-amazon-bedrock/",
+    "launch_thread": null,
+    "sub": "Anthropic",
+    "short": "Claude 3.5 Haiku"
+  },
+  "eurollm-9b-instruct": {
+    "label": "EuroLLM 9B Instruct",
+    "launch": "2024-12-02",
+    "announcement": "https://huggingface.co/blog/eurollm-team/eurollm-9b",
+    "launch_thread": null,
+    "sub": "EuroLLM",
+    "short": "EuroLLM 9B Instruct"
+  },
+  "amazon-nova-lite": {
+    "label": "Amazon Nova Lite",
+    "launch": "2024-12-03",
+    "announcement": "https://aws.amazon.com/about-aws/whats-new/2024/12/amazon-nova-foundation-models-bedrock/",
+    "launch_thread": null,
+    "sub": "Amazon",
+    "short": "Amazon Nova Lite"
+  },
+  "amazon-nova-micro": {
+    "label": "Amazon Nova Micro",
+    "launch": "2024-12-03",
+    "announcement": "https://aws.amazon.com/about-aws/whats-new/2024/12/amazon-nova-foundation-models-bedrock/",
+    "launch_thread": null,
+    "sub": "Amazon",
+    "short": "Amazon Nova Micro"
+  },
+  "amazon-nova-pro": {
+    "label": "Amazon Nova Pro",
+    "launch": "2024-12-03",
+    "announcement": "https://aws.amazon.com/about-aws/whats-new/2024/12/amazon-nova-foundation-models-bedrock/",
+    "launch_thread": null,
+    "sub": "Amazon",
+    "short": "Amazon Nova Pro"
   },
   "openai-o1": {
     "label": "OpenAI o1",
@@ -21,15 +237,63 @@
     "announcement": "https://openai.com/index/openai-o1-system-card/",
     "launch_thread": 42330666,
     "sub": "OpenAI",
-    "short": "o1"
+    "short": "OpenAI o1"
+  },
+  "openai-o1-pro": {
+    "label": "OpenAI o1 pro mode",
+    "launch": "2024-12-05",
+    "announcement": "https://openai.com/index/introducing-chatgpt-pro/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "OpenAI o1 pro mode"
+  },
+  "llama-3.3-70b": {
+    "label": "Llama 3.3 70B Instruct",
+    "launch": "2024-12-06",
+    "announcement": "https://www.linkedin.com/feed/update/urn:li:activity:7270844454133997570",
+    "launch_thread": null,
+    "sub": "Meta",
+    "short": "Llama 3.3 70B Instruct"
+  },
+  "gemini-2.0-flash": {
+    "label": "Gemini 2.0 Flash",
+    "launch": "2024-12-11",
+    "announcement": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/google-gemini-ai-update-december-2024/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemini 2.0 Flash"
+  },
+  "phi-4": {
+    "label": "Phi-4",
+    "launch": "2024-12-12",
+    "announcement": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/introducing-phi-4-microsoft%E2%80%99s-newest-small-language-model-specializing-in-comple/4357090",
+    "launch_thread": null,
+    "sub": "Microsoft",
+    "short": "Phi-4"
+  },
+  "falcon-3-7b": {
+    "label": "Falcon 3 7B",
+    "launch": "2024-12-17",
+    "announcement": "https://www.tii.ae/news/falcon-3-uaes-technology-innovation-institute-launches-worlds-most-powerful-small-ai-models",
+    "launch_thread": null,
+    "sub": "TII",
+    "short": "Falcon 3 7B"
+  },
+  "gemini-2.0-flash-thinking": {
+    "label": "Gemini 2.0 Flash Thinking",
+    "launch": "2024-12-19",
+    "announcement": "https://aistudio.google.com/docs/changelog",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemini 2.0 Flash Thinking"
   },
   "deepseek-v3": {
     "label": "DeepSeek V3",
-    "short": "V3",
-    "sub": "DeepSeek",
     "launch": "2024-12-26",
     "announcement": "https://github.com/deepseek-ai/DeepSeek-V3",
-    "launch_thread": 42514633
+    "launch_thread": 42514633,
+    "sub": "DeepSeek",
+    "short": "DeepSeek V3"
   },
   "deepseek-r1": {
     "label": "DeepSeek R1",
@@ -39,13 +303,133 @@
     "sub": "DeepSeek",
     "short": "DeepSeek R1"
   },
+  "deepseek-r1-distill-llama-70b": {
+    "label": "DeepSeek-R1-Distill-Llama-70B",
+    "launch": "2025-01-20",
+    "announcement": "https://www.deepseek.com/en/news/deepseek-r1/",
+    "launch_thread": null,
+    "sub": "DeepSeek",
+    "short": "DeepSeek-R1-Distill-Llama-70B"
+  },
+  "deepseek-r1-distill-llama-8b": {
+    "label": "DeepSeek-R1-Distill-Llama-8B",
+    "launch": "2025-01-20",
+    "announcement": "https://www.deepseek.com/en/news/deepseek-r1/",
+    "launch_thread": null,
+    "sub": "DeepSeek",
+    "short": "DeepSeek-R1-Distill-Llama-8B"
+  },
+  "deepseek-r1-distill-qwen-1.5b": {
+    "label": "DeepSeek-R1-Distill-Qwen-1.5B",
+    "launch": "2025-01-20",
+    "announcement": "https://www.deepseek.com/en/news/deepseek-r1/",
+    "launch_thread": null,
+    "sub": "DeepSeek",
+    "short": "DeepSeek-R1-Distill-Qwen-1.5B"
+  },
+  "deepseek-r1-distill-qwen-14b": {
+    "label": "DeepSeek-R1-Distill-Qwen-14B",
+    "launch": "2025-01-20",
+    "announcement": "https://www.deepseek.com/en/news/deepseek-r1/",
+    "launch_thread": null,
+    "sub": "DeepSeek",
+    "short": "DeepSeek-R1-Distill-Qwen-14B"
+  },
+  "deepseek-r1-distill-qwen-32b": {
+    "label": "DeepSeek-R1-Distill-Qwen-32B",
+    "launch": "2025-01-20",
+    "announcement": "https://www.deepseek.com/en/news/deepseek-r1/",
+    "launch_thread": null,
+    "sub": "DeepSeek",
+    "short": "DeepSeek-R1-Distill-Qwen-32B"
+  },
+  "deepseek-r1-distill-qwen-7b": {
+    "label": "DeepSeek-R1-Distill-Qwen-7B",
+    "launch": "2025-01-20",
+    "announcement": "https://www.deepseek.com/en/news/deepseek-r1/",
+    "launch_thread": null,
+    "sub": "DeepSeek",
+    "short": "DeepSeek-R1-Distill-Qwen-7B"
+  },
+  "qwen2.5-vl-3b-instruct": {
+    "label": "Qwen2.5-VL-3B-Instruct",
+    "launch": "2025-01-26",
+    "announcement": "https://qwenlm.github.io/blog/qwen2.5-vl/",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen2.5-VL-3B-Instruct"
+  },
+  "qwen2.5-vl-72b-instruct": {
+    "label": "Qwen2.5-VL-72B-Instruct",
+    "launch": "2025-01-26",
+    "announcement": "https://qwenlm.github.io/blog/qwen2.5-vl/",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen2.5-VL-72B-Instruct"
+  },
+  "qwen2.5-vl-7b-instruct": {
+    "label": "Qwen2.5-VL-7B-Instruct",
+    "launch": "2025-01-26",
+    "announcement": "https://qwenlm.github.io/blog/qwen2.5-vl/",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen2.5-VL-7B-Instruct"
+  },
+  "qwen2.5-max": {
+    "label": "Qwen2.5-Max",
+    "launch": "2025-01-28",
+    "announcement": "https://qwenlm.github.io/blog/qwen2.5-max/",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen2.5-Max"
+  },
+  "mistral-small-3": {
+    "label": "Mistral Small 3",
+    "launch": "2025-01-30",
+    "announcement": "https://mistral.ai/news/mistral-small-3/",
+    "launch_thread": null,
+    "sub": "Mistral AI",
+    "short": "Mistral Small 3"
+  },
   "openai-o3-mini": {
     "label": "OpenAI o3-mini",
     "launch": "2025-01-31",
     "announcement": "https://openai.com/index/openai-o3-mini/",
     "launch_thread": 42890627,
     "sub": "OpenAI",
-    "short": "o3-mini"
+    "short": "OpenAI o3-mini"
+  },
+  "openai-o3-deep-research": {
+    "label": "OpenAI o3 deep research",
+    "launch": "2025-02-02",
+    "announcement": "https://openai.com/index/introducing-deep-research/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "OpenAI o3 deep research"
+  },
+  "gemini-2.0-flash-lite": {
+    "label": "Gemini 2.0 Flash-Lite",
+    "launch": "2025-02-05",
+    "announcement": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-model-updates-february-2025/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemini 2.0 Flash-Lite"
+  },
+  "gemini-2.0-pro": {
+    "label": "Gemini 2.0 Pro Experimental",
+    "launch": "2025-02-05",
+    "announcement": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-model-updates-february-2025/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemini 2.0 Pro Experimental"
+  },
+  "grok-3": {
+    "label": "Grok 3",
+    "launch": "2025-02-18",
+    "announcement": "https://techcrunch.com/2025/02/17/elon-musks-ai-company-xai-releases-its-latest-flagship-ai-grok-3/",
+    "launch_thread": null,
+    "sub": "xAI",
+    "short": "Grok 3"
   },
   "claude-sonnet-3.7": {
     "label": "Claude 3.7 Sonnet",
@@ -53,7 +437,95 @@
     "announcement": "https://www.anthropic.com/news/claude-3-7-sonnet",
     "launch_thread": 43163011,
     "sub": "Anthropic",
-    "short": "3.7 Sonnet"
+    "short": "Claude 3.7 Sonnet"
+  },
+  "phi-4-mini": {
+    "label": "Phi-4-mini",
+    "launch": "2025-02-26",
+    "announcement": "https://azure.microsoft.com/en-us/blog/empowering-innovation-the-next-generation-of-the-phi-family/",
+    "launch_thread": null,
+    "sub": "Microsoft",
+    "short": "Phi-4-mini"
+  },
+  "gpt-4.5": {
+    "label": "GPT-4.5",
+    "launch": "2025-02-27",
+    "announcement": "https://openai.com/index/introducing-gpt-4-5/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-4.5"
+  },
+  "instella-3b": {
+    "label": "Instella 3B",
+    "launch": "2025-03-05",
+    "announcement": "https://rocm.blogs.amd.com/artificial-intelligence/introducing-instella-3B/README.html",
+    "launch_thread": null,
+    "sub": "AMD",
+    "short": "Instella 3B"
+  },
+  "qwq-32b": {
+    "label": "QwQ-32B",
+    "launch": "2025-03-06",
+    "announcement": "https://qwenlm.github.io/blog/qwq-32b/",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "QwQ-32B"
+  },
+  "gemma-3-12b": {
+    "label": "Gemma 3 12B",
+    "launch": "2025-03-12",
+    "announcement": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-3/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemma 3 12B"
+  },
+  "gemma-3-1b": {
+    "label": "Gemma 3 1B",
+    "launch": "2025-03-12",
+    "announcement": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-3/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemma 3 1B"
+  },
+  "gemma-3-27b": {
+    "label": "Gemma 3 27B",
+    "launch": "2025-03-12",
+    "announcement": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-3/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemma 3 27B"
+  },
+  "gemma-3-4b": {
+    "label": "Gemma 3 4B",
+    "launch": "2025-03-12",
+    "announcement": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-3/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemma 3 4B"
+  },
+  "command-a": {
+    "label": "Command A",
+    "launch": "2025-03-13",
+    "announcement": "https://docs.cohere.com/changelog/command-a",
+    "launch_thread": null,
+    "sub": "Cohere",
+    "short": "Command A"
+  },
+  "olmo-2-32b": {
+    "label": "Olmo 2 32B",
+    "launch": "2025-03-13",
+    "announcement": "https://allenai.org/blog/olmo2-32b",
+    "launch_thread": null,
+    "sub": "Ai2",
+    "short": "Olmo 2 32B"
+  },
+  "mistral-small-3.1": {
+    "label": "Mistral Small 3.1",
+    "launch": "2025-03-17",
+    "announcement": "https://mistral.ai/news/mistral-small-3-1/",
+    "launch_thread": null,
+    "sub": "Mistral AI",
+    "short": "Mistral Small 3.1"
   },
   "gemini-2.5-pro": {
     "label": "Gemini 2.5 Pro",
@@ -63,21 +535,173 @@
     "sub": "Google DeepMind",
     "short": "Gemini 2.5 Pro"
   },
+  "llama-4-maverick": {
+    "label": "Llama 4 Maverick",
+    "launch": "2025-04-05",
+    "announcement": "https://ai.meta.com/blog/llama-4-multimodal-intelligence/",
+    "launch_thread": 43595585,
+    "sub": "Meta",
+    "short": "Llama 4 Maverick"
+  },
+  "llama-4-scout": {
+    "label": "Llama 4 Scout",
+    "launch": "2025-04-05",
+    "announcement": "https://ai.meta.com/blog/llama-4-multimodal-intelligence/",
+    "launch_thread": 43595585,
+    "sub": "Meta",
+    "short": "Llama 4 Scout"
+  },
+  "grok-3-mini": {
+    "label": "Grok 3 mini",
+    "launch": "2025-04-09",
+    "announcement": "https://github.com/box/developer.box.com/blob/main/content/guides/box-ai/ai-models/xai-grok-3-mini-beta-model-card.md",
+    "launch_thread": null,
+    "sub": "xAI",
+    "short": "Grok 3 mini"
+  },
+  "glm-4-32b-0414": {
+    "label": "GLM-4-32B-0414",
+    "launch": "2025-04-14",
+    "announcement": "https://github.com/zai-org/GLM-4#project-updates",
+    "launch_thread": null,
+    "sub": "Z.ai",
+    "short": "GLM-4-32B-0414"
+  },
+  "gpt-4.1": {
+    "label": "GPT-4.1",
+    "launch": "2025-04-14",
+    "announcement": "https://openai.com/index/gpt-4-1/",
+    "launch_thread": 43683410,
+    "sub": "OpenAI",
+    "short": "GPT-4.1"
+  },
+  "gpt-4.1-mini": {
+    "label": "GPT-4.1 mini",
+    "launch": "2025-04-14",
+    "announcement": "https://openai.com/index/gpt-4-1/",
+    "launch_thread": 43683410,
+    "sub": "OpenAI",
+    "short": "GPT-4.1 mini"
+  },
+  "gpt-4.1-nano": {
+    "label": "GPT-4.1 nano",
+    "launch": "2025-04-14",
+    "announcement": "https://openai.com/index/gpt-4-1/",
+    "launch_thread": 43683410,
+    "sub": "OpenAI",
+    "short": "GPT-4.1 nano"
+  },
   "openai-o3": {
     "label": "OpenAI o3",
     "launch": "2025-04-16",
     "announcement": "https://openai.com/index/introducing-o3-and-o4-mini/",
     "launch_thread": 43707719,
     "sub": "OpenAI",
-    "short": "o3"
+    "short": "OpenAI o3"
+  },
+  "openai-o4-mini": {
+    "label": "OpenAI o4-mini",
+    "launch": "2025-04-16",
+    "announcement": "https://openai.com/index/introducing-o3-and-o4-mini/",
+    "launch_thread": 43707719,
+    "sub": "OpenAI",
+    "short": "OpenAI o4-mini"
+  },
+  "gemini-2.5-flash": {
+    "label": "Gemini 2.5 Flash",
+    "launch": "2025-04-17",
+    "announcement": "https://developers.googleblog.com/en/start-building-with-gemini-25-flash/",
+    "launch_thread": 43720845,
+    "sub": "Google DeepMind",
+    "short": "Gemini 2.5 Flash"
+  },
+  "qwen3-0.6b": {
+    "label": "Qwen3 0.6B",
+    "launch": "2025-04-28",
+    "announcement": "https://qwenlm.github.io/blog/qwen3/",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3 0.6B"
+  },
+  "qwen3-1.7b": {
+    "label": "Qwen3 1.7B",
+    "launch": "2025-04-28",
+    "announcement": "https://qwenlm.github.io/blog/qwen3/",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3 1.7B"
+  },
+  "qwen3-14b": {
+    "label": "Qwen3 14B",
+    "launch": "2025-04-28",
+    "announcement": "https://qwenlm.github.io/blog/qwen3/",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3 14B"
   },
   "qwen3-235b": {
     "label": "Qwen3 235B",
-    "short": "Qwen3 235B",
-    "sub": "Alibaba",
     "launch": "2025-04-28",
     "announcement": "https://qwenlm.github.io/blog/qwen3/",
-    "launch_thread": 43825900
+    "launch_thread": 43825900,
+    "sub": "Alibaba",
+    "short": "Qwen3 235B"
+  },
+  "qwen3-30b": {
+    "label": "Qwen3 30B-A3B",
+    "launch": "2025-04-28",
+    "announcement": "https://qwenlm.github.io/blog/qwen3/",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3 30B-A3B"
+  },
+  "qwen3-32b": {
+    "label": "Qwen3 32B",
+    "launch": "2025-04-28",
+    "announcement": "https://qwenlm.github.io/blog/qwen3/",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3 32B"
+  },
+  "qwen3-4b": {
+    "label": "Qwen3 4B",
+    "launch": "2025-04-28",
+    "announcement": "https://qwenlm.github.io/blog/qwen3/",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3 4B"
+  },
+  "qwen3-8b": {
+    "label": "Qwen3 8B",
+    "launch": "2025-04-28",
+    "announcement": "https://qwenlm.github.io/blog/qwen3/",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3 8B"
+  },
+  "phi-4-mini-reasoning": {
+    "label": "Phi-4-mini-reasoning",
+    "launch": "2025-04-30",
+    "announcement": "https://azure.microsoft.com/en-us/blog/one-year-of-phi-small-language-models-making-big-leaps-in-ai/",
+    "launch_thread": null,
+    "sub": "Microsoft",
+    "short": "Phi-4-mini-reasoning"
+  },
+  "phi-4-reasoning": {
+    "label": "Phi-4-reasoning",
+    "launch": "2025-04-30",
+    "announcement": "https://azure.microsoft.com/en-us/blog/one-year-of-phi-small-language-models-making-big-leaps-in-ai/",
+    "launch_thread": null,
+    "sub": "Microsoft",
+    "short": "Phi-4-reasoning"
+  },
+  "phi-4-reasoning-plus": {
+    "label": "Phi-4-reasoning-plus",
+    "launch": "2025-04-30",
+    "announcement": "https://azure.microsoft.com/en-us/blog/one-year-of-phi-small-language-models-making-big-leaps-in-ai/",
+    "launch_thread": null,
+    "sub": "Microsoft",
+    "short": "Phi-4-reasoning-plus"
   },
   "claude-opus-4": {
     "label": "Claude Opus 4",
@@ -85,7 +709,7 @@
     "announcement": "https://www.anthropic.com/news/claude-4",
     "launch_thread": 44063703,
     "sub": "Anthropic",
-    "short": "Opus 4"
+    "short": "Claude Opus 4"
   },
   "claude-sonnet-4": {
     "label": "Claude Sonnet 4",
@@ -93,15 +717,103 @@
     "announcement": "https://www.anthropic.com/news/claude-4",
     "launch_thread": 44063703,
     "sub": "Anthropic",
-    "short": "Sonnet 4"
+    "short": "Claude Sonnet 4"
+  },
+  "deepseek-r1-0528-qwen3-8b": {
+    "label": "DeepSeek-R1-0528-Qwen3-8B",
+    "launch": "2025-05-28",
+    "announcement": "https://api-docs.deepseek.com/news/news250528/",
+    "launch_thread": null,
+    "sub": "DeepSeek",
+    "short": "DeepSeek-R1-0528-Qwen3-8B"
+  },
+  "magistral-medium": {
+    "label": "Magistral Medium",
+    "launch": "2025-06-10",
+    "announcement": "https://mistral.ai/news/magistral/",
+    "launch_thread": null,
+    "sub": "Mistral AI",
+    "short": "Magistral Medium"
+  },
+  "magistral-small": {
+    "label": "Magistral Small",
+    "launch": "2025-06-10",
+    "announcement": "https://mistral.ai/news/magistral/",
+    "launch_thread": null,
+    "sub": "Mistral AI",
+    "short": "Magistral Small"
+  },
+  "openai-o3-pro": {
+    "label": "OpenAI o3-pro",
+    "launch": "2025-06-10",
+    "announcement": "https://help.openai.com/en/articles/9624314-model-release-notes",
+    "launch_thread": 44240999,
+    "sub": "OpenAI",
+    "short": "OpenAI o3-pro"
+  },
+  "gemini-2.5-flash-lite": {
+    "label": "Gemini 2.5 Flash-Lite",
+    "launch": "2025-06-17",
+    "announcement": "https://developers.googleblog.com/en/gemini-2-5-thinking-model-updates/",
+    "launch_thread": 44300717,
+    "sub": "Google DeepMind",
+    "short": "Gemini 2.5 Flash-Lite"
+  },
+  "mistral-small-3.2": {
+    "label": "Mistral Small 3.2",
+    "launch": "2025-06-20",
+    "announcement": "https://docs.mistral.ai/resources/release-notes",
+    "launch_thread": null,
+    "sub": "Mistral AI",
+    "short": "Mistral Small 3.2"
+  },
+  "gemma-3n-e2b": {
+    "label": "Gemma 3n E2B",
+    "launch": "2025-06-26",
+    "announcement": "https://developers.googleblog.com/en/introducing-gemma-3n-developer-guide/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemma 3n E2B"
+  },
+  "gemma-3n-e4b": {
+    "label": "Gemma 3n E4B",
+    "launch": "2025-06-26",
+    "announcement": "https://developers.googleblog.com/en/introducing-gemma-3n-developer-guide/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemma 3n E4B"
+  },
+  "morph-v3-fast": {
+    "label": "Morph V3 Fast",
+    "launch": "2025-07-07",
+    "announcement": "https://openrouter.ai/morph/morph-v3-fast",
+    "launch_thread": null,
+    "sub": "Morph",
+    "short": "Morph V3 Fast"
+  },
+  "grok-4": {
+    "label": "Grok 4",
+    "launch": "2025-07-09",
+    "announcement": "https://spacexsi.com/news/grok-4",
+    "launch_thread": 44517055,
+    "sub": "xAI",
+    "short": "Grok 4"
+  },
+  "grok-4-heavy": {
+    "label": "Grok 4 Heavy",
+    "launch": "2025-07-09",
+    "announcement": "https://spacexsi.com/news/grok-4",
+    "launch_thread": 44517055,
+    "sub": "xAI",
+    "short": "Grok 4 Heavy"
   },
   "kimi-k2": {
     "label": "Kimi K2",
-    "short": "Kimi K2",
-    "sub": "Moonshot AI",
     "launch": "2025-07-11",
     "announcement": "https://github.com/MoonshotAI/Kimi-K2",
-    "launch_thread": 44533403
+    "launch_thread": 44533403,
+    "sub": "Moonshot AI",
+    "short": "Kimi K2"
   },
   "qwen3-coder-480b": {
     "label": "Qwen3-Coder 480B",
@@ -111,6 +823,78 @@
     "sub": "Alibaba",
     "short": "Qwen3-Coder 480B"
   },
+  "magistral-medium-1.1": {
+    "label": "Magistral Medium 1.1",
+    "launch": "2025-07-24",
+    "announcement": "https://docs.mistral.ai/resources/release-notes/2025-07-24-magistral-1-1-release",
+    "launch_thread": null,
+    "sub": "Mistral",
+    "short": "Magistral Medium 1.1"
+  },
+  "glm-4.5": {
+    "label": "GLM-4.5",
+    "launch": "2025-07-28",
+    "announcement": "https://z.ai/blog/glm-4.5",
+    "launch_thread": null,
+    "sub": "Z.ai",
+    "short": "GLM-4.5"
+  },
+  "glm-4.5-air": {
+    "label": "GLM-4.5-Air",
+    "launch": "2025-07-28",
+    "announcement": "https://z.ai/blog/glm-4.5",
+    "launch_thread": null,
+    "sub": "Z.ai",
+    "short": "GLM-4.5-Air"
+  },
+  "qwen3-30b-instruct-2507": {
+    "label": "Qwen3-30B-A3B-Instruct-2507",
+    "launch": "2025-07-30",
+    "announcement": "https://github.com/QwenLM/Qwen3",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3-30B-A3B-Instruct-2507"
+  },
+  "qwen3-30b-thinking-2507": {
+    "label": "Qwen3-30B-A3B-Thinking-2507",
+    "launch": "2025-07-31",
+    "announcement": "https://github.com/QwenLM/Qwen3",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3-30B-A3B-Thinking-2507"
+  },
+  "qwen3-coder-30b": {
+    "label": "Qwen3-Coder 30B-A3B",
+    "launch": "2025-07-31",
+    "announcement": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/commits/main",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3-Coder 30B-A3B"
+  },
+  "claude-opus-4.1": {
+    "label": "Claude Opus 4.1",
+    "launch": "2025-08-05",
+    "announcement": "https://www.anthropic.com/news/claude-opus-4-1",
+    "launch_thread": 44800185,
+    "sub": "Anthropic",
+    "short": "Claude Opus 4.1"
+  },
+  "gpt-oss-120b": {
+    "label": "gpt-oss-120b",
+    "launch": "2025-08-05",
+    "announcement": "https://openai.com/index/introducing-gpt-oss/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "gpt-oss-120b"
+  },
+  "gpt-oss-20b": {
+    "label": "gpt-oss-20b",
+    "launch": "2025-08-05",
+    "announcement": "https://openai.com/index/introducing-gpt-oss/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "gpt-oss-20b"
+  },
   "gpt-5": {
     "label": "GPT-5",
     "launch": "2025-08-07",
@@ -119,13 +903,125 @@
     "sub": "OpenAI",
     "short": "GPT-5"
   },
+  "gpt-5-mini": {
+    "label": "GPT-5 mini",
+    "launch": "2025-08-07",
+    "announcement": "https://openai.com/index/introducing-gpt-5-for-developers/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-5 mini"
+  },
+  "gpt-5-nano": {
+    "label": "GPT-5 nano",
+    "launch": "2025-08-07",
+    "announcement": "https://openai.com/index/introducing-gpt-5-for-developers/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-5 nano"
+  },
+  "gpt-5-pro": {
+    "label": "GPT-5 Pro",
+    "launch": "2025-08-07",
+    "announcement": "https://openai.com/index/introducing-gpt-5/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-5 Pro"
+  },
+  "mistral-medium-3.1": {
+    "label": "Mistral Medium 3.1",
+    "launch": "2025-08-12",
+    "announcement": "https://docs.mistral.ai/resources/release-notes",
+    "launch_thread": null,
+    "sub": "Mistral AI",
+    "short": "Mistral Medium 3.1"
+  },
   "deepseek-v3.1": {
     "label": "DeepSeek V3.1",
-    "short": "V3.1",
-    "sub": "DeepSeek",
     "launch": "2025-08-21",
     "announcement": "https://api-docs.deepseek.com/news/news250821",
-    "launch_thread": 44976764
+    "launch_thread": 44976764,
+    "sub": "DeepSeek",
+    "short": "DeepSeek V3.1"
+  },
+  "hermes-4-405b": {
+    "label": "Hermes 4 405B",
+    "launch": "2025-08-26",
+    "announcement": "https://www.linkedin.com/posts/nousresearch_hermes-4-nous-research-activity-7366195611970224129-FC1M",
+    "launch_thread": null,
+    "sub": "Nous Research",
+    "short": "Hermes 4 405B"
+  },
+  "grok-code-fast-1": {
+    "label": "Grok Code Fast 1",
+    "launch": "2025-08-28",
+    "announcement": "https://spacexsi.com/news/grok-code-fast-1",
+    "launch_thread": null,
+    "sub": "xAI",
+    "short": "Grok Code Fast 1"
+  },
+  "longcat-flash-chat": {
+    "label": "LongCat-Flash-Chat",
+    "launch": "2025-08-29",
+    "announcement": "https://longcat.chat/platform/docs/change-log",
+    "launch_thread": null,
+    "sub": "Meituan",
+    "short": "LongCat-Flash-Chat"
+  },
+  "apertus-8b": {
+    "label": "Apertus 8B",
+    "launch": "2025-09-02",
+    "announcement": "https://apertus-ai.org/articles/2025-09-apertus-1-0/",
+    "launch_thread": null,
+    "sub": "Swiss AI",
+    "short": "Apertus 8B"
+  },
+  "qwen3-next-80b-instruct": {
+    "label": "Qwen3-Next-80B-A3B-Instruct",
+    "launch": "2025-09-10",
+    "announcement": "https://qwen.ai/blog?id=qwen3-next",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3-Next-80B-A3B-Instruct"
+  },
+  "qwen3-next-80b-thinking": {
+    "label": "Qwen3-Next-80B-A3B-Thinking",
+    "launch": "2025-09-10",
+    "announcement": "https://qwen.ai/blog?id=qwen3-next",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3-Next-80B-A3B-Thinking"
+  },
+  "gpt-5-codex": {
+    "label": "GPT-5-Codex",
+    "launch": "2025-09-15",
+    "announcement": "https://openai.com/index/introducing-upgrades-to-codex/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-5-Codex"
+  },
+  "magistral-small-1.2": {
+    "label": "Magistral Small 1.2",
+    "launch": "2025-09-17",
+    "announcement": "https://docs.mistral.ai/resources/release-notes/2025-09-17-magistral-1-2-multimodal-reasoning-release",
+    "launch_thread": null,
+    "sub": "Mistral",
+    "short": "Magistral Small 1.2"
+  },
+  "grok-4-fast": {
+    "label": "Grok 4 Fast",
+    "launch": "2025-09-19",
+    "announcement": "https://spacexsi.com/news/grok-4-fast",
+    "launch_thread": null,
+    "sub": "xAI",
+    "short": "Grok 4 Fast"
+  },
+  "qwen3-max": {
+    "label": "Qwen3-Max",
+    "launch": "2025-09-24",
+    "announcement": "https://qwen.ai/blog?id=87dc93fc8a590dc718c77e1f6e84c07b474f6c5a",
+    "launch_thread": 45359073,
+    "sub": "Alibaba",
+    "short": "Qwen3-Max"
   },
   "claude-sonnet-4.5": {
     "label": "Claude Sonnet 4.5",
@@ -133,15 +1029,119 @@
     "announcement": "https://www.anthropic.com/news/claude-sonnet-4-5",
     "launch_thread": 45415962,
     "sub": "Anthropic",
-    "short": "Sonnet 4.5"
+    "short": "Claude Sonnet 4.5"
+  },
+  "deepseek-v3.2-exp": {
+    "label": "DeepSeek V3.2 Exp",
+    "launch": "2025-09-29",
+    "announcement": "https://api-docs.deepseek.com/news/news250929/",
+    "launch_thread": null,
+    "sub": "DeepSeek",
+    "short": "DeepSeek V3.2 Exp"
+  },
+  "glm-4.6": {
+    "label": "GLM-4.6",
+    "launch": "2025-09-30",
+    "announcement": "https://z.ai/blog/glm-4.6",
+    "launch_thread": null,
+    "sub": "Z.ai",
+    "short": "GLM-4.6"
+  },
+  "qwen3-vl-30b-a3b-thinking": {
+    "label": "Qwen3-VL-30B-A3B-Thinking",
+    "launch": "2025-10-03",
+    "announcement": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3-VL-30B-A3B-Thinking"
+  },
+  "claude-haiku-4.5": {
+    "label": "Claude Haiku 4.5",
+    "launch": "2025-10-15",
+    "announcement": "https://www.anthropic.com/news/claude-haiku-4-5",
+    "launch_thread": 45595403,
+    "sub": "Anthropic",
+    "short": "Claude Haiku 4.5"
+  },
+  "deepseek-ocr": {
+    "label": "DeepSeek-OCR",
+    "launch": "2025-10-20",
+    "announcement": "https://huggingface.co/deepseek-ai/DeepSeek-OCR/commit/59512895521e669adb87064b37e5749fe9b9f5d2",
+    "launch_thread": null,
+    "sub": "DeepSeek",
+    "short": "DeepSeek-OCR"
+  },
+  "minimax-m2": {
+    "label": "MiniMax-M2",
+    "launch": "2025-10-27",
+    "announcement": "https://platform.minimax.io/docs/release-notes/models",
+    "launch_thread": null,
+    "sub": "MiniMax",
+    "short": "MiniMax-M2"
+  },
+  "cursor-composer-1": {
+    "label": "Cursor Composer 1",
+    "launch": "2025-10-29",
+    "announcement": "https://cursor.com/blog/composer",
+    "launch_thread": null,
+    "sub": "Cursor",
+    "short": "Cursor Composer 1"
+  },
+  "orca-agent-v0.1-14b": {
+    "label": "Orca-Agent-v0.1-14B",
+    "launch": "2025-11-03",
+    "announcement": "https://huggingface.co/Danau5tin/Orca-Agent-v0.1/commit/9b66289",
+    "launch_thread": null,
+    "sub": "Danau5tin",
+    "short": "Orca-Agent-v0.1-14B"
   },
   "kimi-k2-thinking": {
     "label": "Kimi K2 Thinking",
-    "short": "Kimi K2 Thinking",
-    "sub": "Moonshot AI",
     "launch": "2025-11-06",
     "announcement": "https://moonshotai.github.io/Kimi-K2/thinking.html",
-    "launch_thread": 45836070
+    "launch_thread": 45836070,
+    "sub": "Moonshot AI",
+    "short": "Kimi K2 Thinking"
+  },
+  "gpt-5.1-instant": {
+    "label": "GPT-5.1 Instant",
+    "launch": "2025-11-12",
+    "announcement": "https://openai.com/index/gpt-5-1/",
+    "launch_thread": 45904551,
+    "sub": "OpenAI",
+    "short": "GPT-5.1 Instant"
+  },
+  "gpt-5.1-thinking": {
+    "label": "GPT-5.1 Thinking",
+    "launch": "2025-11-12",
+    "announcement": "https://openai.com/index/gpt-5-1/",
+    "launch_thread": 45904551,
+    "sub": "OpenAI",
+    "short": "GPT-5.1 Thinking"
+  },
+  "gpt-5.1-codex": {
+    "label": "GPT-5.1-Codex",
+    "launch": "2025-11-13",
+    "announcement": "https://openai.com/index/gpt-5-1-for-developers/",
+    "launch_thread": 45918802,
+    "sub": "OpenAI",
+    "short": "GPT-5.1-Codex"
+  },
+  "gpt-5.1-codex-mini": {
+    "label": "GPT-5.1-Codex-Mini",
+    "launch": "2025-11-13",
+    "announcement": "https://openai.com/index/gpt-5-1-for-developers/",
+    "launch_thread": 45918802,
+    "sub": "OpenAI",
+    "short": "GPT-5.1-Codex-Mini"
+  },
+  "grok-4.1": {
+    "label": "Grok 4.1",
+    "launch": "2025-11-17",
+    "announcement": "https://spacexsi.com/news/grok-4-1",
+    "launch_thread": null,
+    "sub": "xAI",
+    "short": "Grok 4.1"
   },
   "gemini-3-pro": {
     "label": "Gemini 3 Pro",
@@ -151,21 +1151,93 @@
     "sub": "Google DeepMind",
     "short": "Gemini 3 Pro"
   },
+  "gpt-5.1-codex-max": {
+    "label": "GPT-5.1-Codex-Max",
+    "launch": "2025-11-19",
+    "announcement": "https://openai.com/index/gpt-5-1-codex-max/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-5.1-Codex-Max"
+  },
+  "grok-4.1-fast": {
+    "label": "Grok 4.1 Fast",
+    "launch": "2025-11-19",
+    "announcement": "https://spacexsi.com/news/grok-4-1-fast",
+    "launch_thread": null,
+    "sub": "xAI",
+    "short": "Grok 4.1 Fast"
+  },
+  "olmo-3-32b-think": {
+    "label": "Olmo 3 32B Think",
+    "launch": "2025-11-20",
+    "announcement": "https://allenai.org/blog/olmo3",
+    "launch_thread": null,
+    "sub": "Ai2",
+    "short": "Olmo 3 32B Think"
+  },
   "claude-opus-4.5": {
     "label": "Claude Opus 4.5",
     "launch": "2025-11-24",
     "announcement": "https://www.anthropic.com/news/claude-opus-4-5",
     "launch_thread": 46037637,
     "sub": "Anthropic",
-    "short": "Opus 4.5"
+    "short": "Claude Opus 4.5"
   },
   "deepseek-v3.2": {
     "label": "DeepSeek V3.2",
-    "short": "V3.2",
-    "sub": "DeepSeek",
     "launch": "2025-12-01",
     "announcement": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2",
-    "launch_thread": 46108780
+    "launch_thread": 46108780,
+    "sub": "DeepSeek",
+    "short": "DeepSeek V3.2"
+  },
+  "ministral-3-14b": {
+    "label": "Ministral 3 14B",
+    "launch": "2025-12-02",
+    "announcement": "https://docs.mistral.ai/resources/release-notes/2025-12-02-mistral-large-3-and-ministral-3-release",
+    "launch_thread": null,
+    "sub": "Mistral AI",
+    "short": "Ministral 3 14B"
+  },
+  "ministral-3-3b": {
+    "label": "Ministral 3 3B",
+    "launch": "2025-12-02",
+    "announcement": "https://docs.mistral.ai/resources/release-notes/2025-12-02-mistral-large-3-and-ministral-3-release",
+    "launch_thread": null,
+    "sub": "Mistral AI",
+    "short": "Ministral 3 3B"
+  },
+  "mistral-large-3": {
+    "label": "Mistral Large 3",
+    "launch": "2025-12-02",
+    "announcement": "https://mistral.ai/news/mistral-3/",
+    "launch_thread": null,
+    "sub": "Mistral AI",
+    "short": "Mistral Large 3"
+  },
+  "glm-4.6v": {
+    "label": "GLM-4.6V",
+    "launch": "2025-12-08",
+    "announcement": "https://z.ai/blog/glm-4.6v",
+    "launch_thread": null,
+    "sub": "Z.ai",
+    "short": "GLM-4.6V"
+  },
+  "devstral-2": {
+    "label": "Devstral 2",
+    "launch": "2025-12-09",
+    "announcement": "https://mistral.ai/news/devstral-2-vibe-cli/",
+    "launch_thread": null,
+    "sub": "Mistral AI",
+    "short": "Devstral 2"
+  },
+  "devstral-small-2": {
+    "label": "Devstral Small 2",
+    "launch": "2025-12-09",
+    "announcement": "https://mistral.ai/news/devstral-2-vibe-cli/",
+    "launch_thread": null,
+    "sub": "Mistral AI",
+    "short": "Devstral Small 2"
   },
   "gpt-5.2": {
     "label": "GPT-5.2",
@@ -175,21 +1247,125 @@
     "sub": "OpenAI",
     "short": "GPT-5.2"
   },
+  "gpt-5.2-instant": {
+    "label": "GPT-5.2 Instant",
+    "launch": "2025-12-11",
+    "announcement": "https://openai.com/index/introducing-gpt-5-2/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-5.2 Instant"
+  },
+  "gpt-5.2-pro": {
+    "label": "GPT-5.2 Pro",
+    "launch": "2025-12-11",
+    "announcement": "https://openai.com/index/introducing-gpt-5-2/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-5.2 Pro"
+  },
+  "nemotron-3-nano": {
+    "label": "NVIDIA Nemotron 3 Nano",
+    "launch": "2025-12-15",
+    "announcement": "https://nvidianews.nvidia.com/news/nvidia-debuts-nemotron-3-family-of-open-models",
+    "launch_thread": null,
+    "sub": "NVIDIA",
+    "short": "NVIDIA Nemotron 3 Nano"
+  },
+  "mimo-v2-flash": {
+    "label": "MiMo-V2-Flash",
+    "launch": "2025-12-16",
+    "announcement": "https://mimo.mi.com/docs/en-US/updates/model",
+    "launch_thread": null,
+    "sub": "Xiaomi",
+    "short": "MiMo-V2-Flash"
+  },
+  "gemini-3-flash": {
+    "label": "Gemini 3 Flash",
+    "launch": "2025-12-17",
+    "announcement": "https://blog.google/products-and-platforms/products/gemini/gemini-3-flash/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemini 3 Flash"
+  },
+  "gpt-5.2-codex": {
+    "label": "GPT-5.2-Codex",
+    "launch": "2025-12-18",
+    "announcement": "https://openai.com/index/introducing-gpt-5-2-codex/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-5.2-Codex"
+  },
+  "glm-4.7": {
+    "label": "GLM-4.7",
+    "launch": "2025-12-22",
+    "announcement": "https://z.ai/blog/glm-4.7",
+    "launch_thread": null,
+    "sub": "Z.ai",
+    "short": "GLM-4.7"
+  },
+  "minimax-m2.1": {
+    "label": "MiniMax-M2.1",
+    "launch": "2025-12-22",
+    "announcement": "https://platform.minimax.io/docs/release-notes/models",
+    "launch_thread": null,
+    "sub": "MiniMax",
+    "short": "MiniMax-M2.1"
+  },
+  "lfm2.5-1.2b-instruct": {
+    "label": "LFM2.5-1.2B-Instruct",
+    "launch": "2026-01-05",
+    "announcement": "https://www.liquid.ai/blog/introducing-lfm2-5-the-next-generation-of-on-device-ai",
+    "launch_thread": null,
+    "sub": "Liquid AI",
+    "short": "LFM2.5-1.2B-Instruct"
+  },
+  "glm-4.7-flash": {
+    "label": "GLM-4.7-Flash",
+    "launch": "2026-01-19",
+    "announcement": "https://www.zhipuai.cn/zh/news/148",
+    "launch_thread": null,
+    "sub": "Z.ai",
+    "short": "GLM-4.7-Flash"
+  },
+  "qwen3-max-thinking": {
+    "label": "Qwen3-Max-Thinking",
+    "launch": "2026-01-25",
+    "announcement": "https://qwen.ai/blog?id=qwen3-max-thinking",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3-Max-Thinking"
+  },
   "kimi-k2.5": {
     "label": "Kimi K2.5",
-    "short": "Kimi K2.5",
-    "sub": "Moonshot AI",
     "launch": "2026-01-27",
     "announcement": "https://www.kimi.com/blog/kimi-k2-5.html",
-    "launch_thread": 46775961
+    "launch_thread": 46775961,
+    "sub": "Moonshot AI",
+    "short": "Kimi K2.5"
+  },
+  "glm-ocr": {
+    "label": "GLM-OCR",
+    "launch": "2026-02-02",
+    "announcement": "https://www.zhipuai.cn/en/research/150",
+    "launch_thread": null,
+    "sub": "Z.ai",
+    "short": "GLM-OCR"
+  },
+  "step-3.5-flash": {
+    "label": "Step-3.5-Flash",
+    "launch": "2026-02-02",
+    "announcement": "https://www.stepfun.com/news",
+    "launch_thread": null,
+    "sub": "StepFun",
+    "short": "Step-3.5-Flash"
   },
   "qwen3-coder-next": {
     "label": "Qwen3-Coder-Next",
-    "short": "Qwen3-Coder-Next",
-    "sub": "Alibaba",
     "launch": "2026-02-03",
     "announcement": "https://qwen.ai/blog?id=qwen3-coder-next",
-    "launch_thread": 46872706
+    "launch_thread": 46872706,
+    "sub": "Alibaba",
+    "short": "Qwen3-Coder-Next"
   },
   "claude-opus-4.6": {
     "label": "Claude Opus 4.6",
@@ -197,31 +1373,159 @@
     "announcement": "https://www.anthropic.com/news/claude-opus-4-6",
     "launch_thread": 46902223,
     "sub": "Anthropic",
-    "short": "Opus 4.6"
+    "short": "Claude Opus 4.6"
+  },
+  "gpt-5.3-codex": {
+    "label": "GPT-5.3-Codex",
+    "launch": "2026-02-05",
+    "announcement": "https://openai.com/index/introducing-gpt-5-3-codex/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-5.3-Codex"
+  },
+  "cursor-composer-1.5": {
+    "label": "Cursor Composer 1.5",
+    "launch": "2026-02-09",
+    "announcement": "https://cursor.com/blog/composer-1-5",
+    "launch_thread": null,
+    "sub": "Cursor",
+    "short": "Cursor Composer 1.5"
+  },
+  "glm-5": {
+    "label": "GLM-5",
+    "launch": "2026-02-12",
+    "announcement": "https://z.ai/blog/glm-5",
+    "launch_thread": null,
+    "sub": "Z.ai",
+    "short": "GLM-5"
+  },
+  "gpt-5.3-codex-spark": {
+    "label": "GPT-5.3-Codex-Spark",
+    "launch": "2026-02-12",
+    "announcement": "https://openai.com/index/introducing-gpt-5-3-codex-spark/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-5.3-Codex-Spark"
+  },
+  "minimax-m2.5": {
+    "label": "MiniMax-M2.5",
+    "launch": "2026-02-12",
+    "announcement": "https://www.minimax.io/blog/minimax-m25",
+    "launch_thread": null,
+    "sub": "MiniMax",
+    "short": "MiniMax-M2.5"
+  },
+  "qwen3.5-plus": {
+    "label": "Qwen3.5-Plus",
+    "launch": "2026-02-15",
+    "announcement": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3.5-Plus"
   },
   "qwen3.5-397b": {
     "label": "Qwen3.5 397B",
-    "short": "Qwen3.5 397B",
-    "sub": "Alibaba",
     "launch": "2026-02-16",
     "announcement": "https://qwen.ai/blog?id=qwen3.5",
-    "launch_thread": 47032876
+    "launch_thread": 47032876,
+    "sub": "Alibaba",
+    "short": "Qwen3.5 397B"
+  },
+  "claude-sonnet-4.6": {
+    "label": "Claude Sonnet 4.6",
+    "launch": "2026-02-17",
+    "announcement": "https://www.anthropic.com/news/claude-sonnet-4-6",
+    "launch_thread": null,
+    "sub": "Anthropic",
+    "short": "Claude Sonnet 4.6"
+  },
+  "gemini-3.1-pro": {
+    "label": "Gemini 3.1 Pro",
+    "launch": "2026-02-19",
+    "announcement": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-pro/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemini 3.1 Pro"
+  },
+  "mercury-2": {
+    "label": "Mercury 2",
+    "launch": "2026-02-24",
+    "announcement": "https://www.businesswire.com/news/home/20260224034496/en/Inception-Launches-Mercury-2-the-Fastest-Reasoning-LLM-5x-Faster-Than-Leading-Speed-Optimized-LLMs-with-Dramatically-Lower-Inference-Cost",
+    "launch_thread": null,
+    "sub": "Inception",
+    "short": "Mercury 2"
+  },
+  "qwen3.5-122b": {
+    "label": "Qwen3.5 122B-A10B",
+    "launch": "2026-02-24",
+    "announcement": "https://huggingface.co/Qwen/Qwen3.5-122B-A10B/commits/main",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3.5 122B-A10B"
   },
   "qwen3.5-27b": {
     "label": "Qwen3.5 27B",
-    "short": "Qwen3.5 27B",
-    "sub": "Alibaba",
     "launch": "2026-02-24",
     "announcement": "https://huggingface.co/Qwen/Qwen3.5-27B",
-    "launch_thread": 47141052
+    "launch_thread": 47141052,
+    "sub": "Alibaba",
+    "short": "Qwen3.5 27B"
   },
   "qwen3.5-35b": {
     "label": "Qwen3.5 35B-A3B",
-    "short": "Qwen3.5 35B-A3B",
-    "sub": "Alibaba",
     "launch": "2026-02-24",
     "announcement": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B",
-    "launch_thread": 47141052
+    "launch_thread": 47141052,
+    "sub": "Alibaba",
+    "short": "Qwen3.5 35B-A3B"
+  },
+  "qwen3.5-0.8b": {
+    "label": "Qwen3.5-0.8B",
+    "launch": "2026-03-02",
+    "announcement": "https://github.com/QwenLM/Qwen3.5#news",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3.5-0.8B"
+  },
+  "qwen3.5-2b": {
+    "label": "Qwen3.5-2B",
+    "launch": "2026-03-02",
+    "announcement": "https://github.com/QwenLM/Qwen3.5#news",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3.5-2B"
+  },
+  "qwen3.5-4b": {
+    "label": "Qwen3.5-4B",
+    "launch": "2026-03-02",
+    "announcement": "https://github.com/QwenLM/Qwen3.5#news",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3.5-4B"
+  },
+  "qwen3.5-9b": {
+    "label": "Qwen3.5-9B",
+    "launch": "2026-03-02",
+    "announcement": "https://github.com/QwenLM/Qwen3.5#news",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3.5-9B"
+  },
+  "gemini-3.1-flash-lite": {
+    "label": "Gemini 3.1 Flash-Lite",
+    "launch": "2026-03-03",
+    "announcement": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-flash-lite/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemini 3.1 Flash-Lite"
+  },
+  "gpt-5.3-instant": {
+    "label": "GPT-5.3 Instant",
+    "launch": "2026-03-03",
+    "announcement": "https://openai.com/index/introducing-gpt-5-3-instant/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-5.3 Instant"
   },
   "gpt-5.4": {
     "label": "GPT-5.4",
@@ -231,29 +1535,165 @@
     "sub": "OpenAI",
     "short": "GPT-5.4"
   },
+  "gpt-5.4-pro": {
+    "label": "GPT-5.4 Pro",
+    "launch": "2026-03-05",
+    "announcement": "https://openai.com/index/introducing-gpt-5-4/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-5.4 Pro"
+  },
+  "nemotron-3-super": {
+    "label": "NVIDIA Nemotron 3 Super",
+    "launch": "2026-03-11",
+    "announcement": "https://developer.nvidia.com/blog/introducing-nemotron-3-super-an-open-hybrid-mamba-transformer-moe-for-agentic-reasoning/",
+    "launch_thread": null,
+    "sub": "NVIDIA",
+    "short": "NVIDIA Nemotron 3 Super"
+  },
+  "glm-5-turbo": {
+    "label": "GLM-5-Turbo",
+    "launch": "2026-03-15",
+    "announcement": "https://docs.bigmodel.cn/cn/update/new-releases",
+    "launch_thread": null,
+    "sub": "Z.ai",
+    "short": "GLM-5-Turbo"
+  },
+  "mistral-small-4": {
+    "label": "Mistral Small 4",
+    "launch": "2026-03-16",
+    "announcement": "https://docs.mistral.ai/resources/release-notes/2026-03-16-mistral-small-4-release",
+    "launch_thread": null,
+    "sub": "Mistral AI",
+    "short": "Mistral Small 4"
+  },
+  "gpt-5.4-mini": {
+    "label": "GPT-5.4 mini",
+    "launch": "2026-03-17",
+    "announcement": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-5.4 mini"
+  },
+  "gpt-5.4-nano": {
+    "label": "GPT-5.4 nano",
+    "launch": "2026-03-17",
+    "announcement": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-5.4 nano"
+  },
+  "mimo-v2-pro": {
+    "label": "MiMo-V2-Pro",
+    "launch": "2026-03-18",
+    "announcement": "https://mimo.mi.com/docs/news/previous-news/v2-pro-release",
+    "launch_thread": null,
+    "sub": "Xiaomi",
+    "short": "MiMo-V2-Pro"
+  },
+  "minimax-m2.7": {
+    "label": "MiniMax-M2.7",
+    "launch": "2026-03-18",
+    "announcement": "https://platform.minimax.io/docs/release-notes/models",
+    "launch_thread": null,
+    "sub": "MiniMax",
+    "short": "MiniMax-M2.7"
+  },
+  "cursor-composer-2": {
+    "label": "Cursor Composer 2",
+    "launch": "2026-03-19",
+    "announcement": "https://cursor.com/blog/composer-2",
+    "launch_thread": null,
+    "sub": "Cursor",
+    "short": "Cursor Composer 2"
+  },
+  "qwen3.6-plus": {
+    "label": "Qwen3.6-Plus",
+    "launch": "2026-04-01",
+    "announcement": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3.6-Plus"
+  },
+  "gemma-4-26b-a4b": {
+    "label": "Gemma 4 26B-A4B",
+    "launch": "2026-04-02",
+    "announcement": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemma 4 26B-A4B"
+  },
+  "gemma-4-31b": {
+    "label": "Gemma 4 31B",
+    "launch": "2026-04-02",
+    "announcement": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemma 4 31B"
+  },
+  "gemma-4-e2b": {
+    "label": "Gemma 4 E2B",
+    "launch": "2026-04-02",
+    "announcement": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemma 4 E2B"
+  },
+  "gemma-4-e4b": {
+    "label": "Gemma 4 E4B",
+    "launch": "2026-04-02",
+    "announcement": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemma 4 E4B"
+  },
+  "glm-5v-turbo": {
+    "label": "GLM-5V-Turbo",
+    "launch": "2026-04-02",
+    "announcement": "https://docs.bigmodel.cn/cn/update/new-releases",
+    "launch_thread": null,
+    "sub": "Z.ai",
+    "short": "GLM-5V-Turbo"
+  },
+  "glm-5.1": {
+    "label": "GLM-5.1",
+    "launch": "2026-04-07",
+    "announcement": "https://docs.z.ai/release-notes/new-released",
+    "launch_thread": null,
+    "sub": "Z.ai",
+    "short": "GLM-5.1"
+  },
+  "qwen3.6-max-preview": {
+    "label": "Qwen3.6-Max-Preview",
+    "launch": "2026-04-14",
+    "announcement": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3.6-Max-Preview"
+  },
   "claude-opus-4.7": {
     "label": "Claude Opus 4.7",
     "launch": "2026-04-16",
     "announcement": "https://www.anthropic.com/news/claude-opus-4-7",
     "launch_thread": 47793411,
     "sub": "Anthropic",
-    "short": "Opus 4.7"
+    "short": "Claude Opus 4.7"
   },
   "qwen3.6-35b": {
     "label": "Qwen3.6 35B-A3B",
-    "short": "Qwen3.6 35B-A3B",
-    "sub": "Alibaba",
     "launch": "2026-04-16",
     "announcement": "https://qwen.ai/blog?id=qwen3.6-35b-a3b",
-    "launch_thread": 47792764
+    "launch_thread": 47792764,
+    "sub": "Alibaba",
+    "short": "Qwen3.6 35B-A3B"
   },
   "kimi-k2.6": {
     "label": "Kimi K2.6",
-    "short": "Kimi K2.6",
-    "sub": "Moonshot AI",
     "launch": "2026-04-20",
     "announcement": "https://www.kimi.com/blog/kimi-k2-6",
-    "launch_thread": 47835735
+    "launch_thread": 47835735,
+    "sub": "Moonshot AI",
+    "short": "Kimi K2.6"
   },
   "qwen3.6-27b": {
     "label": "Qwen3.6 27B",
@@ -271,29 +1711,141 @@
     "sub": "OpenAI",
     "short": "GPT-5.5"
   },
+  "gpt-5.5-pro": {
+    "label": "GPT-5.5 Pro",
+    "launch": "2026-04-23",
+    "announcement": "https://openai.com/index/introducing-gpt-5-5/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-5.5 Pro"
+  },
+  "hy3-preview": {
+    "label": "Hy3-Preview",
+    "launch": "2026-04-23",
+    "announcement": "https://tencent.ai/research/hy3-preview",
+    "launch_thread": null,
+    "sub": "Tencent",
+    "short": "Hy3-Preview"
+  },
+  "mimo-v2.5": {
+    "label": "MiMo-V2.5",
+    "launch": "2026-04-23",
+    "announcement": "https://mimo.mi.com/docs/en-US/updates/model",
+    "launch_thread": null,
+    "sub": "Xiaomi",
+    "short": "MiMo-V2.5"
+  },
+  "mimo-v2.5-pro": {
+    "label": "MiMo-V2.5-Pro",
+    "launch": "2026-04-23",
+    "announcement": "https://mimo.mi.com/docs/en-US/updates/model",
+    "launch_thread": null,
+    "sub": "Xiaomi",
+    "short": "MiMo-V2.5-Pro"
+  },
   "deepseek-v4-flash": {
     "label": "DeepSeek V4 Flash",
-    "short": "V4 Flash",
-    "sub": "DeepSeek",
     "launch": "2026-04-24",
     "announcement": "https://api-docs.deepseek.com/news/news260424",
-    "launch_thread": 47884971
+    "launch_thread": 47884971,
+    "sub": "DeepSeek",
+    "short": "DeepSeek V4 Flash"
   },
   "deepseek-v4-pro": {
     "label": "DeepSeek V4 Pro",
-    "short": "V4 Pro",
-    "sub": "DeepSeek",
     "launch": "2026-04-24",
     "announcement": "https://api-docs.deepseek.com/news/news260424",
-    "launch_thread": 47884971
+    "launch_thread": 47884971,
+    "sub": "DeepSeek",
+    "short": "DeepSeek V4 Pro"
+  },
+  "laguna-m.1": {
+    "label": "Laguna M.1",
+    "launch": "2026-04-28",
+    "announcement": "https://poolside.ai/blog/introducing-laguna-xs2-m1",
+    "launch_thread": null,
+    "sub": "Poolside",
+    "short": "Laguna M.1"
+  },
+  "laguna-xs.2": {
+    "label": "Laguna XS.2",
+    "launch": "2026-04-28",
+    "announcement": "https://poolside.ai/blog/introducing-laguna-xs2-m1",
+    "launch_thread": null,
+    "sub": "Poolside",
+    "short": "Laguna XS.2"
+  },
+  "mistral-medium-3.5": {
+    "label": "Mistral Medium 3.5",
+    "launch": "2026-04-28",
+    "announcement": "https://docs.mistral.ai/resources/release-notes/2026-04-28-mistral-medium-3-5-release",
+    "launch_thread": null,
+    "sub": "Mistral AI",
+    "short": "Mistral Medium 3.5"
+  },
+  "granite-4.1-8b": {
+    "label": "Granite 4.1 8B",
+    "launch": "2026-04-29",
+    "announcement": "https://research.ibm.com/blog/granite-4-1-ai-foundation-models",
+    "launch_thread": null,
+    "sub": "IBM",
+    "short": "Granite 4.1 8B"
+  },
+  "gpt-5.5-instant": {
+    "label": "GPT-5.5 Instant",
+    "launch": "2026-05-05",
+    "announcement": "https://openai.com/index/gpt-5-5-instant/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-5.5 Instant"
+  },
+  "grok-4.3": {
+    "label": "Grok 4.3",
+    "launch": "2026-05-05",
+    "announcement": "https://www.linkedin.com/posts/xai_grok-43-is-now-live-on-the-xai-api-its-activity-7457512213935955968-CoGT",
+    "launch_thread": null,
+    "sub": "xAI",
+    "short": "Grok 4.3"
+  },
+  "zaya1-8b": {
+    "label": "ZAYA1-8B",
+    "launch": "2026-05-06",
+    "announcement": "https://www.zyphra.com/our-work/zaya1-8b",
+    "launch_thread": null,
+    "sub": "Zyphra",
+    "short": "ZAYA1-8B"
+  },
+  "cursor-composer-2.5": {
+    "label": "Cursor Composer 2.5",
+    "launch": "2026-05-18",
+    "announcement": "https://cursor.com/blog/composer-2-5",
+    "launch_thread": null,
+    "sub": "Cursor",
+    "short": "Cursor Composer 2.5"
+  },
+  "gemini-3.5-flash": {
+    "label": "Gemini 3.5 Flash",
+    "launch": "2026-05-19",
+    "announcement": "https://aistudio.google.com/docs/changelog",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemini 3.5 Flash"
+  },
+  "grok-build-0.1": {
+    "label": "Grok Build 0.1",
+    "launch": "2026-05-19",
+    "announcement": "https://docs.grok.com/developers/release-notes#grok-build-0-1",
+    "launch_thread": null,
+    "sub": "xAI",
+    "short": "Grok Build 0.1"
   },
   "qwen3.7-max": {
     "label": "Qwen3.7 Max",
-    "short": "Qwen3.7 Max",
-    "sub": "Alibaba",
     "launch": "2026-05-20",
     "announcement": "https://qwen.ai/blog?id=qwen3.7",
-    "launch_thread": 48205626
+    "launch_thread": 48205626,
+    "sub": "Alibaba",
+    "short": "Qwen3.7 Max"
   },
   "claude-opus-4.8": {
     "label": "Claude Opus 4.8",
@@ -301,7 +1853,47 @@
     "announcement": "https://www.anthropic.com/news/claude-opus-4-8",
     "launch_thread": 48311647,
     "sub": "Anthropic",
-    "short": "Opus 4.8"
+    "short": "Claude Opus 4.8"
+  },
+  "step-3.7-flash": {
+    "label": "Step-3.7-Flash",
+    "launch": "2026-05-29",
+    "announcement": "https://static.stepfun.com/blog/step-3.7-flash/",
+    "launch_thread": null,
+    "sub": "StepFun",
+    "short": "Step-3.7-Flash"
+  },
+  "qwen3.7-plus": {
+    "label": "Qwen3.7-Plus",
+    "launch": "2026-05-31",
+    "announcement": "https://qwen.ai/blog?id=qwen3.7-plus",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3.7-Plus"
+  },
+  "minimax-m3": {
+    "label": "MiniMax-M3",
+    "launch": "2026-06-01",
+    "announcement": "https://www.minimax.io/blog/minimax-m3",
+    "launch_thread": null,
+    "sub": "MiniMax",
+    "short": "MiniMax-M3"
+  },
+  "gemma-4-12b": {
+    "label": "Gemma 4 12B",
+    "launch": "2026-06-03",
+    "announcement": "https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemma-4-12b/",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemma 4 12B"
+  },
+  "nemotron-3-ultra": {
+    "label": "NVIDIA Nemotron 3 Ultra",
+    "launch": "2026-06-04",
+    "announcement": "https://developer.nvidia.com/blog/nvidia-nemotron-3-ultra-powers-faster-more-efficient-reasoning-for-long-running-agents/",
+    "launch_thread": null,
+    "sub": "NVIDIA",
+    "short": "NVIDIA Nemotron 3 Ultra"
   },
   "claude-fable-5": {
     "label": "Claude Fable 5",
@@ -309,15 +1901,95 @@
     "announcement": "https://www.anthropic.com/news/claude-fable-5-mythos-5",
     "launch_thread": 48463808,
     "sub": "Anthropic",
-    "short": "Fable 5"
+    "short": "Claude Fable 5"
+  },
+  "claude-mythos-5": {
+    "label": "Claude Mythos 5",
+    "launch": "2026-06-09",
+    "announcement": "https://www.anthropic.com/news/claude-fable-5-mythos-5",
+    "launch_thread": null,
+    "sub": "Anthropic",
+    "short": "Claude Mythos 5"
+  },
+  "north-mini-code-1.0": {
+    "label": "North Mini Code",
+    "launch": "2026-06-09",
+    "announcement": "https://docs.cohere.com/changelog/north-mini-code-1-0",
+    "launch_thread": null,
+    "sub": "Cohere",
+    "short": "North Mini Code"
   },
   "kimi-k2.7-code": {
     "label": "Kimi K2.7 Code",
-    "short": "Kimi K2.7 Code",
-    "sub": "Moonshot AI",
     "launch": "2026-06-12",
     "announcement": "https://huggingface.co/moonshotai/Kimi-K2.7-Code",
-    "launch_thread": 48502347
+    "launch_thread": 48502347,
+    "sub": "Moonshot AI",
+    "short": "Kimi K2.7 Code"
+  },
+  "glm-5.2": {
+    "label": "GLM-5.2",
+    "launch": "2026-06-16",
+    "announcement": "https://docs.z.ai/release-notes/new-released",
+    "launch_thread": null,
+    "sub": "Z.ai",
+    "short": "GLM-5.2"
+  },
+  "seed2.1-turbo": {
+    "label": "Seed2.1 Turbo",
+    "launch": "2026-06-23",
+    "announcement": "https://seed.bytedance.com/en/blog/seed2-1-officially-released-advancing-ai-productivity",
+    "launch_thread": null,
+    "sub": "ByteDance",
+    "short": "Seed2.1 Turbo"
+  },
+  "claude-sonnet-5": {
+    "label": "Claude Sonnet 5",
+    "launch": "2026-06-30",
+    "announcement": "https://www.anthropic.com/news/claude-sonnet-5",
+    "launch_thread": 48736605,
+    "sub": "Anthropic",
+    "short": "Claude Sonnet 5"
+  },
+  "longcat-2.0": {
+    "label": "LongCat-2.0",
+    "launch": "2026-06-30",
+    "announcement": "https://longcat.chat/platform/docs/change-log",
+    "launch_thread": null,
+    "sub": "Meituan",
+    "short": "LongCat-2.0"
+  },
+  "laguna-xs-2.1": {
+    "label": "Laguna XS 2.1",
+    "launch": "2026-07-02",
+    "announcement": "https://poolside.ai/blog/introducing-laguna-xs-2-1",
+    "launch_thread": null,
+    "sub": "Poolside",
+    "short": "Laguna XS 2.1"
+  },
+  "hy3": {
+    "label": "Hy3",
+    "launch": "2026-07-06",
+    "announcement": "https://hy.tencent.ai/transparency-center",
+    "launch_thread": null,
+    "sub": "Tencent",
+    "short": "Hy3"
+  },
+  "grok-4.5": {
+    "label": "Grok 4.5",
+    "launch": "2026-07-08",
+    "announcement": "https://docs.grok.com/developers/release-notes#grok-4-5",
+    "launch_thread": null,
+    "sub": "xAI",
+    "short": "Grok 4.5"
+  },
+  "gpt-5.6-luna": {
+    "label": "GPT-5.6 Luna",
+    "launch": "2026-07-09",
+    "announcement": "https://openai.com/index/gpt-5-6/",
+    "launch_thread": 48849066,
+    "sub": "OpenAI",
+    "short": "GPT-5.6 Luna"
   },
   "gpt-5.6-sol": {
     "label": "GPT-5.6 Sol",
@@ -327,13 +1999,77 @@
     "sub": "OpenAI",
     "short": "GPT-5.6 Sol"
   },
+  "gpt-5.6-terra": {
+    "label": "GPT-5.6 Terra",
+    "launch": "2026-07-09",
+    "announcement": "https://openai.com/index/gpt-5-6/",
+    "launch_thread": 48849066,
+    "sub": "OpenAI",
+    "short": "GPT-5.6 Terra"
+  },
+  "muse-spark-1.1": {
+    "label": "Muse Spark 1.1",
+    "launch": "2026-07-09",
+    "announcement": "https://ai.meta.com/blog/introducing-muse-spark-meta-model-api/",
+    "launch_thread": null,
+    "sub": "Meta",
+    "short": "Muse Spark 1.1"
+  },
+  "ternary-bonsai-27b": {
+    "label": "Ternary Bonsai 27B",
+    "launch": "2026-07-14",
+    "announcement": "https://prismml.com/news/bonsai-27b",
+    "launch_thread": null,
+    "sub": "PrismML",
+    "short": "Ternary Bonsai 27B"
+  },
+  "inkling": {
+    "label": "Inkling",
+    "launch": "2026-07-15",
+    "announcement": "https://thinkingmachines.ai/news/introducing-inkling/",
+    "launch_thread": null,
+    "sub": "Thinking Machines Lab",
+    "short": "Inkling"
+  },
   "kimi-k3": {
     "label": "Kimi K3",
-    "short": "Kimi K3",
-    "sub": "Moonshot AI",
     "launch": "2026-07-16",
     "announcement": "https://www.kimi.com/en/blog/kimi-k3",
-    "launch_thread": 48935342
+    "launch_thread": 48935342,
+    "sub": "Moonshot AI",
+    "short": "Kimi K3"
+  },
+  "gemini-3.5-flash-lite": {
+    "label": "Gemini 3.5 Flash-Lite",
+    "launch": "2026-07-21",
+    "announcement": "https://aistudio.google.com/docs/changelog",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemini 3.5 Flash-Lite"
+  },
+  "gemini-3.6-flash": {
+    "label": "Gemini 3.6 Flash",
+    "launch": "2026-07-21",
+    "announcement": "https://aistudio.google.com/docs/changelog",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemini 3.6 Flash"
+  },
+  "laguna-s-2.1": {
+    "label": "Laguna S 2.1",
+    "launch": "2026-07-21",
+    "announcement": "https://poolside.ai/blog/introducing-laguna-s-2-1",
+    "launch_thread": null,
+    "sub": "Poolside",
+    "short": "Laguna S 2.1"
+  },
+  "qwen3.7-flash": {
+    "label": "Qwen3.7-Flash",
+    "launch": "2026-07-21",
+    "announcement": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3.7-Flash"
   },
   "claude-opus-5": {
     "label": "Claude Opus 5",
@@ -341,15 +2077,95 @@
     "announcement": "https://www.anthropic.com/news/claude-opus-5",
     "launch_thread": 49038433,
     "sub": "Anthropic",
-    "short": "Opus 5"
+    "short": "Claude Opus 5"
+  },
+  "inkling-small": {
+    "label": "Inkling Small",
+    "launch": "2026-07-30",
+    "announcement": "https://thinkingmachines.ai/news/inkling-small/",
+    "launch_thread": null,
+    "sub": "Thinking Machines Lab",
+    "short": "Inkling Small"
+  },
+  "deepseek-v4-flash-0731": {
+    "label": "DeepSeek-V4-Flash-0731",
+    "launch": "2026-07-31",
+    "announcement": "https://api-docs.deepseek.com/updates/",
+    "launch_thread": null,
+    "sub": "DeepSeek",
+    "short": "DeepSeek-V4-Flash-0731"
   },
   "qwen3.8-max": {
     "label": "Qwen3.8 Max",
-    "short": "Qwen3.8 Max",
-    "sub": "Alibaba",
     "launch": "2026-08-03",
     "announcement": "https://qwen.ai/blog?id=qwen3.8",
-    "launch_thread": 49150470
+    "launch_thread": 49150470,
+    "sub": "Alibaba",
+    "short": "Qwen3.8 Max"
+  },
+  "ling-3.0-flash": {
+    "label": "Ling-3.0-flash",
+    "launch": "2026-08-04",
+    "announcement": "https://huggingface.co/inclusionAI/Ling-3.0-flash/commits/main",
+    "launch_thread": null,
+    "sub": "Ant Group",
+    "short": "Ling-3.0-flash"
+  },
+  "muse-spark-1.2": {
+    "label": "Muse Spark 1.2",
+    "launch": "2026-08-05",
+    "announcement": "https://research.meta.ai/blog/introducing-muse-code-and-muse-spark-1-2",
+    "launch_thread": null,
+    "sub": "Meta",
+    "short": "Muse Spark 1.2"
+  },
+  "muse-glimmer-1.0": {
+    "label": "Muse Glimmer 1.0",
+    "launch": "2026-08-10",
+    "announcement": "https://research.meta.ai/blog/introducing-muse-glimmer-open-agentic-model",
+    "launch_thread": null,
+    "sub": "Meta",
+    "short": "Muse Glimmer 1.0"
+  },
+  "nemotron-3.5-lightning": {
+    "label": "NVIDIA Nemotron 3.5 Lightning",
+    "launch": "2026-08-11",
+    "announcement": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-lightning-delivers-fast-accurate-specialized-task-execution-for-long-running-agents/",
+    "launch_thread": null,
+    "sub": "NVIDIA",
+    "short": "NVIDIA Nemotron 3.5 Lightning"
+  },
+  "grok-4.6": {
+    "label": "Grok 4.6",
+    "launch": "2026-08-12",
+    "announcement": "https://spacexsi.com/news/grok-4-6",
+    "launch_thread": 49274027,
+    "sub": "xAI",
+    "short": "Grok 4.6"
+  },
+  "qwen3.8-2.4t-a95b": {
+    "label": "Qwen3.8-2.4T-A95B",
+    "launch": "2026-08-12",
+    "announcement": "https://github.com/QwenLM/Qwen3.5#news",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3.8-2.4T-A95B"
+  },
+  "deepseek-v4-pro-0813": {
+    "label": "DeepSeek-V4-Pro-0813",
+    "launch": "2026-08-13",
+    "announcement": "https://api-docs.deepseek.com/zh-cn/news/news260813/",
+    "launch_thread": null,
+    "sub": "DeepSeek",
+    "short": "DeepSeek-V4-Pro-0813"
+  },
+  "gemini-3.7-flash": {
+    "label": "Gemini 3.7 Flash",
+    "launch": "2026-08-13",
+    "announcement": "https://aistudio.google.com/docs/changelog",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemini 3.7 Flash"
   },
   "qwen3.8-27b": {
     "label": "Qwen3.8 27B",
@@ -359,13 +2175,77 @@
     "sub": "Alibaba",
     "short": "Qwen3.8 27B"
   },
+  "glm-5.3": {
+    "label": "GLM-5.3",
+    "launch": "2026-08-18",
+    "announcement": "https://docs.z.ai/release-notes/new-released",
+    "launch_thread": null,
+    "sub": "Z.ai",
+    "short": "GLM-5.3"
+  },
+  "deepseek-v4-flash-vision-exp": {
+    "label": "DeepSeek-V4-Flash-Vision-Exp",
+    "launch": "2026-08-21",
+    "announcement": "https://api-docs.deepseek.com/news/news260821/",
+    "launch_thread": null,
+    "sub": "DeepSeek",
+    "short": "DeepSeek-V4-Flash-Vision-Exp"
+  },
+  "glm-5.3-flash": {
+    "label": "GLM-5.3-Flash",
+    "launch": "2026-08-26",
+    "announcement": "https://docs.z.ai/release-notes/new-released",
+    "launch_thread": null,
+    "sub": "Z.ai",
+    "short": "GLM-5.3-Flash"
+  },
   "qwen3.8-flash-next": {
     "label": "Qwen3.8 Flash Next",
-    "short": "Qwen3.8 Flash Next",
-    "sub": "Alibaba",
     "launch": "2026-08-26",
     "announcement": "https://qwen.ai/blog?id=qwen3.8-flash-next",
-    "launch_thread": 49448210
+    "launch_thread": 49448210,
+    "sub": "Alibaba",
+    "short": "Qwen3.8 Flash Next"
+  },
+  "hy4-preview": {
+    "label": "Hy4-Preview",
+    "launch": "2026-08-28",
+    "announcement": "https://hy.tencent.ai/transparency-center",
+    "launch_thread": null,
+    "sub": "Tencent",
+    "short": "Hy4-Preview"
+  },
+  "claude-fable-5.1": {
+    "label": "Claude Fable 5.1",
+    "launch": "2026-09-01",
+    "announcement": "https://claude.com/changelog/claude-fable-5-1-and-mythos-5-1",
+    "launch_thread": 49525378,
+    "sub": "Anthropic",
+    "short": "Claude Fable 5.1"
+  },
+  "gemini-3.8-flash": {
+    "label": "Gemini 3.8 Flash",
+    "launch": "2026-09-02",
+    "announcement": "https://aistudio.google.com/docs/changelog",
+    "launch_thread": null,
+    "sub": "Google DeepMind",
+    "short": "Gemini 3.8 Flash"
+  },
+  "muse-spark-1.3": {
+    "label": "Muse Spark 1.3",
+    "launch": "2026-09-02",
+    "announcement": "https://research.meta.ai/blog/introducing-muse-spark-1-3",
+    "launch_thread": null,
+    "sub": "Meta",
+    "short": "Muse Spark 1.3"
+  },
+  "qwen3.8-max-0902": {
+    "label": "Qwen3.8-Max-0902",
+    "launch": "2026-09-02",
+    "announcement": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
+    "launch_thread": null,
+    "sub": "Alibaba",
+    "short": "Qwen3.8-Max-0902"
   },
   "gpt-6-astra": {
     "label": "GPT-6 Astra",
@@ -375,189 +2255,388 @@
     "sub": "OpenAI",
     "short": "GPT-6 Astra"
   },
-  "deepseek-v4.1-flash": {
-    "label": "DeepSeek V4.1 Flash (Sep)",
-    "short": "V4.1 Flash (Sep)",
-    "sub": "DeepSeek",
-    "launch": "2026-09-10",
-    "announcement": "https://api-docs.deepseek.com/news/news260910/",
-    "launch_thread": 49639090
+  "minicpm5-2b": {
+    "label": "MiniCPM5-2B",
+    "launch": "2026-09-07",
+    "announcement": "https://github.com/OpenBMB/MiniCPM#-changelog",
+    "launch_thread": null,
+    "sub": "OpenBMB",
+    "short": "MiniCPM5-2B"
+  },
+  "ternary-bonsai-2-27b": {
+    "label": "Ternary Bonsai 2 27B",
+    "launch": "2026-09-17",
+    "announcement": "https://prismml.com/news/bonsai-2-27b",
+    "launch_thread": null,
+    "sub": "PrismML",
+    "short": "Ternary Bonsai 2 27B"
+  },
+  "grok-4.7": {
+    "label": "Grok 4.7",
+    "launch": "2026-09-21",
+    "announcement": "https://spacexsi.com/news/grok-4-7",
+    "launch_thread": 49788838,
+    "sub": "xAI",
+    "short": "Grok 4.7"
   },
   "claude-opus-5.5": {
     "label": "Claude Opus 5.5",
     "launch": "2026-09-22",
     "announcement": "https://www.anthropic.com/claude-opus-5-5",
     "launch_thread": 49803892,
-    "short": "Opus 5.5",
     "sub": "Anthropic",
-    "price_output": 20.0,
-    "verbosity_mult": 1.2,
-    "speed_tps": 83.0
+    "short": "Claude Opus 5.5"
   },
   "gpt-6-luna": {
     "label": "GPT-6 Luna",
     "launch": "2026-09-22",
     "announcement": "https://openai.com/index/introducing-gpt-6-sol-and-luna/",
     "launch_thread": 49805509,
-    "short": "6 Luna",
     "sub": "OpenAI",
-    "price_output": 0.5,
-    "verbosity_mult": 0.95,
-    "speed_tps": 92.0
+    "short": "GPT-6 Luna"
+  },
+  "gpt-6-sol": {
+    "label": "GPT-6 Sol",
+    "launch": "2026-09-22",
+    "announcement": "https://community.openai.com/t/announcing-gpt-6-sol-and-gpt-6-luna-in-the-api-codex-and-chatgpt/1399925",
+    "launch_thread": 49805509,
+    "sub": "OpenAI",
+    "short": "GPT-6 Sol"
   },
   "claude-sonnet-5.5": {
     "label": "Claude Sonnet 5.5",
     "launch": "2026-09-28",
     "announcement": "https://www.anthropic.com/claude-sonnet-5-5",
     "launch_thread": 49881850,
-    "short": "Sonnet 5.5",
     "sub": "Anthropic",
-    "price_output": 10.0,
-    "verbosity_mult": 1.0,
-    "speed_tps": 107.0
+    "short": "Claude Sonnet 5.5"
+  },
+  "gpt-6.1-sol": {
+    "label": "GPT-6.1 Sol",
+    "launch": "2026-09-29",
+    "announcement": "https://openai.com/index/introducing-gpt-6-1-sol/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-6.1 Sol"
+  },
+  "mistral-large-4": {
+    "label": "Mistral Large 4",
+    "launch": "2026-10-06",
+    "announcement": "https://mistral.ai/news/mistral-large-4/",
+    "launch_thread": null,
+    "sub": "Mistral",
+    "short": "Mistral Large 4"
+  },
+  "claude-haiku-5.5": {
+    "label": "Claude Haiku 5.5",
+    "launch": "2026-10-07",
+    "announcement": "https://www.anthropic.com/claude-haiku-5-5",
+    "launch_thread": null,
+    "sub": "Anthropic",
+    "short": "Claude Haiku 5.5"
+  },
+  "muse-wonder-1.0": {
+    "label": "Muse Wonder",
+    "launch": "2026-10-12",
+    "announcement": "https://research.meta.ai/blog/muse-wonder",
+    "launch_thread": null,
+    "sub": "Meta",
+    "short": "Muse Wonder"
+  },
+  "muse-wonder-full-1.0": {
+    "label": "Muse Wonder Full",
+    "launch": "2026-10-12",
+    "announcement": "https://research.meta.ai/blog/muse-wonder",
+    "launch_thread": null,
+    "sub": "Meta",
+    "short": "Muse Wonder Full"
+  },
+  "gemini-4-argon": {
+    "label": "Gemini 4 Argon",
+    "launch": "2026-10-13",
+    "announcement": "https://cloud.google.com/blog/products/ai-machine-learning/gemini-4-argon-available-on-google-cloud",
+    "launch_thread": 50073879,
+    "sub": "Google DeepMind",
+    "short": "Gemini 4 Argon"
+  },
+  "lfm2.5-24b-a2b": {
+    "label": "LFM2.5-24B-A2B",
+    "launch": "2026-10-13",
+    "announcement": "https://www.liquid.ai/blog/lfm2-5-24b-a2b",
+    "launch_thread": null,
+    "sub": "Liquid AI",
+    "short": "LFM2.5-24B-A2B"
+  },
+  "muse-spark-open": {
+    "label": "Muse Spark Open",
+    "launch": "2026-10-15",
+    "announcement": "https://research.meta.ai/blog/muse-spark-open",
+    "launch_thread": null,
+    "sub": "Meta",
+    "short": "Muse Spark Open"
+  },
+  "nemotron-3.5-super-vl": {
+    "label": "NVIDIA Nemotron 3.5 Super VL",
+    "launch": "2026-10-15",
+    "announcement": "https://blogs.nvidia.com/blog/nemotron-3-5-super-vl/",
+    "launch_thread": null,
+    "sub": "NVIDIA",
+    "short": "NVIDIA Nemotron 3.5 Super VL"
+  },
+  "reflection-beam-1.0": {
+    "label": "Beam 1.0",
+    "launch": "2026-10-16",
+    "announcement": "https://reflection.ai/blog/beam-is-available",
+    "launch_thread": null,
+    "sub": "Reflection",
+    "short": "Beam 1.0"
   },
   "deepseek-v4.1-flash-1017": {
     "label": "DeepSeek V4.1 Flash 1017",
     "launch": "2026-10-17",
     "announcement": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
     "launch_thread": 50129045,
-    "short": "V4.1 Flash 1017",
     "sub": "DeepSeek",
-    "price_output": 1.2,
-    "verbosity_mult": 1.0,
-    "speed_tps": 137.0
+    "short": "DeepSeek V4.1 Flash 1017"
+  },
+  "minimax-m3.1-flash": {
+    "label": "MiniMax-M3.1-Flash",
+    "launch": "2026-10-19",
+    "announcement": "https://www.minimax.io/blog/minimax-m31f",
+    "launch_thread": null,
+    "sub": "MiniMax",
+    "short": "MiniMax-M3.1-Flash"
   },
   "kimi-k3.1-pro": {
     "label": "Kimi K3.1 Pro",
-    "short": "Kimi K3.1 Pro",
-    "sub": "Moonshot AI",
     "launch": "2026-10-23",
     "announcement": "https://www.kimi.com/en/blog/kimi-k3-1-pro",
-    "launch_thread": 50212065
+    "launch_thread": 50212065,
+    "sub": "Moonshot AI",
+    "short": "Kimi K3.1 Pro"
+  },
+  "gpt-6.1-terra": {
+    "label": "GPT-6.1 Terra",
+    "launch": "2026-10-26",
+    "announcement": "https://openai.com/index/introducing-gpt-6-1-terra/",
+    "launch_thread": null,
+    "sub": "OpenAI",
+    "short": "GPT-6.1 Terra"
   },
   "gemini-4-carbon": {
     "label": "Gemini 4 Carbon",
     "launch": "2026-10-28",
     "announcement": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
     "launch_thread": 50276792,
-    "short": "Carbon",
     "sub": "Google DeepMind",
-    "price_output": 20.0,
-    "verbosity_mult": 1.7,
-    "speed_tps": 38.0
+    "short": "Gemini 4 Carbon"
+  },
+  "longcat-2.5": {
+    "label": "LongCat-2.5",
+    "launch": "2026-11-02",
+    "announcement": "https://longcat.chat/platform/docs/change-log",
+    "launch_thread": null,
+    "sub": "Meituan",
+    "short": "LongCat-2.5"
+  },
+  "hy4": {
+    "label": "Hy4",
+    "launch": "2026-11-04",
+    "announcement": "https://tencent.ai/research/hy4",
+    "launch_thread": null,
+    "sub": "Tencent",
+    "short": "Hy4"
+  },
+  "ernie-5.5-flash-base": {
+    "label": "ERNIE-5.5-Flash-Base",
+    "launch": "2026-11-05",
+    "announcement": "https://ernie.baidu.com/release/ernie-5-5-flash-base/",
+    "launch_thread": null,
+    "sub": "Baidu",
+    "short": "ERNIE-5.5-Flash-Base"
+  },
+  "inkling-2-small": {
+    "label": "Inkling 2 Small",
+    "launch": "2026-11-05",
+    "announcement": "https://thinkingmachines.ai/news/inkling-2-small/",
+    "launch_thread": null,
+    "sub": "Thinking Machines Lab",
+    "short": "Inkling 2 Small"
   },
   "claude-fable-5.2": {
     "label": "Claude Fable 5.2",
     "launch": "2026-11-09",
     "announcement": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
     "launch_thread": 50429906,
-    "short": "Fable 5.2",
     "sub": "Anthropic",
-    "price_output": 40.0,
-    "verbosity_mult": 1.85,
-    "speed_tps": 95.0
+    "short": "Claude Fable 5.2"
+  },
+  "muse-ember-1.0": {
+    "label": "Muse Ember 1.0",
+    "launch": "2026-11-09",
+    "announcement": "https://dev.meta.ai/resources/blog/build-with-muse-ember",
+    "launch_thread": null,
+    "sub": "Meta",
+    "short": "Muse Ember 1.0"
   },
   "gemini-4-hydrogen": {
     "label": "Gemini 4 Hydrogen",
     "launch": "2026-11-12",
     "announcement": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/",
     "launch_thread": 50471431,
-    "short": "Hydrogen",
     "sub": "Google DeepMind",
-    "price_output": 7.5,
-    "verbosity_mult": 0.9,
-    "speed_tps": 150.0
+    "short": "Gemini 4 Hydrogen"
+  },
+  "hy4-flash": {
+    "label": "Hy4-flash",
+    "launch": "2026-11-16",
+    "announcement": "https://tencent.ai/research/hy4-flash",
+    "launch_thread": null,
+    "sub": "Tencent",
+    "short": "Hy4-flash"
   },
   "qwen4-max": {
     "label": "Qwen4 Max",
-    "short": "Qwen4 Max",
-    "sub": "Alibaba",
     "launch": "2026-11-16",
     "announcement": "https://qwen.ai/blog?id=qwen4-max",
-    "launch_thread": 50513215
+    "launch_thread": 50513215,
+    "sub": "Alibaba",
+    "short": "Qwen4 Max"
   },
   "gpt-6.2-astra": {
     "label": "GPT-6.2 Astra",
     "launch": "2026-11-17",
     "announcement": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
     "launch_thread": 50535230,
-    "short": "6.2 Astra",
     "sub": "OpenAI",
-    "price_output": 40.0,
-    "verbosity_mult": 1.55,
-    "speed_tps": 44.0
+    "short": "GPT-6.2 Astra"
   },
   "gpt-6.2-sol": {
     "label": "GPT-6.2 Sol",
     "launch": "2026-11-17",
     "announcement": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
     "launch_thread": 50535230,
-    "short": "6.2 Sol",
     "sub": "OpenAI",
-    "price_output": 10.0,
-    "verbosity_mult": 1.15,
-    "speed_tps": 60.0
+    "short": "GPT-6.2 Sol"
   },
   "gemini-4-neon": {
     "label": "Gemini 4 Neon",
     "launch": "2026-11-18",
     "announcement": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
     "launch_thread": 50552424,
-    "short": "Neon",
     "sub": "Google DeepMind",
-    "price_output": 15.0,
-    "verbosity_mult": 1.05,
-    "speed_tps": 108.0
+    "short": "Gemini 4 Neon"
+  },
+  "inkling-2-mini": {
+    "label": "Inkling 2 Mini",
+    "launch": "2026-11-20",
+    "announcement": "https://thinkingmachines.ai/news/inkling-2-mini/",
+    "launch_thread": null,
+    "sub": "Thinking Machines Lab",
+    "short": "Inkling 2 Mini"
+  },
+  "glm-5.4": {
+    "label": "GLM-5.4",
+    "launch": "2026-11-23",
+    "announcement": "https://docs.bigmodel.cn/cn/update/new-releases",
+    "launch_thread": null,
+    "sub": "Z.ai",
+    "short": "GLM-5.4"
+  },
+  "amazon-ergo": {
+    "label": "Amazon Ergo",
+    "launch": "2026-12-01",
+    "announcement": "https://www.aboutamazon.com/amazon-ergo",
+    "launch_thread": null,
+    "sub": "Amazon",
+    "short": "Amazon Ergo"
+  },
+  "minicpm5-15b-a2.5b": {
+    "label": "MiniCPM5-15B-A2.5B",
+    "launch": "2026-12-03",
+    "announcement": "https://github.com/OpenBMB/MiniCPM#-changelog",
+    "launch_thread": null,
+    "sub": "OpenBMB",
+    "short": "MiniCPM5-15B-A2.5B"
+  },
+  "minimax-m4": {
+    "label": "MiniMax-M4",
+    "launch": "2026-12-03",
+    "announcement": "https://platform.minimax.io/docs/release-notes/models",
+    "launch_thread": null,
+    "sub": "MiniMax",
+    "short": "MiniMax-M4"
   },
   "qwen4-35b": {
     "label": "Qwen4 35B-A3B",
-    "short": "Qwen4 35B-A3B",
-    "sub": "Alibaba",
     "launch": "2026-12-04",
     "announcement": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
-    "launch_thread": 50755448
+    "launch_thread": 50755448,
+    "sub": "Alibaba",
+    "short": "Qwen4 35B-A3B"
   },
   "muse-ember-1.1": {
     "label": "Muse Ember 1.1",
-    "short": "Ember 1.1",
-    "sub": "Meta",
     "launch": "2026-12-07",
     "announcement": "https://dev.meta.ai/resources/blog/build-with-muse-ember-1-1",
-    "launch_thread": 50925648
+    "launch_thread": 50925648,
+    "sub": "Meta",
+    "short": "Muse Ember 1.1"
+  },
+  "ergotamine-coder-26b-a3b": {
+    "label": "Ergotamine-Coder-26B-A3B",
+    "launch": "2026-12-08",
+    "announcement": "https://huggingface.co/RemergentSky/Ergotamine-Coder-26B-A3B-GGUF/commits/main",
+    "launch_thread": null,
+    "sub": "Remergent Sky",
+    "short": "Ergotamine-Coder-26B-A3B"
   },
   "gpt-6.3-astra": {
     "label": "GPT-6.3 Astra",
     "launch": "2026-12-11",
     "announcement": "https://openai.com/index/introducing-gpt-6-3-astra/",
     "launch_thread": 50857431,
-    "short": "6.3 Astra",
     "sub": "OpenAI",
-    "price_output": 40.0,
-    "verbosity_mult": 1.55,
-    "speed_tps": 55.0
+    "short": "GPT-6.3 Astra"
   },
   "deepseek-v4.1-flash-1214": {
     "label": "DeepSeek V4.1 Flash 1214",
-    "short": "V4.1 Flash 1214",
-    "sub": "DeepSeek",
     "launch": "2026-12-14",
     "announcement": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
-    "launch_thread": 50889013
+    "launch_thread": 50889013,
+    "sub": "DeepSeek",
+    "short": "DeepSeek V4.1 Flash 1214"
+  },
+  "mistral-5-flash": {
+    "label": "Mistral 5 Flash",
+    "launch": "2026-12-17",
+    "announcement": "https://mistral.ai/news/mistral-5/",
+    "launch_thread": null,
+    "sub": "Mistral",
+    "short": "Mistral 5 Flash"
+  },
+  "mistral-5-nano": {
+    "label": "Mistral 5 Nano",
+    "launch": "2026-12-17",
+    "announcement": "https://mistral.ai/news/mistral-5/",
+    "launch_thread": null,
+    "sub": "Mistral",
+    "short": "Mistral 5 Nano"
   },
   "gemini-helium": {
     "label": "Gemini Helium",
-    "short": "Helium",
-    "sub": "Google DeepMind",
     "launch": "2026-12-18",
     "announcement": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
-    "launch_thread": 50953587
+    "launch_thread": 50953587,
+    "sub": "Google DeepMind",
+    "short": "Gemini Helium"
   },
   "muse-glimmer-1.5": {
     "label": "Muse Glimmer 1.5 30B",
-    "short": "Glimmer 1.5",
-    "sub": "Meta",
     "launch": "2026-12-18",
     "announcement": "https://research.meta.ai/blog/muse-glimmer-1-5",
-    "launch_thread": 50957517
+    "launch_thread": 50957517,
+    "sub": "Meta",
+    "short": "Muse Glimmer 1.5 30B"
   }
 }

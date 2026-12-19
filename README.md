@@ -1,62 +1,56 @@
 # Anecdata Arena
 
-[Open the explorer](https://spoj.github.io/anecdata-arena/) to see how people on Hacker News compare the tools they use. Pick a name, then an opponent, to read the comments behind a matchup.
+[Open the explorer](https://spoj.github.io/anecdata-arena/) to read how people on Hacker News compare the tools they use. Select a name and an opponent to see the underlying comments.
 
-The December 19, 2026 snapshot contains **2,746 comparisons** plus 37 unscored field notes. The [LLM ranking](https://spoj.github.io/anecdata-arena/llm/#llm/all) covers 66 models. Follow [Gemini](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/gemini), [Qwen](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/qwen), [DeepSeek](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/deepseek) or [Kimi](https://spoj.github.io/anecdata-arena/llm/#llm/all/family/kimi) release by release, or [compare all models over time](https://spoj.github.io/anecdata-arena/llm/#llm/all/time). People decide what to try and what to write about, and an editor selects and interprets each comparison.
+This snapshot contains **11,320 comparisons** and 37 unscored field notes through December 19, 2026. The [LLM arena](llm/README.md) was rebuilt from comments posted in 2025 and 2026, with the same rules applied to both years.
 
 | Report | Comparisons | Authors | Threads | Leader | Rank range | Finished first |
 | --- | ---: | ---: | ---: | --- | ---: | ---: |
-| [LLMs](llm/README.md) | 1629 | 997 | 603 | Gemini Helium | 1–8 | 56% |
+| [LLMs](llm/README.md) | 10,203 | 3,589 | 2,062 | MiniMax-M4 | 1–6 | 44.2% |
 | [Decision models](decision/README.md) | 56 | 42 | 26 | Direct results only | — | — |
 | [Coding harnesses](harness/README.md) | 503 | 328 | 259 | Pi | 1–2 | 92% |
 | [Personal agents](personal/README.md) | 149 | 116 | 60 | Grok Bot | 1–5 | 48% |
 | [Programming languages](lang/README.md) | 409 | 266 | 251 | Zig | 1–5 | 47% |
 
-**[Gemini Helium](llm/README.md#helium-and-ember) leads overall.** All 20 Helium comparisons come from one discussion. Without it, Helium has no rank and Gemini 4 Neon leads. Gemini 4 Carbon leads on [quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality), followed by Neon and GPT-6.3 Astra.
-
-New to the ranking: [Muse Glimmer 1.5 30B](llm/README.md#muse-glimmer-15). Against Qwen4 35B, Glimmer leads 5–1 on quality and trails 1–5 on speed. Only five authors judged its quality.
-
-The [decision model explorer](https://spoj.github.io/anecdata-arena/decision/) separates 47 comparisons between decision models from nine against other tools. [Jev vs Gemini Decision 1](https://spoj.github.io/anecdata-arena/decision/#decision/direct/jev/gemini-decision-1) splits 1–2 on quality and 3–0 on cost. The table above counts only comments with comparisons. [Field notes](https://spoj.github.io/anecdata-arena/decision/#decision/notes) record other experiences separately.
-
-**Finished first** is the share of usable reruns out of 2,000 in which the leader came first when we resampled authors. The range covers the middle 95% of ranks. A close finish is worth a look at the comments.
+**Finished first** is the share of comparable author resamples in which the leader came first. The range shows the middle 95% of ranks. Each view uses 2,000 draws. Authors choose what to try and what to write about, so these results describe the collected comments, not the whole user population.
 
 ## What changes the answer?
 
-- **The release dates.** We found a direct comparison for 54% of model pairs released less than 90 days apart and 10% of pairs released further apart. [Release analysis](llm/history/README.md) shows when an estimate relies entirely on shared opponents.
-- **The question.** In the [Fable and Opus matchup](llm/README.md#fable-and-opus), Fable leads 26–18 on quality. Opus leads 18–4 on stated choice. A single comment can say both.
-- **The discussion.** [Astra 6.3](llm/README.md#astra-63) ranks third on quality, 28 Elo behind Gemini 4 Carbon. It moves to first if we leave out the 3D discussion.
-- **The opponent.** Pi has a stable lead across the harness network. The [direct Pi–OpenCode count](harness/README.md) is 11–10.
+- **The question.** [MiniMax-M4](https://spoj.github.io/anecdata-arena/llm/#llm/all/minimax-m4) leads All, with 11 comparisons from 8 authors. [Gemini 4 Neon](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gemini-4-neon) leads [Quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality). Its estimated advantage over [Gemini 4 Carbon](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gemini-4-carbon) is 9 Elo; the resampled difference ranges from −185 to +222. [Why one comment can support different winners](llm/README.md#one-comment-different-answers).
+- **The dates.** We found 1,964 qualifying comments in 2025 and 5,058 in 2026. Comments have no age penalty. In the explorer, open **Comments by posting month** below the filters, or see [coverage by month](llm/history/README.md). The [quality timeline](https://spoj.github.io/anecdata-arena/llm/#llm/quality/time) groups models by release date instead.
+- **The opponent.** On Quality, 11.8% of possible model pairs released less than 90 days apart have a direct comparison, versus 2.0% of those released further apart. An estimate between two models can depend entirely on shared opponents.
+- **The evidence.** The [decision explorer](https://spoj.github.io/anecdata-arena/decision/) separates 47 comparisons between decision models from nine against other tools. Its 37 [field notes](https://spoj.github.io/anecdata-arena/decision/#decision/notes) contribute no votes.
 
 ## How it works
 
-An LLM comment can contribute any number of distinct pairs. In each view, its eligible pairs split one unit of starting weight equally. If an author's weights for a pair sum to more than one, we scale them down proportionally to one. **All** uses one primary verdict per pair; its [filters](llm/data/README.md) use separate quality, choice, speed and cost judgments. In the other arenas a comment can contribute at most two distinct pairs, and repeat judgments from one author are combined per matchup and view. Ties split their weight equally.
+The LLM views have evidence for **330 releases**. All ranks 209. In each view, a comment shares one unit of weight equally among its qualifying pairs. We cap each author’s total for a pair at one. [Every pair gets the same four questions](llm/data/README.md). No previous results are carried forward. Other arenas retain their own sampling rules.
 
-Bradley–Terry estimates relative strength from direct and shared opponents. The fit uses a small ridge penalty and displays scores on an Elo scale centered at 1,500. Scores are relative to their own view. The harness default also adjusts for bundled model family and gives more weight to recent comparisons.
+Bradley–Terry estimates relative strength from direct comparisons and shared opponents. The fit uses a small ridge penalty. Elo is relative to the field in each view. The harness default adjusts for the bundled model family and gives more weight to recent comparisons. Resampling authors together and separately dropping one discussion at a time show how sensitive a ranking is to who posted and where. Neither test captures missed comments or reading errors.
 
-For each resample, we draw authors with replacement and keep their comparisons together. We also refit once per discussion with that entire discussion removed. Both checks require the same contenders to remain connected through comparisons. The explorer reports when only some reruns qualify. Missing evidence earns no rank. These checks leave search and labeling decisions fixed.
+## Can it predict another discussion?
 
-## Does it predict other comments?
+For each discussion, remove the whole discussion and its authors’ other comments. Compare the fitted ordering with a simple win rate smoothed by adding one win and one loss per contender. Score only decisive comparisons still connected by other evidence. A tied prediction gets half credit.
 
-For the December 19 snapshot, we withheld one discussion at a time, removed its authors’ other comments from training and predicted the decisive comparisons. We compared Bradley–Terry with a simple win rate, adding one win and one loss per contender to smooth the baseline.
-
-| Selected comparisons | Bradley–Terry | Simple win rate |
+| Held-out comments | Bradley–Terry | Win rate |
 | --- | ---: | ---: |
-| LLMs | 61.8% | 60.0% |
+| LLMs · All | 59.6% | 59.3% |
+| LLMs · Quality | 66.3% | 62.0% |
 | Harnesses as used | 68.2% | 66.9% |
 | Personal agents | 70.5% | 62.7% |
 | Languages | 61.5% | 61.9% |
 
-The figures above use the snapshot's equal test weighting within each author and pair. Current LLM prediction checks use the comment shares and author-pair cap for both fitting and scoring. Tied predictions receive half credit. Harness training uses a 180-day half-life here. Withholding each LLM matchup in turn also predicted the majority winner for **221 of 344** pairs with a decisive majority. These checks measure agreement with other selected comments. The advantage over win rate varies by arena.
+For LLMs, the test uses the same comment shares and author-pair caps as the ranking. All scored 9,298 held-out comparisons and skipped 138 that had no remaining path. Withholding each LLM matchup instead, the fit predicted the weighted majority for 1,430 of 2,369 connected matchups with a decisive majority. These are checks of agreement with other selected comments, not task benchmarks.
 
 ## Reproduce
 
-The build reads the archived evidence and produces the JSON, CSV and six self-contained HTML pages. Open [docs/index.html](docs/index.html) locally for an offline copy. Verification uses Node.js in addition to Python.
+The build refits the archived comparisons and writes JSON, CSV and six self-contained HTML pages. Open [docs/index.html](docs/index.html) locally for an offline copy. Verification also uses Node.js. On a multicore machine, limiting BLAS threads avoids overhead in the many small fits.
 
 ```sh
+export OPENBLAS_NUM_THREADS=1
 uv run --with numpy --with scipy python scripts/build_arena.py
 uv run --with numpy --with scipy python -m unittest discover -s scripts
 uv run --with numpy --with scipy python scripts/verify_all.py
 uv run --with numpy --with scipy python scripts/check_predictions.py
 ```
 
-[MIT License](LICENSE)
+[MIT License](LICENSE) · [HN sources and selection](llm/data/README.md)
