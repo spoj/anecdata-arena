@@ -296,12 +296,13 @@ for (const row of h.views.all.leaderboard.filter(r => r.threads_n === 1)) {
 }
 go("#llm");
 // Two judgments from one author's report share the note and source link.
-const ctRows = h.pairs.filter(p => p.u.endsWith("=50917778"));
-assert.ok(ctRows.length >= 2);
-const card = api.commentCard(ctRows);
-assert.equal(card.match(/href="https:\/\/radaibench\.org\//g)?.length, 1);
-assert.equal(card.match(/RadAIBench test/g)?.length, 1);
-assert.doesNotMatch(api.commentCard([{...ctRows[0], report: "javascript:alert(1)"}]), /Author’s report/);
+const reportFixture = {
+  ...h.pairs[0], report: "https://example.com/test", note: "One test report"
+};
+const card = api.commentCard([reportFixture, {...reportFixture}]);
+assert.equal(card.match(/href="https:\/\/example\.com\/test"/g)?.length, 1);
+assert.equal(card.match(/One test report/g)?.length, 1);
+assert.doesNotMatch(api.commentCard([{...reportFixture, report: "javascript:alert(1)"}]), /Author’s report/);
 const familyOptions = [...ids.family.innerHTML.matchAll(/<option value="([^"]+)"/g)].map(m => m[1]);
 assert.ok(familyOptions.length > 0);
 for (const family of sample(familyOptions, 10)) {
@@ -387,12 +388,15 @@ for (const key of ["all", "quality"]) {
 go("#llm/history");
 assert.equal(api.state().key, "quality");
 assert.ok(api.state().timeline);
-go("#llm/history/base/claude-opus-4.5");
 const qualityScores = h.views.quality.leaderboard.filter(ranked);
-assert.equal(ids.baseline.value, (qualityScores.find(r => r.id === "claude-opus-4.5") ||
-  qualityScores.find(r => r.id === "gpt-4o") || qualityScores.find(r => r.rank === 1))?.id || "");
-go("#llm/history/deepseek-r1/gpt-4o");
-assert.ok(api.selectedPairs().length);
+const firstQuality = qualityScores[0]?.id;
+if (firstQuality) {
+  go("#llm/history/base/" + firstQuality);
+  assert.equal(ids.baseline.value, firstQuality);
+}
+const direct = viewPairs("llm", "quality")[0];
+go(`#llm/history/${direct.a}/${direct.b}`);
+assert.ok(api.selectedPairs().some(p => p.u === direct.u));
 assert.equal(api.state().key, "quality");
 go("#llm/history/gap/long");
 assert.ok(api.selectedPairs().every(r => r.gap >= 90));
@@ -403,27 +407,31 @@ assert.equal(api.selectedPairs().length, h.views.preference.sample_counts.raw_qu
 
 // A comparison with different winners for quality and choice.
 go("#llm");
-const fable = "claude-fable-5.2", opus = "claude-opus-5.5";
-ids.leaders.fire("click", {dataset: {id: fable}});
-assert.equal(ids.first.value, fable);
-select("second", opus);
+const reversal = h.pairs.find(({a, b, judgments: j}) =>
+  [a,b].includes(j.quality) && [a,b].includes(j.preference) &&
+  j.quality !== j.preference && j.speed == null && j.cost === j.preference);
+assert.ok(reversal, "expected a multi-criterion comparison in the full corpus");
+const better = reversal.judgments.quality, preferred = reversal.judgments.preference;
+ids.leaders.fire("click", {dataset: {id: better}});
+assert.equal(ids.first.value, better);
+select("second", preferred);
 choose("quality");
-assert.equal(ids.first.value, fable);
-assert.equal(ids.second.value, opus);
-assert.match(window.location.hash, /#llm\/quality\/claude-fable-5\.2\/claude-opus-5\.5$/);
-const comment = "50787676";
-const vote = () => api.selectedPairs().find(r => r.u.endsWith("=" + comment));
-assert.equal(vote().y, Number(vote().a === fable));
+assert.equal(ids.first.value, better);
+assert.equal(ids.second.value, preferred);
+assert.equal(window.location.hash, `#llm/quality/${better}/${preferred}`);
+const comment = reversal.u.split("=")[1];
+const vote = () => api.selectedPairs().find(r => r.u === reversal.u);
+assert.equal(vote().y, Number(vote().a === better));
 ids.search.fire("input", {value: comment});
-assert.match(ids.comments.innerHTML, /Fable 5\.2 over Opus 5\.5/);
+assert.ok(ids.comments.innerHTML.includes(h.meta[better].short + " over " + h.meta[preferred].short));
 choose("preference");
-assert.equal(vote().y, Number(vote().a === opus));
-assert.match(ids.comments.innerHTML, /Opus 5\.5 over Fable 5\.2/);
+assert.equal(vote().y, Number(vote().a === preferred));
+assert.ok(ids.comments.innerHTML.includes(h.meta[preferred].short + " over " + h.meta[better].short));
 choose("speed");
 assert.equal(vote(), undefined);
 assert.match(ids.found.textContent, /No comments match/);
 choose("cost");
-assert.equal(vote().y, Number(vote().a === opus));
+assert.equal(vote().y, Number(vote().a === preferred));
 ids.clear.fire("click");
 assert.equal(ids.search.value, "");
 assert.equal(ids.second.disabled, true);
@@ -435,7 +443,7 @@ ids.prev.fire("click");
 assert.equal(firstPage, ids.comments.innerHTML);
 ids.top.fire("click");
 
-go("#llm/all/gpt-6.3-astra/gemini-4-neon");
+go(`#llm/all/${h.entities[0]}/${h.entities.at(-1)}`);
 if (!api.selectedPairs().length) assert.match(ids.matchup.innerHTML, /No direct comparisons/);
 go("#llm/quality/unknown");
 assert.equal(ids.first.value, "");

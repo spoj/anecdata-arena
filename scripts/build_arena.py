@@ -1772,7 +1772,7 @@ def render_editorial_html(data: dict[str, Any], initial_arena: str = "llm") -> s
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build HN-only 5-category Anecdata Arena.")
     parser.add_argument("--bootstrap-b", type=int, default=BOOTSTRAP_B,
-                        help="Bootstrap resamples (default 2000, tenfold for LLM choice, speed and cost).")
+                        help="Author bootstrap resamples per ranking (default 2000).")
     args = parser.parse_args()
 
     if args.bootstrap_b < 1:
