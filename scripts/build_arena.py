@@ -842,9 +842,8 @@ def serialize_bt_fit(
     if field is None:
         field = observed
         if llm_comment_budget and not connected_draws(W[None, :, :], observed)[0]:
-            # All / Quality retain their full observed field whenever it is
-            # comparable (including one-way links). Select a core only when
-            # needed, never in response to the bootstrap results.
+            # Generic callers can omit a field. Production LLM views always
+            # pass an explicit five-author core, independent of outcomes.
             field = supported_field(records, entities)
     connected = bool(connected_draws(W[None, :, :], field)[0])
     order = sorted(range(M), key=lambda i: (not field[i], -float(beta[i]), i))

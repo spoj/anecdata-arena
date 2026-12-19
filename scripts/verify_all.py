@@ -235,6 +235,27 @@ def audit_llm_intervals(key: str, fit: dict[str, Any], active: set[str], errors:
                 errors.append(f"{label} does not match its reverse")
 
 
+def five_author_component(pairs, entities, W):
+    """Audit the displayed LLM field independently of the builder's peeling code."""
+    index = {mid: i for i, mid in enumerate(entities)}
+    edges = [(index[r["model_a"]], index[r["model_b"]], r["author"]) for r in pairs]
+    active = set(index.values())
+    while active:
+        authors = defaultdict(set)
+        for i, j, author in edges:
+            if i in active and j in active:
+                authors[i].add(author)
+                authors[j].add(author)
+        supported = {i for i in active if len(authors[i]) >= 5}
+        if supported == active:
+            ids = sorted(active)
+            _, labels = connected_components(W[np.ix_(ids, ids)], directed=False)
+            biggest = np.bincount(labels).argmax()
+            return {entities[i] for i, group in zip(ids, labels) if group == biggest}
+        active = supported
+    return set()
+
+
 def audit_llm_fit(key, pairs, fit, lam, errors) -> float | None:
     """Check a saved view independently, keeping unranked rows and their evidence."""
     label = f"[llm/{key}]"
@@ -726,7 +747,12 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
                 llm_comment_budget=name == "llm",
             )
             if name == "llm":
-                weight = arena["views"][key]["sample_counts"]["effective_weight"]
+                view = arena["views"][key]
+                weight = view["sample_counts"]["effective_weight"]
+                published = {r["id"] for r in view["leaderboard"] if r["rank"] is not None}
+                if (saved["llm"].get("rank_min_authors") != 5 or
+                        published != five_author_component(rows, arena["entities"], W)):
+                    report["errors"].append(f"{name}/{key} differs from independently selected five-author field")
                 if (abs(float(W.sum()) - weight) > WEIGHT_TOL
                         or abs(checked["llm_weights"][key] - weight) > WEIGHT_TOL):
                     report["errors"].append(f"{name}/{key} effective weight differs from the saved result")
