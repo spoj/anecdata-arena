@@ -187,7 +187,9 @@ def load_hn_pairs(path: Path, entities: list[str], t_ref_ts: float = T_REF_TS) -
     with evidence_path.open(encoding="utf-8") as evidence:
         for line in evidence:
             if line.strip():
-                item = json.loads(line)
+                item = json.loads(line, object_pairs_hook=llm_history.unique_json_object if llm else None)
+                if llm and item["url"] in sources:
+                    raise ValueError(f"Duplicate LLM evidence for {item['url']}")
                 sources[item["url"]] = item
     ent_set = set(entities)
     rows: list[dict[str, Any]] = []
@@ -197,7 +199,7 @@ def load_hn_pairs(path: Path, entities: list[str], t_ref_ts: float = T_REF_TS) -
             s = line.strip()
             if not s:
                 continue
-            obj = json.loads(s)
+            obj = json.loads(s, object_pairs_hook=llm_history.unique_json_object if llm else None)
             if obj.get("platform") != "hn":
                 raise ValueError(f"{path}:{lineno}: non-HN platform {obj.get('platform')!r}")
             ma, mb = obj["model_a"], obj["model_b"]
@@ -223,14 +225,14 @@ def load_hn_pairs(path: Path, entities: list[str], t_ref_ts: float = T_REF_TS) -
             source = sources.get(url)
             if not source or not str(source.get("story_id")).isdigit():
                 raise ValueError(f"{path}:{lineno}: missing archived thread for {url}")
-            if obj.get("report_url") and not llm_history.report_in_source(obj["report_url"], source):
+            if llm:
+                llm_history.validate_fresh_row(obj, source, LLM_META)
+            elif obj.get("report_url") and not llm_history.report_in_source(obj["report_url"], source):
                 raise ValueError(f"{path}:{lineno}: report not linked in the archived comment or story")
-            if llm_history.expanded(obj) or obj.get("report_url"):
-                llm_history.validate_backfill(obj, source, LLM_META)
 
             ts = parse_iso_ts(obj["created_at"])
             age_days = max(0.0, (t_ref_ts - ts) / 86400.0)
-            ak = normalize_author(str(obj.get("author") or ""), url)
+            ak = obj["author"] if llm else normalize_author(str(obj.get("author") or ""), url)
             rec = dict(obj)
             rec["story_id"] = str(source["story_id"])
             rec["outcome"] = outcome
@@ -965,26 +967,16 @@ def attach_judgments(records: list[dict[str, Any]], path: Path) -> None:
         for line_no, line in enumerate(file, 1):
             if not line.strip():
                 continue
-            obj = json.loads(line)
+            obj = json.loads(line, object_pairs_hook=llm_history.unique_json_object)
             if not isinstance(obj, dict) or set(obj) != expected:
                 raise ValueError(f"{path}:{line_no}: expected {sorted(expected)}")
             pid = obj.pop("pair_id")
             if not isinstance(pid, str) or pid not in pairs:
                 raise ValueError(f"{path}:{line_no}: duplicate or unknown pair {pid!r}")
             row = pairs.pop(pid)
-            valid = (row["model_a"], row["model_b"], "tie", "mixed", None)
-            for key, verdict in obj.items():
-                if verdict not in valid:
-                    raise ValueError(f"{path}:{line_no}: {pid} invalid {key} verdict {verdict!r}")
-            if llm_history.expanded(row):
-                winner = "tie" if row["outcome"] == .5 else row["model_a" if row["outcome"] == 1 else "model_b"]
-                if row.get("reviewed_family") and winner not in obj.values():
-                    raise ValueError(f"{pid} primary verdict missing from judgments")
-                if row.get("reviewed_backfill") and obj["quality"] != winner:
-                    raise ValueError(f"{pid} inconsistent original quality verdict")
-                if row.get("quality_only") and (obj["quality"] != winner or any(
-                        obj[k] is not None for k in ("preference", "speed", "cost"))):
-                    raise ValueError(f"{pid} inconsistent quality-only comparison")
+            if row.get("fresh_review") is not True or llm_history.LEGACY_FLAGS.intersection(row):
+                raise ValueError(f"{pid} not a fresh four-axis comparison")
+            llm_history.validate_primary(row, obj)
             row["judgments"] = obj
     if pairs:
         raise ValueError(f"Missing judgments for {len(pairs)} pairs including {next(iter(pairs))}")
@@ -1039,8 +1031,6 @@ def run_llm_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str, 
         llm_comment_budget=True,
     )
     observed["gaps"] = llm_history.release_gaps(LLM_META, records)
-    backfill = sum(bool(r.get("quality_only")) for r in records)
-    observed["sample_counts"]["quality_only"] = backfill
     fits = {}
     for i, key in enumerate(LLM_CRITERIA, 1):
         sub = llm_criterion(records, key)
@@ -1056,10 +1046,8 @@ def run_llm_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str, 
         if quality:
             fits[key]["gaps"] = llm_history.release_gaps(LLM_META, sub)
         answers = Counter(r["judgments"][key] for r in records)
-        unreviewed = 0 if quality else backfill
         fits[key]["sample_counts"].update({
-            "ties": answers["tie"], "mixed": answers["mixed"],
-            "unreported": answers[None] - unreviewed, "not_reviewed": unreviewed,
+            "ties": answers["tie"], "mixed": answers["mixed"], "unreported": answers[None],
         })
 
     dates = sorted(str(r["created_at"])[:10] for r in records)
@@ -1687,7 +1675,7 @@ def _lean_pair(r: dict[str, Any]) -> dict[str, Any]:
     }
     if "judgments" in r:
         result["judgments"] = r["judgments"]
-        if llm_history.expanded(r) or r.get("report_url"):
+        if r.get("notes"):
             result["note"] = r["notes"]
         if r.get("report_url"):
             result["report"] = r["report_url"]

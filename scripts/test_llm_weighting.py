@@ -52,9 +52,14 @@ class CommentBudget(unittest.TestCase):
                 evidence = root / "evidence" / "hn_raw.jsonl"
                 path.parent.mkdir(exist_ok=True, parents=True)
                 evidence.parent.mkdir(exist_ok=True, parents=True)
-                path.write_text("".join(json.dumps(row) + "\n" for row in rows))
-                evidence.write_text(json.dumps({"url": initial[0]["url"], "story_id": "1"}) + "\n")
-                return arena.load_hn_pairs(path, IDS)
+                stamp = "2026-03-01T00:00:00Z"
+                path.write_text("".join(json.dumps(dict(row, created_at=stamp, axis="quality",
+                    story_title="Test", quote="example", fresh_review=True)) + "\n" for row in rows))
+                evidence.write_text(json.dumps(dict(url=initial[0]["url"], story_id=1, parent_id=1,
+                    item_type="comment", objectID="101", text="example", story_title="Test",
+                    created_at=stamp, author="alice")) + "\n")
+                with patch.object(arena, "LLM_META", {k: {"launch": "2025-01-01"} for k in IDS}):
+                    return arena.load_hn_pairs(path, IDS)
 
             self.assertEqual(len(load("llm", initial)), 3)
             with self.assertRaisesRegex(ValueError, "more than two"):

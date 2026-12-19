@@ -21,6 +21,9 @@ from typing import Any
 
 import numpy as np
 from scipy.optimize import minimize
+from scipy.sparse.csgraph import connected_components
+
+import llm_history
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ELO_BASE = 1500.0
@@ -28,26 +31,10 @@ ELO_SCALE = 400.0 / math.log(10.0)
 T_REF_TS = datetime(2026, 12, 8, 23, 59, 59, tzinfo=timezone.utc).timestamp()
 PERSONAL_T_REF_TS = datetime(2026, 12, 11, 23, 59, 59, tzinfo=timezone.utc).timestamp()
 
-RELEASES = json.loads((REPO_ROOT / "llm" / "history" / "models.json").read_text(encoding="utf-8"))
-
-# The first 507 comparisons (b0c5dc5) had this coverage requirement.
-# A new comment on a later addition does not change the original cohort.
-ORIGINAL_LLM_ROSTER = frozenset({
-    "claude-fable-5.2", "claude-opus-5.5", "claude-sonnet-5.5",
-    "deepseek-v4.1-flash-1017", "gemini-4-carbon", "gemini-4-hydrogen",
-    "gemini-4-neon", "gpt-6-luna", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra",
-})
+RELEASES = llm_history.read_models(REPO_ROOT / "llm" / "history" / "models.json")
 
 ARENA_SPECS: dict[str, dict[str, Any]] = {
-    "llm": {
-        "entities": sorted(RELEASES, key=lambda mid: (RELEASES[mid]["launch"], mid)),
-        "launch_dates": {mid: m["launch"] for mid, m in RELEASES.items()},
-        "red_flags": {
-            "gemini-4-neon": [r"\bneon\.tech\b", r"\bpostgres\b"],
-            "gemini-4-carbon": [r"\bcarbon\s+footprint\b", r"\bcarbon\s+emissions?\b"],
-            "gpt-6.2-sol": [r"\bsolana\b"],
-        },
-    },
+    "llm": {"entities": list(RELEASES)},
     "harness": {
         "entities": [
             "claude-code", "codex", "antigravity", "pi", "opencode",
@@ -97,7 +84,7 @@ ARENA_SPECS: dict[str, dict[str, Any]] = {
 
 LLM_ECOSYSTEMS = ["anthropic", "openai", "google", "oss_other"]
 JUDGMENTS = ("quality", "speed", "cost", "preference")
-VALID_LLM_AXES = {"quality", "speed", "cost", "speed_and_cost"}
+WEIGHT_TOL = .00005001  # Published weight is rounded to four decimals.
 
 
 def norm_ws(s: str) -> str:
@@ -108,8 +95,10 @@ def norm_ws(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip().lower()
 
 
-def load_jsonl(path: Path) -> list[dict[str, Any]]:
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+def load_jsonl(path: Path, *, strict: bool = False) -> list[dict[str, Any]]:
+    hook = llm_history.unique_json_object if strict else None
+    return [json.loads(line, object_pairs_hook=hook)
+            for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def parse_ts(s: str) -> float:
@@ -178,7 +167,12 @@ def independent_win_matrix(arena, pairs, entities, hl):
         seen_up.add(ukey)
         comments[ukey[0]] += 1
         ak = (r.get("author") or "").strip().lower().lstrip("@")
-        author = ("anonymous", ukey[0]) if arena == "llm" and ak in anonymous else ("named", ak)
+        if arena == "llm" and r.get("fresh_review") is True:
+            # The official HN username was checked against the source. Do
+            # not treat a real account named e.g. 'anonymous' as new per URL.
+            author = ("hn-account", r["author"])
+        else:
+            author = ("anonymous", ukey[0]) if arena == "llm" and ak in anonymous else ("named", ak)
         grouped[author, m1, m2].append(r)
 
     t_ref = PERSONAL_T_REF_TS if arena == "personal" else T_REF_TS
@@ -203,57 +197,185 @@ def independent_win_matrix(arena, pairs, entities, hl):
 
 def scipy_difference(
     arena: str, pairs: list[dict[str, Any]], fit_blk: dict[str, Any], lam: float, hl: float | None,
-    entities: list[str] | None = None,
+    entities: list[str] | None = None, *, W: np.ndarray | None = None,
 ) -> float:
     if entities is None:
         entities = ARENA_SPECS[arena]["entities"]
-    W = independent_win_matrix(arena, pairs, entities, hl)
-    beta_indep = indep_bt_bfgs(W, lam=lam)
-    elo_indep = ELO_BASE + ELO_SCALE * beta_indep
-    max_diff = max(abs(float(elo_indep[i]) - float(fit_blk["elo_by_id"][e]))
-                   for i, e in enumerate(entities) if fit_blk["elo_by_id"][e] is not None)
-    return max_diff
+    reported = [(i, fit_blk["elo_by_id"][e]) for i, e in enumerate(entities) if fit_blk["elo_by_id"][e] is not None]
+    if not reported:
+        return 0.0  # No reported Elo to compare, not a fit-imputed score.
+    if W is None:
+        W = independent_win_matrix(arena, pairs, entities, hl)
+    elo_indep = ELO_BASE + ELO_SCALE * indep_bt_bfgs(W, lam=lam)
+    return max(abs(float(elo_indep[i]) - float(elo)) for i, elo in reported)
 
 
-def audit_llm_judgments(
-    pairs: list[dict[str, Any]], result: dict[str, Any], errors: list[str], report: dict[str, Any],
-) -> None:
-    raw = load_jsonl(REPO_ROOT / "llm" / "data" / "judgments.jsonl")
-    entries = {row["pair_id"]: row for row in raw}
-    if len(raw) != len(entries) or entries.keys() != {p["pair_id"] for p in pairs}:
-        errors.append("LLM judgment IDs must match the comparisons one-to-one")
+def finite_number(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def audit_llm_intervals(key: str, fit: dict[str, Any], active: set[str], errors: list[str]) -> None:
+    ranges = fit.get("difference_ranges", {})
+    if not isinstance(ranges, dict):
+        errors.append(f"[llm/{key}] invalid pair intervals")
+        return
+    for base, others in ranges.items():
+        if base not in active or not isinstance(others, dict):
+            errors.append(f"[llm/{key}] interval baseline {base!r} is invalid or unranked")
+            continue
+        for mid, bounds in others.items():
+            label = f"[llm/{key}] interval for {base} vs {mid}"
+            if (not fit["bootstrap_kept"] or mid == base or mid not in active
+                    or not isinstance(bounds, list) or len(bounds) != 2
+                    or not all(finite_number(v) for v in bounds) or bounds[0] > bounds[1]):
+                errors.append(f"{label} is invalid or unsupported")
+                continue
+            reverse = ranges.get(mid)
+            if not isinstance(reverse, dict) or reverse.get(base) != [-bounds[1], -bounds[0]]:
+                errors.append(f"{label} does not match its reverse")
+
+
+def audit_llm_fit(key, pairs, fit, lam, errors) -> float | None:
+    """Check a saved view independently, keeping unranked rows and their evidence."""
+    label = f"[llm/{key}]"
+    entities = ARENA_SPECS["llm"]["entities"]
+    rows = fit["leaderboard"]
+    by_id = {row["id"]: row for row in rows}
+    elo = fit["elo_by_id"]
+    beta = fit["beta_by_id"]
+    if len(rows) != len(by_id) or set(by_id) != set(entities) or elo.keys() != by_id.keys() or beta.keys() != by_id.keys():
+        errors.append(f"{label} incomplete or duplicate release entries")
+        return None
+    counts = fit["sample_counts"]
+    W = independent_win_matrix("llm", pairs, entities, None)
+    effective = counts.get("effective_weight")
+    expected_counts = {
+        "raw_quotes": len(pairs), "comments": len({r["url"] for r in pairs}),
+        "unique_authors": len({r["author"] for r in pairs}),
+        "net_votes": len({(r["author"], *sorted((r["model_a"], r["model_b"]))) for r in pairs}),
+    }
+    if (fit["lambda"] != lam or fit["half_life_days"] is not None
+            or any(counts.get(k) != v for k, v in expected_counts.items()) or not finite_number(effective)
+            or abs(float(W.sum()) - effective) > WEIGHT_TOL):
+        errors.append(f"{label} fit parameters, sample counts or independent effective weight differ")
+
+    total, kept = fit["bootstrap_B"], fit["bootstrap_kept"]
+    if type(total) is not int or type(kept) is not int or not 0 <= kept <= total:
+        errors.append(f"{label} invalid retained resample count")
+        return None
+    active = {r["id"] for r in rows if r["rank"] is not None}
+    if active:
+        _, components = connected_components(W, directed=False)
+        if len({c for mid, c in zip(entities, components) if mid in active}) > 1:
+            errors.append(f"{label} ranked releases span disconnected evidence components")
+    raw_counts = Counter()
+    authors = defaultdict(set)
+    for r in pairs:
+        for mid in (r["model_a"], r["model_b"]):
+            raw_counts[mid] += 1
+            authors[mid].add(r["author"])
+    wins, losses = W.sum(axis=1), W.sum(axis=0)
+    bands = {}
+    before = 0
+    ranked_scores = Counter(by_id[mid]["elo"] for mid in active if finite_number(by_id[mid]["elo"]))
+    for score in sorted(ranked_scores, reverse=True):
+        bands[score] = (before + 1, before + ranked_scores[score])
+        before += ranked_scores[score]
+    share = 0.0
+    valid_elo = True
+    for i, mid in enumerate(entities):
+        row = by_id[mid]
+        raw_n = raw_counts[mid]
+        if row["raw_n"] != raw_n or row["observed"] is not bool(raw_n) or row["authors_n"] != len(authors[mid]):
+            errors.append(f"{label}/{mid} direct support disagrees with evidence")
+        for field, expected in (("weighted_wins", wins[i]), ("weighted_losses", losses[i]),
+                                ("weighted_n", wins[i] + losses[i])):
+            if not finite_number(row[field]) or abs(row[field] - expected) > WEIGHT_TOL:
+                errors.append(f"{label}/{mid} {field} differs from independent weighting")
+        if elo[mid] != row["elo"] or beta[mid] != row["beta"]:
+            errors.append(f"{label}/{mid} leaderboard and score maps differ")
+        rank, low, high, p = (row[k] for k in ("rank", "rank_low", "rank_high", "prob_rank_1"))
+        if rank is None:
+            numeric = ("elo", "beta", "elo_ci_low", "elo_ci_high", "elo_se_fisher", "rank_low", "rank_high",
+                       "prob_rank_1", "rank_without_largest_thread", "thread_rank_low", "thread_rank_high")
+            if elo[mid] is not None or beta[mid] is not None or any(row.get(k) is not None for k in numeric):
+                errors.append(f"{label}/{mid} unranked with numerical results")
+        else:
+            if (type(rank) is not int or not 1 <= rank <= len(active) or not raw_n
+                    or not all(finite_number(v) for v in (row["elo"], row["beta"]))):
+                errors.append(f"{label}/{mid} invalid rank/score or score with no evidence")
+            else:
+                # Rounded equal Elo can conceal a very small difference. Do
+                # not impose a tie break beyond what stored precision allows.
+                rank_lo, rank_hi = bands[row["elo"]]
+                if not rank_lo <= rank <= rank_hi:
+                    errors.append(f"{label}/{mid} rank is inconsistent with saved Elo")
+            if kept:
+                if (type(low) is not int or type(high) is not int or not 1 <= low <= high <= len(active)
+                        or not finite_number(p) or not 0 <= p <= 1):
+                    errors.append(f"{label}/{mid} invalid rank interval or first-place share")
+                else:
+                    share += p
+            elif any(value is not None for value in (low, high, p, row.get("elo_ci_low"), row.get("elo_ci_high"))):
+                errors.append(f"{label}/{mid} reported bootstrap uncertainty without retained draws")
+        if raw_n and not (1 <= row["threads_n"] <= raw_n and 1 <= row["largest_thread_n"] <= raw_n):
+            errors.append(f"{label}/{mid} invalid discussion count")
+        if elo[mid] is not None and not finite_number(elo[mid]):
+            valid_elo = False
+            errors.append(f"{label}/{mid} nonfinite Elo")
+    if kept and (not active or abs(share - 1) > max(1e-5, len(active) * .5e-6 + 1e-10)):
+        errors.append(f"{label} retained draws have no valid first-place distribution")
+    audit_llm_intervals(key, fit, active, errors)
+
+    if not valid_elo:
+        return None
+    difference = scipy_difference("llm", pairs, fit, lam, None, W=W)
+    if difference > .05:
+        errors.append(f"{label} independent SciPy BT Elo diff={difference:.4f} > 0.05")
+    return difference
+
+
+def read_llm_judgments(pairs, raw, errors):
+    entries = {}
+    by_id = {row["pair_id"]: row for row in pairs}
+    n_errors = len(errors)
+    for label in raw:
+        pid = label.get("pair_id") if isinstance(label, dict) else None
+        if not isinstance(pid, str) or pid not in by_id or pid in entries:
+            errors.append(f"[llm] duplicate, missing or unknown judgment ID {pid!r}")
+            continue
+        judgments = {k: v for k, v in label.items() if k != "pair_id"}
+        entries[pid] = judgments
+        try:
+            llm_history.validate_primary(by_id[pid], judgments)
+        except ValueError as err:
+            errors.append(f"[llm] {err}")
+    if entries.keys() != by_id.keys():
+        errors.append("[llm] judgment IDs must match comparisons one-to-one")
+    return entries if len(errors) == n_errors else None
+
+
+def audit_llm_judgments(pairs, result, errors, report) -> None:
+    labels = read_llm_judgments(pairs, load_jsonl(REPO_ROOT / "llm" / "data" / "judgments.jsonl", strict=True), errors)
+    if labels is None:
         return
     audit = {}
-    historical = sum(bool(row.get("quality_only")) for row in pairs)
-    if result["observed"]["sample_counts"]["quality_only"] != historical:
-        errors.append("LLM quality-only count differs from the source")
     for key in JUDGMENTS:
         projected = []
         counts = Counter()
         for row in pairs:
-            label = entries[row["pair_id"]]
-            if set(label) != {"pair_id", *JUDGMENTS}:
-                errors.append(f"Wrong fields on {row['pair_id']}")
-                continue
-            answer = label[key]
-            if answer not in (None, "mixed", "tie", row["model_a"], row["model_b"]):
-                errors.append(f"Invalid {key} on {row['pair_id']}")
-                continue
+            answer = labels[row["pair_id"]][key]
             counts[answer] += 1
-            if answer is None or answer == "mixed":
-                continue
-            y = 0.5 if answer == "tie" else 0.0 if answer == row["model_b"] else 1.0
-            projected.append(dict(row, outcome=y))
+            if answer not in (None, "mixed"):
+                y = 0.5 if answer == "tie" else float(answer == row["model_a"])
+                projected.append(dict(row, outcome=y))
         fit = result["fits"][key]
-        unreviewed = 0 if key == "quality" else historical
-        expected = dict(raw_quotes=len(projected), ties=counts["tie"], mixed=counts["mixed"],
-                        unreported=counts[None] - unreviewed, not_reviewed=unreviewed)
-        if any(fit["sample_counts"][k] != v for k, v in expected.items()):
-            errors.append(f"LLM {key} answer counts disagree with judgments")
-        difference = scipy_difference("llm", projected, fit, .05 if key == "quality" else .08, None)
-        if difference > .05:
-            errors.append(f"LLM {key} SciPy Elo difference {difference:.6f}")
-        audit[key] = {**expected, "scipy_max_elo_diff": round(difference, 6)}
+        expected = dict(raw_quotes=len(projected), ties=counts["tie"], mixed=counts["mixed"], unreported=counts[None])
+        if (any(fit["sample_counts"].get(k) != v for k, v in expected.items())
+                or fit["sample_counts"].get("not_reviewed", 0) != 0):
+            errors.append(f"[llm/{key}] answer counts disagree with judgments")
+        difference = audit_llm_fit(key, projected, fit, .05 if key == "quality" else .08, errors)
+        audit[key] = {**expected, "scipy_max_elo_diff": round(difference, 6) if difference is not None else None}
     report["llm_judgments"] = audit
 
 
@@ -291,10 +413,12 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
     raw_path = REPO_ROOT / arena / "evidence" / "hn_raw.jsonl"
     res_path = REPO_ROOT / arena / "outputs" / "arena_results.json"
 
-    pairs = load_jsonl(pairs_path)
-    raw_recs = load_jsonl(raw_path)
+    pairs = load_jsonl(pairs_path, strict=arena == "llm")
+    raw_recs = load_jsonl(raw_path, strict=arena == "llm")
     raw_by_id = {str(r.get("objectID")): r for r in raw_recs if r.get("objectID") is not None}
     errors: list[str] = []
+    if arena == "llm" and (len(raw_by_id) != len(raw_recs) or any(not llm_history.hn_id(r.get("objectID")) for r in raw_recs)):
+        errors.append("[llm] missing, invalid or duplicate archived HN IDs")
     ent_counts = Counter()
     url_counts: Counter[str] = Counter()
     seen_pids = set()
@@ -303,6 +427,25 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
 
     for idx, r in enumerate(pairs):
         pid = r.get("pair_id", f"row_{idx}")
+        if arena == "llm":
+            oid = llm_history.comment_id(r.get("url"))
+            try:
+                llm_history.validate_fresh_row(r, raw_by_id.get(oid), RELEASES)
+            except ValueError as err:
+                prov_misses += 1
+                errors.append(f"[llm] {err}")
+                continue
+            if pid in seen_pids:
+                errors.append(f"[llm] duplicate pair_id {pid}")
+            seen_pids.add(pid)
+            pair = tuple(sorted((r["model_a"], r["model_b"])))
+            pair_key = (oid, *pair)
+            if pair_key in seen_llm_pairs:
+                errors.append(f"[llm] {pid} repeated unordered pair on {r['url']}")
+            seen_llm_pairs.add(pair_key)
+            ent_counts.update(pair)
+            url_counts[r["url"]] += 1
+            continue
         if pid in seen_pids:
             errors.append(f"[{arena}] duplicate pair_id {pid}")
         seen_pids.add(pid)
@@ -357,17 +500,7 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
                 if re.search(pat, q_low):
                     errors.append(f"[{arena}] {pid} disambiguation flag {e} /{pat}/")
 
-        if arena == "llm":
-            if not oid or not re.fullmatch(r"[1-9][0-9]*", oid) or r.get("url") != url_key:
-                errors.append(f"[llm] {pid} noncanonical HN URL {r.get('url')!r}")
-            if ma in ent_set and mb in ent_set:
-                key = (url_key, *sorted((ma, mb)))
-                if key in seen_llm_pairs:
-                    errors.append(f"[llm] {pid} repeated pair on {url_key}")
-                seen_llm_pairs.add(key)
-            if r.get("axis") is not None and r["axis"] not in VALID_LLM_AXES:
-                errors.append(f"[llm] {pid} invalid historical axis {r['axis']!r}")
-        elif arena == "harness":
+        if arena == "harness":
             if r.get("comparison_scope") not in ("same_model", "harness_ux", "bundled"):
                 errors.append(f"[harness] {pid} bad comparison_scope {r.get('comparison_scope')}")
             valid_llm = set(LLM_ECOSYSTEMS) | {"agnostic"}
@@ -385,24 +518,26 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
         top_over = dict(sorted(over_2_urls.items(), key=lambda kv: (-kv[1], kv[0]))[:10])
         errors.append(f"[{arena}] {len(over_2_urls)} HN comment URLs exceed max 2 pairs/URL: {top_over}")
 
-    # Keep the original coverage check. Additional releases with limited
-    # evidence are flagged individually in the combined ranking.
-    sparse = set()
-    if arena == "llm":
-        missing = ORIGINAL_LLM_ROSTER.difference(entities)
-        if missing:
-            errors.append(f"[llm] missing original contenders: {sorted(missing)}")
-        sparse = {e for e in entities if e not in ORIGINAL_LLM_ROSTER and 0 < ent_counts[e] < 15}
-        report["sparse_llm_releases"] = {e: ent_counts[e] for e in sorted(sparse)}
-    under_15 = [e for e in entities if ent_counts[e] < 15 and e not in sparse]
-    if under_15:
-        errors.append(f"[{arena}] contenders with <15 comparisons: { {e: ent_counts[e] for e in under_15} }")
+    if arena == "llm" and errors:
+        report["arenas"][arena] = {"pair_count": len(pairs), "provenance_misses": prov_misses, "errors": errors}
+        report["errors"].extend(errors)
+        return  # Never fit or load an invalid corpus into the explorer.
+    if arena != "llm":
+        under_15 = [e for e in entities if ent_counts[e] < 15]
+        if under_15:
+            errors.append(f"[{arena}] contenders with <15 comparisons: { {e: ent_counts[e] for e in under_15} }")
 
     # Independent SciPy BT check against saved JSON
     res_json = json.loads(res_path.read_text(encoding="utf-8"))
     if arena == "llm":
         fit_blk = res_json["observed"]
-        hl = None
+        dates = [datetime.fromtimestamp(parse_ts(r["created_at"]), timezone.utc).date().isoformat() for r in pairs]
+        if (res_json.get("entities") != entities or res_json.get("meta") != RELEASES
+                or res_json.get("window") != ([min(dates), max(dates)] if dates else [])):
+            errors.append("[llm] saved release metadata or observed window differs from the rebuild")
+        if fit_blk["sample_counts"].get("quality_only", 0) != 0:
+            errors.append("[llm] saved results include legacy quality-only rows")
+        max_diff = audit_llm_fit("all", pairs, fit_blk, .02, errors)
         audit_llm_judgments(pairs, res_json, errors, report)
     elif arena == "harness":
         fit_blk = res_json["fits"]["raw_bundled"]["180"]
@@ -423,7 +558,9 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
         fit_blk = res_json["fits"]["all_inf"]
         hl = None
 
-    if not fit_blk["diagnostics"]["strongly_connected"]:
+    # Strong connectivity concerns the finite *unpenalized* estimate. For
+    # LLM ridge fits it is diagnostic only, not a publish/eligibility gate.
+    if arena != "llm" and not fit_blk["diagnostics"]["strongly_connected"]:
         errors.append(f"[{arena}] directed win graph is NOT strongly connected!")
 
     with res_path.with_name("arena_leaderboard.csv").open(encoding="utf-8") as fh:
@@ -431,30 +568,41 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
     # The harness export is ordered by the adjusted model. Its independent
     # Bradley–Terry check below uses the unadjusted data.
     exported_fit = adj180 if arena == "harness" else fit_blk
-    if exported_fit["bootstrap_B"] == 2000:
+    if arena != "llm" and exported_fit["bootstrap_B"] == 2000:
         audit_report_rows(arena, exported_fit, errors)
     if len(exported) != len(exported_fit["leaderboard"]):
         errors.append(f"[{arena}] CSV row count differs from JSON")
+    if arena == "llm":
+        by_view = {key: {r["id"]: r for r in res_json["fits"][key]["leaderboard"]} for key in JUDGMENTS}
     for row, entry in zip(exported, exported_fit["leaderboard"]):
-        for key in ("label", "rank", "rank_low", "rank_high", "prob_rank_1", "threads_n",
-                    "largest_thread_id", "largest_thread_n", "rank_without_largest_thread"):
-            if row.get(key) != str(entry[key] if entry[key] is not None else ""):
+        fields = {key: entry[key] for key in ("label", "rank", "rank_low", "rank_high", "prob_rank_1", "threads_n",
+                                             "largest_thread_id", "largest_thread_n", "rank_without_largest_thread")}
+        if arena == "llm":
+            mid = entry["id"]
+            fields.update(model_id=mid, observed_elo=entry["elo"], raw_quotes_n=entry["raw_n"])
+            for key in JUDGMENTS:
+                if mid in by_view[key]:
+                    fields[f"{key}_elo"] = by_view[key][mid]["elo"]
+                    fields[f"{key}_n"] = by_view[key][mid]["raw_n"]
+        for key, value in fields.items():
+            if row.get(key) != str(value if value is not None else ""):
                 errors.append(f"[{arena}] CSV differs from JSON for {entry['id']} {key}")
 
-    max_diff = scipy_difference(arena, pairs, fit_blk, .02, hl)
-    if max_diff > 0.05:
-        errors.append(f"[{arena}] independent SciPy BT Elo diff={max_diff:.4f} > 0.05")
+    if arena != "llm":
+        max_diff = scipy_difference(arena, pairs, fit_blk, .02, hl)
+        if max_diff > 0.05:
+            errors.append(f"[{arena}] independent SciPy BT Elo diff={max_diff:.4f} > 0.05")
 
     report["arenas"][arena] = {
         "pair_count": len(pairs),
         "unique_urls": len(url_counts),
         "max_pairs_per_url": max(url_counts.values(), default=0),
         "unique_authors": fit_blk["sample_counts"]["unique_authors"],
-        "min_contender_n": min(ent_counts[e] for e in entities),
+        "min_contender_n": min((ent_counts[e] for e in entities), default=0),
         "contender_counts": {e: ent_counts[e] for e in entities},
         "provenance_misses": prov_misses,
         "strongly_connected": fit_blk["diagnostics"]["strongly_connected"],
-        "scipy_max_elo_diff": round(max_diff, 6),
+        "scipy_max_elo_diff": round(max_diff, 6) if max_diff is not None else None,
         "errors": errors,
     }
     if errors:
@@ -501,7 +649,7 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
         saved[name] = json.loads((folder / "outputs" / "arena_results.json").read_text(encoding="utf-8"))
     llm = records["llm"]
     ba.attach_judgments(llm, REPO_ROOT / "llm" / "data" / "judgments.jsonl")
-    last_ts = max(r["created_ts"] for r in llm)
+    last_ts = max((r["created_ts"] for r in llm), default=0.0)
     for r in llm:
         r["age_days"] = round((last_ts - r["created_ts"]) / 86400, 4)
     data = ba.explorer_data(*(part for name in ARENA_SPECS for part in (saved[name], records[name])))
@@ -528,24 +676,12 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
         if (sum(b["possible"] for b in view["gaps"]) != math.comb(len(RELEASES), 2)
                 or sum(b["comparisons"] for b in view["gaps"]) != len(rows)):
             report["errors"].append(f"Release gaps do not partition the model pairs and comparisons in {key}")
-        ranges = view["difference_ranges"]
-        for base in RELEASES:
-            for mid in RELEASES.keys() - {base}:
-                lo, hi = ranges[base][mid]
-                if lo > hi or [-hi, -lo] != ranges[mid][base]:
-                    report["errors"].append(f"Inconsistent {key} interval for {base} vs {mid}")
-    for name in ARENA_SPECS:
+    # The exact saved LLM views were audited independently before rendering.
+    for name in (name for name in ARENA_SPECS if name != "llm"):
         arena = data[name]
         for key, view in arena["views"].items():
             rows = view["leaderboard"]
             active = [r for r in rows if r["rank"] is not None]
-            if name == "llm":
-                expected = set(RELEASES)
-                if key not in ("all", "quality"):
-                    support = ba.supported_field(ba.llm_criterion(llm, key), arena["entities"])
-                    expected = {e for e, keep in zip(arena["entities"], support) if keep}
-                if {r["id"] for r in active} != expected:
-                    report["errors"].append(f"{name}/{key} incorrect set of ranked releases")
             if not (0 < view["bootstrap_kept"] <= view["bootstrap_B"]):
                 report["errors"].append(f"{name}/{key} has no comparable resamples")
             if abs(sum(r["prob_rank_1"] or 0 for r in active) - 1) > 1e-5:
@@ -591,8 +727,8 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
             )
             if name == "llm":
                 weight = arena["views"][key]["sample_counts"]["effective_weight"]
-                if (abs(float(W.sum()) - weight) > .00005001
-                        or abs(checked["llm_weights"][key] - weight) > .00005001):
+                if (abs(float(W.sum()) - weight) > WEIGHT_TOL
+                        or abs(checked["llm_weights"][key] - weight) > WEIGHT_TOL):
                     report["errors"].append(f"{name}/{key} effective weight differs from the saved result")
             ref[f"{name}/{key}"] = ba.fit_bt_newton(W, lam=lam)["beta"]
     W, _, _ = ba.build_win_matrix(records["personal"], ba.PERSONAL_MODELS, 90.0)
@@ -668,7 +804,8 @@ def main() -> int:
     report: dict[str, Any] = {"arenas": {}, "errors": []}
     for arena in ("llm", "harness", "personal", "lang"):
         audit_arena(arena, report)
-    audit_html_and_js_parity(report)
+    if not report["arenas"]["llm"]["errors"]:
+        audit_html_and_js_parity(report)
     audit_hygiene(report)
     report["overall_passed"] = (len(report["errors"]) == 0)
     print(json.dumps(report, indent=2))

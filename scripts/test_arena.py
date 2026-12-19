@@ -7,6 +7,7 @@ import json
 import tempfile
 import unittest
 from datetime import date, timedelta
+from unittest.mock import patch
 from pathlib import Path
 
 import numpy as np
@@ -18,7 +19,7 @@ import check_predictions
 def record(pid, a="a", b="b", author="alice", story="1", winner="a"):
     pair = sorted((a, b))
     return dict(
-        pair_id=pid, model_a=a, model_b=b, sorted_pair=pair,
+        pair_id=pid, model_a=a, model_b=b, sorted_pair=pair, fresh_review=True, axis="quality",
         outcome=float(winner == a), canonical_outcome=float(winner == pair[0]),
         age_days=0, url=f"https://news.ycombinator.com/item?id={pid}",
         story_id=story, author_cluster_id=author, dedup_group_id=f"{author}:{pair}",
@@ -52,7 +53,8 @@ class Judgments(unittest.TestCase):
                 self.attach([record("1")], labels)
 
     def test_orientation_missing_ties_and_independent_caps(self):
-        rows = [record("1", "b", "a"), record("2")]
+        rows = [dict(record("1", "b", "a", winner="b"), axis="preference"),
+                dict(record("2"), outcome=.5, canonical_outcome=.5)]
         self.attach(rows, [
             answers("2", quality="tie", speed="mixed", preference=None),
             answers("1"),
@@ -66,33 +68,31 @@ class Judgments(unittest.TestCase):
             self.assertEqual(subset["sample_counts"]["net_votes"], 1)
             self.assertEqual(subset["h2h"]["a"]["b"]["emp"], 0.)
         self.assertEqual(arena.llm_criterion(rows, "speed"), [])
-        self.assertEqual(fit(rows)["h2h"]["a"]["b"]["emp"], 1.)
+        self.assertEqual(fit(rows)["h2h"]["a"]["b"]["emp"], .25)
 
-    def test_quality_only_rows_retain_one_primary_vote(self):
-        row = dict(record("1"), quality_only=True)
-        quality = answers("1", cost=None, preference=None)
-        for label in (answers("1"), dict(quality, quality="b"), dict(quality, quality=None)):
-            with self.assertRaises(ValueError):
-                self.attach([row], [label])
-        self.attach([row], [quality])
-        self.assertEqual(arena.llm_criterion([row], "quality")[0]["outcome"], row["outcome"])
-        for key in ("preference", "speed", "cost"):
-            self.assertEqual(arena.llm_criterion([row], key), [])
+    def test_never_carry_legacy_votes_into_the_rebuild(self):
+        label = answers("1", cost=None, preference=None)
+        for flag in ("quality_only", "reviewed_family", "reviewed_backfill"):
+            with self.subTest(flag=flag), self.assertRaises(ValueError):
+                self.attach([dict(record("1"), **{flag: True})], [label])
+        with self.assertRaises(ValueError):
+            self.attach([dict(record("1"), fresh_review=False)], [label])
+        self.attach([record("1")], [label])
 
-    def test_family_review_allows_multiple_questions_but_one_primary_result(self):
-        for flag in ("reviewed_family", "reviewed_backfill"):
-            row = dict(record("1"), **{flag: True})
-            with self.assertRaises(ValueError):
-                self.attach([row], [answers("1", quality="b")])
-            self.attach([row], [answers("1")])
-            self.assertEqual(arena.llm_criterion([row], "preference")[0]["outcome"], 0.)
-        row = dict(record("2"), reviewed_family=True)
-        self.attach([row], [answers("2", quality=None, speed="a")])
-        self.assertEqual(arena.llm_criterion([row], "quality"), [])
-        self.assertEqual(arena.llm_criterion([row], "speed")[0]["outcome"], 1.)
+    def test_explicit_choice_is_primary_without_overwriting_quality(self):
+        row = dict(record("1", winner="b"), axis="preference")
+        self.attach([row], [answers("1")])
+        self.assertEqual(arena.llm_criterion([row], "quality")[0]["outcome"], 1.)
+        self.assertEqual(arena.llm_criterion([row], "preference")[0]["outcome"], 0.)
+        with self.assertRaises(ValueError):
+            self.attach([record("1")], [answers("1")])
 
     def test_scenario_depends_only_on_the_assumed_proxy(self):
-        models = ["gemini-4-neon", "gemini-4-carbon"]
+        models = ["model-a", "model-b"]
+        self.enterContext(patch.object(arena, "LLM_META", {
+            models[0]: dict(output_usd_per_1k_equivalent=.01, seconds_per_1k_equivalent=10.),
+            models[1]: dict(output_usd_per_1k_equivalent=.05, seconds_per_1k_equivalent=3.),
+        }))
         fixture = {"elo_by_id": dict.fromkeys(models, 1500)}
         result = arena.llm_scenarios(fixture)
         for key, metric in (("price", "output_usd_per_1k_equivalent"), ("wait", "seconds_per_1k_equivalent")):

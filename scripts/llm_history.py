@@ -1,22 +1,79 @@
-"""Describe the release dates and score gaps of a single LLM ranking."""
+"""LLM release metadata, fresh HN evidence rules and release-gap summaries."""
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime, timezone
 from html.parser import HTMLParser
 from itertools import combinations
 import json
 from pathlib import Path
 import re
+from urllib.parse import urlsplit
 
 import numpy as np
 
 
+HN_START = datetime(2025, 1, 1, tzinfo=timezone.utc)
+HN_STOP = datetime(2026, 12, 19, 18, tzinfo=timezone.utc)
+PRIMARY_AXES = ("preference", "quality", "speed", "cost")
+LEGACY_FLAGS = {"quality_only", "reviewed_backfill", "reviewed_family"}
+HN_ITEM_URL = re.compile(r"https://news\.ycombinator\.com/item\?id=([1-9][0-9]*)")
+_NOT_VISIBLE = {"[deleted]", "[dead]", "[flagged]", "[delayed]", "[removed]"}
+
+
+def hn_id(value):
+    """Return the canonical spelling of a positive HN item ID, if valid."""
+    if type(value) in (int, str) and re.fullmatch(r"[1-9][0-9]*", str(value)):
+        return str(value)
+    return None
+
+
+def comment_id(url):
+    match = HN_ITEM_URL.fullmatch(url) if isinstance(url, str) else None
+    return match[1] if match else None
+
+
+def _https_host(url):
+    if not isinstance(url, str) or re.search(r"[\s\\\x00-\x1f\x7f]", url):
+        return None
+    try:
+        parsed = urlsplit(url)
+        if parsed.port not in (None, 443):
+            return None
+        host = parsed.hostname
+    except ValueError:
+        return None
+    if (parsed.scheme != "https" or parsed.username is not None or not host
+            or not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", host)):
+        return None
+    return host
+
+
+def unique_json_object(fields):
+    result = {}
+    for key, value in fields:
+        if key in result:
+            raise ValueError(f"Duplicate JSON field {key!r}")
+        result[key] = value
+    return result
+
+
 def read_models(path: Path) -> dict:
-    models = json.loads(path.read_text(encoding="utf-8"))
+    """Validate release metadata syntax; first-party ownership is reviewed at intake."""
+    models = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_json_object)
+    if not isinstance(models, dict):
+        raise ValueError("Release metadata must be an object indexed by model ID")
     for mid, m in models.items():
-        if (not re.fullmatch(r"[a-z0-9][a-z0-9.-]*", mid) or not m["label"].strip()
-                or not str(m["launch_thread"]).isdigit() or not m["announcement"].startswith("https://")):
-            raise ValueError(f"Invalid model or release source for {mid}")
-        date.fromisoformat(m["launch"])
+        if (not re.fullmatch(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", mid) or mid in ("tie", "mixed")
+                or not isinstance(m, dict) or not isinstance(m.get("label"), str) or not m["label"].strip()):
+            raise ValueError(f"Invalid model ID or label for {mid!r}")
+        if ("launch_thread" not in m or (m["launch_thread"] is not None and not hn_id(m["launch_thread"]))
+                or _https_host(m.get("announcement")) in (None, "news.ycombinator.com")):
+            raise ValueError(f"Invalid release source for {mid}")
+        try:
+            launch = m.get("launch")
+            if not isinstance(launch, str) or date.fromisoformat(launch).isoformat() != launch:
+                raise ValueError
+        except ValueError:
+            raise ValueError(f"Invalid release date for {mid}: {launch!r}") from None
     return dict(sorted(models.items(), key=lambda item: (item[1]["launch"], item[0])))
 
 
@@ -42,24 +99,90 @@ def report_in_source(url, item):
     return url in links.urls
 
 
-def expanded(row):
-    return any(row.get(key) for key in ("quality_only", "reviewed_backfill", "reviewed_family"))
+def _source_time(value):
+    if not isinstance(value, str) or not re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?"
+        r"(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])",
+        value,
+    ):
+        raise ValueError("expected a timezone-aware ISO timestamp")
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
 
 
-def validate_backfill(row, item, models):
-    """Check dates, sources and literal excerpts for expanded release coverage."""
+def validate_fresh_row(row, item, models):
+    """Validate a scored row against the exact archived public HN comment."""
+    pid = row.get("pair_id")
+
+    def reject(reason):
+        raise ValueError(f"{pid!r}: {reason}")
+
+    if not isinstance(pid, str) or not pid or pid != pid.strip():
+        reject("invalid pair_id")
+    if row.get("fresh_review") is not True or LEGACY_FLAGS.intersection(row):
+        reject("LLM row must be freshly reviewed without legacy flags")
+    if row.get("platform") != "hn" or row.get("axis") not in PRIMARY_AXES:
+        reject("invalid platform or primary axis")
+    a, b = row.get("model_a"), row.get("model_b")
+    if not isinstance(a, str) or not isinstance(b, str) or a == b or a not in models or b not in models:
+        reject("invalid release pair")
+    outcome = row.get("outcome")
+    if type(outcome) not in (int, float) or outcome not in (0, .5, 1):
+        reject("invalid outcome")
+
+    url = row.get("url")
+    oid = comment_id(url)
+    if not oid or not item or item.get("url") != url or hn_id(item.get("objectID")) != oid:
+        reject("missing exact HN item or noncanonical HN URL")
+    author = row.get("author")
+    parent, story = hn_id(item.get("parent_id")), hn_id(item.get("story_id"))
+    if (item.get("item_type") != "comment" or any(item.get(k) for k in ("dead", "deleted", "flagged"))
+            or not isinstance(author, str) or not author or re.search(r"\s", author) or author != item.get("author")
+            or not parent or not story or oid in (parent, story)):
+        reject("not a public comment with matching full author and archived parent/thread")
+    if any(k in row and hn_id(row[k]) != expected for k, expected in (("parent_id", parent), ("story_id", story))):
+        reject("row parent/thread differs from archived comment")
+    title = row.get("story_title")
+    if not isinstance(title, str) or not title.strip() or title != item.get("story_title"):
+        reject("story title differs from archived comment")
+
+    try:
+        stamp = _source_time(row.get("created_at"))
+        source_stamp = _source_time(item.get("created_at"))
+    except (ValueError, OverflowError):
+        reject("invalid timestamp on row or archived comment")
+    if stamp != source_stamp or ("created_at_i" in item and (
+            type(item["created_at_i"]) is not int or item["created_at_i"] != stamp.timestamp())):
+        reject("timestamp differs from archived comment")
+    if not HN_START <= stamp < HN_STOP:
+        reject("comment outside the 2025–26 review window")
+    if stamp.date().isoformat() < max(models[a]["launch"], models[b]["launch"]):
+        reject("comment before model availability")
+
+    quote, body = row.get("quote"), item.get("text")
+    literal = " ".join(quote.split()) if isinstance(quote, str) else ""
+    if (not literal or len(quote) > 500 or not isinstance(body, str) or body.strip().casefold() in _NOT_VISIBLE
+            or literal not in " ".join(body.split())):
+        reject("literal quote not found in archived comment after normalizing whitespace")
+    report_url = row.get("report_url")
+    if report_url is not None and (not _https_host(report_url) or not report_in_source(report_url, item)):
+        reject("report is not linked in the archived comment or story")
+
+
+def validate_primary(row, judgments):
+    """Require all four answers and verify the first decisive/tied axis and outcome."""
+    pid = row["pair_id"]
+    if set(judgments) != set(PRIMARY_AXES):
+        raise ValueError(f"{pid!r}: expected exactly four explicit judgments")
     a, b = row["model_a"], row["model_b"]
-    day = date.fromisoformat(row["created_at"][:10])
-    floor = max("2025-01-01", models[a]["launch"], models[b]["launch"])
-    if (not row["author"] or not row["story_title"] or day.isoformat() < floor
-            or not row["notes"].strip() or row["author"] != item["author"]
-            or row["created_at"] != item["created_at"] or row["story_title"] != item["story_title"]):
-        raise ValueError(f"Missing or inconsistent historical source on {row['pair_id']}")
-    text = " ".join(item["text"].split())
-    for bit in row["quote"].split(" ... "):
-        if not bit.strip() or bit not in text:
-            raise ValueError(f"Unmatched historical excerpt on {row['pair_id']}")
-        text = text.split(bit, 1)[1]
+    if any(answer not in (None, "mixed", "tie", a, b) for answer in judgments.values()):
+        raise ValueError(f"{pid!r}: invalid judgment verdict")
+    axis = next((axis for axis in PRIMARY_AXES if judgments[axis] not in (None, "mixed")), None)
+    if axis is None:
+        raise ValueError(f"{pid!r}: no primary vote; keep mixed/absent-only judgments outside the scored pairs")
+    answer = judgments[axis]
+    outcome = .5 if answer == "tie" else float(answer == a)
+    if row.get("axis") != axis or row.get("outcome") != outcome:
+        raise ValueError(f"{pid!r}: primary axis/outcome must be {axis}/{outcome:g}")
 
 
 def release_gaps(meta, rows):
@@ -94,12 +217,12 @@ def difference_ranges(entities, draws, scale):
     """Use the two scores from each *same* author draw, preserving their covariance."""
     if not len(draws):
         return {}
-    intervals = {}
-    for j, base in enumerate(entities):
-        diff = scale * (draws - draws[:, [j]])
+    intervals = {mid: {} for mid in entities}
+    for j, base in enumerate(entities[:-1]):
+        diff = scale * (draws[:, j + 1:] - draws[:, [j]])
         lo, hi = np.percentile(diff, [2.5, 97.5], axis=0)
-        intervals[base] = {
-            mid: [round(float(lo[i])), round(float(hi[i]))]
-            for i, mid in enumerate(entities) if i != j
-        }
+        for i, mid in enumerate(entities[j + 1:]):
+            low, high = round(float(lo[i])), round(float(hi[i]))
+            intervals[base][mid] = [low, high]
+            intervals[mid][base] = [-high, -low]
     return intervals

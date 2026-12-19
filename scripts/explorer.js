@@ -317,11 +317,11 @@ function renderRanking() {
   let scopeNote = choices[state.key][1];
   if (state.arena === "llm") {
     if (state.key === "all") {
-      scopeNote = `All uses one primary verdict per comparison. We reviewed ${(stats.raw_quotes - stats.quality_only).toLocaleString("en-US")} for all four criteria and ${stats.quality_only} for quality only.`;
+      scopeNote = "We reviewed all four criteria for every pair. All uses explicit choice first, then quality, speed and cost, skipping mixed or missing answers.";
     } else if (state.key === "quality") {
       scopeNote += ` We leave out ${stats.unreported} comparisons without a quality judgment and ${stats.mixed} with mixed results.`;
     } else {
-      scopeNote += ` We reviewed ${stats.not_reviewed} other comparisons for quality only. Models without Elo can still have direct comparisons in this view.`;
+      scopeNote += " Models without Elo can still have direct comparisons in this view.";
     }
     let leader = first;
     if (state.family) {
