@@ -24,12 +24,15 @@ import json
 import math
 import re
 from collections import Counter, defaultdict
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.linalg import solve
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.special import expit, log_expit
 
 import decision
@@ -270,16 +273,39 @@ def weighted_pair_groups(
             yield rows, ws, max(ws)
 
 
+class _LLMAuthorWins(Mapping[str, np.ndarray]):
+    """One contribution per author and observed pair; dense lookup for legacy callers only."""
+
+    def __init__(self, size: int):
+        self.size = size
+        self.edges: dict[str, list[tuple[int, int, float, float]]] = defaultdict(list)
+
+    def __getitem__(self, author: str) -> np.ndarray:
+        if author not in self.edges:
+            raise KeyError(author)
+        W = np.zeros((self.size, self.size))
+        for i, j, wins, losses in self.edges[author]:
+            W[i, j] += wins
+            W[j, i] += losses
+        return W
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self.edges)
+
+    def __len__(self) -> int:
+        return len(self.edges)
+
+
 def build_win_matrix(
     records: list[dict[str, Any]],
     entities: list[str],
     half_life_days: float | None = None,
     *, llm_comment_budget: bool = False,
-) -> tuple[np.ndarray, dict[str, np.ndarray], dict[str, Any]]:
+) -> tuple[np.ndarray, Mapping[str, np.ndarray], dict[str, Any]]:
     M = len(entities)
     idx_map = {e: i for i, e in enumerate(entities)}
     W = np.zeros((M, M), dtype=np.float64)
-    cluster_W: dict[str, np.ndarray] = {}
+    cluster_W = _LLMAuthorWins(M) if llm_comment_budget else {}
     raw_counts = np.zeros((M, M, 3), dtype=np.int64)
     group_counts = np.zeros((M, M), dtype=np.int64)
     model_raw_n = np.zeros(M, dtype=np.int64)
@@ -298,10 +324,13 @@ def build_win_matrix(
         W[i, j] += w_ij
         W[j, i] += w_ji
 
-        if cid not in cluster_W:
-            cluster_W[cid] = np.zeros((M, M), dtype=np.float64)
-        cluster_W[cid][i, j] += w_ij
-        cluster_W[cid][j, i] += w_ji
+        if isinstance(cluster_W, _LLMAuthorWins):
+            cluster_W.edges[cid].append((i, j, w_ij, w_ji))
+        else:
+            if cid not in cluster_W:
+                cluster_W[cid] = np.zeros((M, M), dtype=np.float64)
+            cluster_W[cid][i, j] += w_ij
+            cluster_W[cid][j, i] += w_ji
 
         group_counts[i, j] += 1
         group_counts[j, i] += 1
@@ -479,7 +508,7 @@ def fit_bt_fast(W: np.ndarray, lam: float) -> np.ndarray:
 
 
 def supported_field(records: list[dict[str, Any]], entities: list[str]) -> np.ndarray:
-    """Select a comparable field for the three sparse LLM questions.
+    """Select a comparable field in a sparse LLM view.
 
     Repeatedly remove models with fewer than two authors within the group.
     Rank the largest remaining component, resolving equal sizes by roster
@@ -562,10 +591,10 @@ def position_summary(
 
 
 def author_draws(
-    clusters: dict[str, np.ndarray], B: int, rng: np.random.Generator,
+    clusters: Mapping[str, np.ndarray], B: int, rng: np.random.Generator,
     field: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Draw whole authors and return their multiplicities and win matrices."""
+    """Draw whole authors for legacy small fits; return dense win matrices."""
     stack = np.stack([clusters[key] for key in sorted(clusters)])
     n, m, _ = stack.shape
     counts = rng.multinomial(n, np.full(n, 1.0 / n), size=B)
@@ -576,43 +605,208 @@ def author_draws(
     return counts[keep], matrices[keep]
 
 
-def thread_sensitivity(
-    records: list[dict[str, Any]], entities: list[str],
-    refit: Callable[[list[dict[str, Any]]], tuple[np.ndarray, np.ndarray]],
-    field: np.ndarray | None = None,
+def _fit_bt_edges(
+    i: np.ndarray, j: np.ndarray, wins: np.ndarray, losses: np.ndarray,
+    lam: float, initial: np.ndarray,
+) -> np.ndarray:
+    """Evaluate only observed matchups, with one dense SPD Newton system per step."""
+    beta = initial.copy()
+    n = len(beta)
+    total = wins + losses
+    active = total > 0
+    i, j, wins, losses, total = i[active], j[active], wins[active], losses[active], total[active]
+
+    def loss(candidate: np.ndarray) -> float:
+        diff = candidate[i] - candidate[j]
+        return float(wins @ np.logaddexp(0., -diff) + losses @ np.logaddexp(0., diff)
+                     + 0.5 * lam * (candidate @ candidate))
+
+    H = np.zeros((n, n))
+    for _ in range(35):
+        p = expit(beta[i] - beta[j])
+        residual = wins - total * p
+        grad = np.bincount(i, residual, n) - np.bincount(j, residual, n) - lam * beta
+        if np.max(np.abs(grad)) < 1e-11:
+            break
+        v = total * p * (1.0 - p)
+        H[i, j] = H[j, i] = -v
+        np.fill_diagonal(H, np.bincount(i, v, n) + np.bincount(j, v, n) + lam)
+        step = solve(H, grad, assume_a="pos", check_finite=False)
+        ms = float(np.max(np.abs(step)))
+        if ms > 4.0:
+            step *= 4.0 / ms
+            ms = 4.0
+        # A warm start can be far from the new optimum after dropping a story.
+        # Backtrack on large steps; small ones change each edge logit by at
+        # most one, where the logistic curvature bounds ensure descent.
+        if ms > 0.5:
+            old_loss = loss(beta)
+            while ms > 0.5 and loss(beta + step) > old_loss - 1e-4 * (grad @ step):
+                step *= 0.5
+                ms *= 0.5
+        beta += step
+    return beta - np.mean(beta)
+
+
+class _LLMResamples:
+    """Bootstrap sparse author-pair contributions; update only changed groups for deletions."""
+
+    def __init__(
+        self, clusters: _LLMAuthorWins, W: np.ndarray, field: np.ndarray,
+        lam: float, beta: np.ndarray,
+    ):
+        self.W = W
+        self.lam = lam
+        self.beta = beta
+        m = len(field)
+        self.n_authors = len(clusters)
+        author, keys, wins, losses = zip(*(
+            (a, m * i + j, win, loss)
+            for a, cid in enumerate(sorted(clusters))
+            for i, j, win, loss in clusters.edges[cid]
+        ))
+        self.author = np.asarray(author)
+        flat, self.edge = np.unique(keys, return_inverse=True)
+        self.i, self.j = np.divmod(flat, m)
+        self.wins, self.losses = np.asarray(wins), np.asarray(losses)
+        self.n_edges = len(flat)
+        self.group_counts = np.bincount(self.edge, minlength=self.n_edges)
+        # The fitted network retains all evidence. Comparability is tested on
+        # the induced ranked field, without needing any excluded model as a bridge.
+        remap = np.cumsum(field) - 1
+        self.in_field = field[self.i] & field[self.j]
+        self.field_i = remap[self.i[self.in_field]]
+        self.field_j = remap[self.j[self.in_field]]
+        self.field_n = int(field.sum())
+
+    def fit_if_connected(self, wins: np.ndarray, losses: np.ndarray) -> np.ndarray | None:
+        keep = (wins[self.in_field] + losses[self.in_field]) > 0
+        if np.count_nonzero(keep) < self.field_n - 1:
+            return None
+        graph = csr_matrix((np.ones(np.count_nonzero(keep), dtype=bool),
+                            (self.field_i[keep], self.field_j[keep])),
+                           shape=(self.field_n, self.field_n))
+        if connected_components(graph, directed=False, return_labels=False) != 1:
+            return None
+        # Keep the historical dense kernel for small fields. At larger sizes
+        # warm-start and evaluate probabilities only on compared pairs.
+        if len(self.beta) <= 80:
+            W = np.zeros_like(self.W)
+            W[self.i, self.j] = wins
+            W[self.j, self.i] = losses
+            return fit_bt_fast(W, self.lam)
+        return _fit_bt_edges(self.i, self.j, wins, losses, self.lam, self.beta)
+
+    def bootstrap(self, B: int, rng: np.random.Generator) -> Iterator[np.ndarray]:
+        p = np.full(self.n_authors, 1.0 / self.n_authors)
+        for _ in range(B):
+            multiplicity = rng.multinomial(self.n_authors, p)[self.author]
+            wins = np.bincount(self.edge, multiplicity * self.wins, self.n_edges)
+            losses = np.bincount(self.edge, multiplicity * self.losses, self.n_edges)
+            beta = self.fit_if_connected(wins, losses)
+            if beta is not None:
+                yield beta
+
+    def thread_refitter(
+        self, records: list[dict[str, Any]], entities: list[str],
+    ) -> Callable[[str], np.ndarray | None]:
+        idx = {e: i for i, e in enumerate(entities)}
+        edge = {ij: k for k, ij in enumerate(zip(self.i, self.j))}
+        deltas = defaultdict(list)
+        for rows, shares, cap in weighted_pair_groups(records, llm_comment_budget=True):
+            a, b = rows[0]["sorted_pair"]
+            k = edge[idx[a], idx[b]]
+            weight = sum(shares)
+            winning_weight = sum(w * r["canonical_outcome"] for w, r in zip(shares, rows))
+            mean = winning_weight / weight
+            old_w, old_l = cap * mean, cap * (1 - mean)
+            by_story = defaultdict(list)
+            for r, w in zip(rows, shares):
+                by_story[r["story_id"]].append((w, w * r["canonical_outcome"]))
+            # All rows of a comment leave together, so the surviving URLs keep
+            # their per-view shares. Only groups touched by this story recap.
+            for story, removed in by_story.items():
+                gone = len(removed) == len(rows)
+                if gone:
+                    new_w = new_l = 0.0
+                else:
+                    keep = weight - sum(w for w, _ in removed)
+                    y = np.clip((winning_weight - sum(v for _, v in removed)) / keep, 0., 1.)
+                    new_w, new_l = min(1., keep) * y, min(1., keep) * (1 - y)
+                deltas[story].append((k, new_w - old_w, new_l - old_l, gone))
+
+        base_w, base_l = self.W[self.i, self.j], self.W[self.j, self.i]
+
+        def refit(story: str) -> np.ndarray | None:
+            k, dw, dl, gone = zip(*deltas[story])
+            k = np.asarray(k)
+            wins, losses = base_w.copy(), base_l.copy()
+            np.add.at(wins, k, dw)
+            np.add.at(losses, k, dl)
+            # Disappearing pairs must be exact zeros, not roundoff bridges.
+            removed = np.bincount(k, gone, self.n_edges) == self.group_counts
+            wins[removed] = losses[removed] = 0.0
+            return self.fit_if_connected(np.maximum(wins, 0, out=wins), np.maximum(losses, 0, out=losses))
+
+        return refit
+
+
+def _thread_rank_summary(
+    records: list[dict[str, Any]], entities: list[str], field: np.ndarray | None,
+    refit_story: Callable[[str, np.ndarray], np.ndarray | None],
 ) -> tuple[int, list[dict[str, Any]]]:
-    """Drop each story once, reapplying the author cap to surviving rows."""
     counts: dict[str, Counter[str]] = {e: Counter() for e in entities}
     for r in records:
         for e in r["sorted_pair"]:
             counts[e][r["story_id"]] += 1
     if field is None:
         field = np.array([bool(counts[e]) for e in entities])
-    results = {}
+    largest = [min(c, key=lambda key: (-c[key], key), default=None) for c in counts.values()]
+    at_largest = defaultdict(list)
+    indices = np.flatnonzero(field)
+    for pos, i in enumerate(indices):
+        at_largest[largest[i]].append((pos, i))
+    low = np.full(len(indices), len(indices) + 1)
+    high = np.zeros(len(indices), dtype=int)
+    without = [None] * len(entities)
+    n_fits = 0
     for story in sorted({r["story_id"] for r in records}):
+        beta = refit_story(story, field)
+        if beta is None:
+            continue
+        n_fits += 1
+        scores = beta[indices]
+        # Rank 1 plus the number of scores strictly above the tie tolerance.
+        ranks = len(indices) + 1 - np.searchsorted(np.sort(scores), scores + 1e-10, side="right")
+        low = np.minimum(low, ranks)
+        high = np.maximum(high, ranks)
+        for pos, i in at_largest.get(story, ()):
+            without[i] = int(ranks[pos])
+    ranges = {i: (int(lo), int(hi)) for i, lo, hi in zip(indices, low, high)} if n_fits else {}
+    summary = [
+        {"threads_n": len(c), "largest_thread_id": story, "largest_thread_n": c[story],
+         "rank_without_largest_thread": without[i],
+         "thread_rank_low": ranges.get(i, (None, None))[0],
+         "thread_rank_high": ranges.get(i, (None, None))[1]}
+        for i, (c, story) in enumerate(zip(counts.values(), largest))
+    ]
+    return n_fits, summary
+
+
+def thread_sensitivity(
+    records: list[dict[str, Any]], entities: list[str],
+    refit: Callable[[list[dict[str, Any]]], tuple[np.ndarray, np.ndarray]],
+    field: np.ndarray | None = None,
+) -> tuple[int, list[dict[str, Any]]]:
+    """Drop each story once for the legacy arenas."""
+    def refit_story(story: str, field: np.ndarray) -> np.ndarray | None:
         retained = [r for r in records if r["story_id"] != story]
         if not retained:
-            continue
+            return None
         W, beta = refit(retained)
-        if connected_draws(W[None, :, :], field)[0]:
-            # Tied scores share a place.
-            results[story] = {
-                e: 1 + int(np.sum(beta[field] > beta[i] + 1e-10))
-                for i, e in enumerate(entities) if field[i]
-            }
-    summary = []
-    for e, by_story in counts.items():
-        largest = min(by_story, key=lambda key: (-by_story[key], key), default=None)
-        ranks = [trial[e] for trial in results.values() if e in trial]
-        summary.append({
-            "threads_n": len(by_story),
-            "largest_thread_id": largest,
-            "largest_thread_n": by_story[largest] if largest else 0,
-            "rank_without_largest_thread": results.get(largest, {}).get(e),
-            "thread_rank_low": min(ranks, default=None),
-            "thread_rank_high": max(ranks, default=None),
-        })
-    return len(results), summary
+        return beta if connected_draws(W[None, :, :], field)[0] else None
+
+    return _thread_rank_summary(records, entities, field, refit_story)
 
 
 def serialize_bt_fit(
@@ -642,24 +836,39 @@ def serialize_bt_fit(
     observed = stats["model_raw_n"] > 0
     if field is None:
         field = observed
+        if llm_comment_budget and not connected_draws(W[None, :, :], observed)[0]:
+            # All / Quality retain their full observed field whenever it is
+            # comparable (including one-way links). Select a core only when
+            # needed, never in response to the bootstrap results.
+            field = supported_field(records, entities)
     connected = bool(connected_draws(W[None, :, :], field)[0])
     order = sorted(range(M), key=lambda i: (not field[i], -float(beta[i]), i))
     rng = np.random.default_rng(seed)
-    # Batch large runs to avoid storing tens of thousands of win matrices.
     sampled = []
-    if connected:
-        for start in range(0, B, BOOTSTRAP_B):
-            n = min(BOOTSTRAP_B, B - start)
-            draws = author_draws(cluster_W, n, rng, field)[1]
-            sampled.extend(fit_bt_fast(m, lam) for m in draws)
+    if isinstance(cluster_W, _LLMAuthorWins):
+        resamples = _LLMResamples(cluster_W, W, field, lam, beta) if connected else None
+        if resamples is not None:
+            sampled.extend(resamples.bootstrap(B, rng))
+        refit_story = resamples.thread_refitter(records, entities) if resamples is not None else None
+        # Deleting evidence cannot connect a disconnected fixed field.
+        thread_fits, sensitivity = _thread_rank_summary(
+            records, entities, field, lambda s, _: refit_story(s) if refit_story else None,
+        )
+    else:
+        # The other arenas retain their batched dense fits and refits.
+        if connected:
+            for start in range(0, B, BOOTSTRAP_B):
+                n = min(BOOTSTRAP_B, B - start)
+                draws = author_draws(cluster_W, n, rng, field)[1]
+                sampled.extend(fit_bt_fast(m, lam) for m in draws)
+
+        def refit(retained: list[dict[str, Any]]) -> tuple[np.ndarray, np.ndarray]:
+            matrix, _, _ = matrix_for(retained)
+            return matrix, fit_bt_fast(matrix, lam)
+
+        thread_fits, sensitivity = thread_sensitivity(records, entities, refit, field)
     samples = np.array(sampled)
     positions = position_summary(samples, field, rng)
-
-    def refit(retained: list[dict[str, Any]]) -> tuple[np.ndarray, np.ndarray]:
-        matrix, _, _ = matrix_for(retained)
-        return matrix, fit_bt_fast(matrix, lam)
-
-    thread_fits, sensitivity = thread_sensitivity(records, entities, refit, field)
 
     leaderboard = []
     for i in order:
@@ -697,14 +906,18 @@ def serialize_bt_fit(
             wt = wij + wji
             rc = stats["raw_counts"][i, j]
             emp = (wij / wt) if wt > 1e-12 else None
-            bt_p = float(expit(beta[i] - beta[j]))
             h2h[ei][ej] = {
                 "w": int(rc[0]), "t": int(rc[1]), "l": int(rc[2]),
                 "n": int(rc[0] + rc[1] + rc[2]),
                 "emp": round(emp, 4) if emp is not None else None,
-                "bt": round(bt_p, 4) if connected and field[i] and field[j] else None,
+                "bt": round(float(expit(beta[i] - beta[j])), 4) if connected and field[i] and field[j] else None,
             }
 
+    intervals = {}
+    if pair_intervals and len(samples):
+        intervals = llm_history.difference_ranges(
+            [e for e, ranked in zip(entities, field) if ranked], samples[:, field], ELO_SCALE,
+        )
     return {
         "lambda": lam,
         "half_life_days": half_life_days,
@@ -733,8 +946,7 @@ def serialize_bt_fit(
         "elo_by_id": {r["id"]: r["elo"] for r in leaderboard},
         "leaderboard": leaderboard,
         "h2h": h2h,
-        **({"difference_ranges": llm_history.difference_ranges(entities, samples, ELO_SCALE)}
-           if pair_intervals else {}),
+        **({"difference_ranges": intervals} if pair_intervals else {}),
     }
 
 
