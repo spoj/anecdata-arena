@@ -559,6 +559,7 @@ function selectPair(first = "", second = "") {
 }
 
 function renderArena() {
+  el("audit-note").hidden = state.arena !== "llm";
   const data = group();
   for (const tab of document.querySelectorAll("[data-arena]")) {
     if (tab.dataset.arena === state.arena) tab.setAttribute("aria-current", "page");
