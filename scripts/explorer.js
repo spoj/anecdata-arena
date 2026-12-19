@@ -259,7 +259,7 @@ function rankingRows(fit) {
 function methodText(fit) {
   const stats = fit.sample_counts;
   const specific = {
-    llm: "All uses one primary verdict per distinct pair. Each view shares one unit of starting weight equally across the eligible pairs in a comment. Mixed or missing answers sit out the corresponding filter. Selecting a family shows its releases in date order with their ranks against the full field.",
+    llm: "All uses one primary verdict per distinct pair. Each view shares one unit of starting weight equally across the eligible pairs in a comment. Mixed or missing answers sit out the corresponding filter. Every eligible comparison enters the fit. We rank the largest connected group where each model has comparisons from at least five authors within the group. Selecting a family shows its releases in date order with their ranks against the full field.",
     harness: "Recent comparisons count more. A vote loses half its weight every 180 days. The adjusted view estimates a separate effect for the model family in bundled comparisons. Same model and Interface use distinct sets of comments.",
     personal: "All includes both managed and self-hosted agents. Each narrower view uses only comparisons tagged for that topic.",
     lang: "All includes general preferences. Each narrower view uses only comparisons tagged for that topic.",

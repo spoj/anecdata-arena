@@ -47,6 +47,7 @@ SUBSET_LAMBDA = 0.08
 QUALITY_LAMBDA = 0.05
 MODEL_HALO_LAMBDA = 0.25
 BOOTSTRAP_B = 2000
+LLM_MIN_AUTHORS = 5  # independent authors within the ranked component, per view
 BOOTSTRAP_SEED = 20261208
 
 # Reference date for exponential time decay (2026-12-08 end of UTC day for original 3 arenas; 2026-12-11 for Personal Agents)
@@ -509,10 +510,12 @@ def fit_bt_fast(W: np.ndarray, lam: float) -> np.ndarray:
     return beta
 
 
-def supported_field(records: list[dict[str, Any]], entities: list[str]) -> np.ndarray:
-    """Select a comparable field in a sparse LLM view.
+def supported_field(
+    records: list[dict[str, Any]], entities: list[str], *, min_authors: int = 2,
+) -> np.ndarray:
+    """Select a comparable field without excluding evidence from the fit.
 
-    Repeatedly remove models with fewer than two authors within the group.
+    Repeatedly remove models below the distinct-author minimum within the group.
     Rank the largest remaining component, resolving equal sizes by roster
     order. Ignore the verdicts when choosing the field and fix it across draws.
     """
@@ -527,7 +530,7 @@ def supported_field(records: list[dict[str, Any]], entities: list[str]) -> np.nd
                 authors[b].add(r["author_cluster_id"])
                 neighbors[a].add(b)
                 neighbors[b].add(a)
-        eligible = {e for e in active if len(authors[e]) >= 2}
+        eligible = {e for e in active if len(authors[e]) >= min_authors}
         if eligible == active:
             break
         active = eligible
@@ -1028,6 +1031,7 @@ def run_llm_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str, 
     # from different criteria. Each projected view shares its own comment budget.
     observed = serialize_bt_fit(
         records, LLM_MODELS, LLM_META, B=B, check_unpenalized=True, pair_intervals=True,
+        field=supported_field(records, LLM_MODELS, min_authors=LLM_MIN_AUTHORS),
         llm_comment_budget=True,
     )
     observed["gaps"] = llm_history.release_gaps(LLM_META, records)
@@ -1035,13 +1039,12 @@ def run_llm_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str, 
     for i, key in enumerate(LLM_CRITERIA, 1):
         sub = llm_criterion(records, key)
         quality = key == "quality"
-        # Sparse questions lose many draws to disconnection. Generate more
-        # draws for those intervals without changing the connectivity rule.
         fits[key] = serialize_bt_fit(
-            sub, LLM_MODELS, LLM_META, B=B if quality else 10 * B,
+            sub, LLM_MODELS, LLM_META, B=B,
             seed=BOOTSTRAP_SEED if quality else BOOTSTRAP_SEED + i,
             lam=QUALITY_LAMBDA if quality else SUBSET_LAMBDA, pair_intervals=quality,
-            field=None if quality else supported_field(sub, LLM_MODELS), llm_comment_budget=True,
+            field=supported_field(sub, LLM_MODELS, min_authors=LLM_MIN_AUTHORS),
+            llm_comment_budget=True,
         )
         if quality:
             fits[key]["gaps"] = llm_history.release_gaps(LLM_META, sub)
@@ -1054,6 +1057,7 @@ def run_llm_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str, 
     return {
         "arena": "llm",
         "title": "LLMs",
+        "rank_min_authors": LLM_MIN_AUTHORS,
         "window": [dates[0], dates[-1]],
         "entities": LLM_MODELS,
         "meta": LLM_META,
@@ -1522,7 +1526,10 @@ STABILITY_FIELDS = (
 def write_llm_outputs(llm_res: dict[str, Any]) -> None:
     folder = REPO_ROOT / "llm" / "outputs"
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "arena_results.json").write_text(json.dumps(llm_res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    # Pair probabilities grow quadratically with the release catalogue.
+    with (folder / "arena_results.json").open("w", encoding="utf-8") as f:
+        json.dump(llm_res, f, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+        f.write("\n")
     with (folder / "arena_leaderboard.csv").open("w", encoding="utf-8", newline="") as fh:
         cols = [
             "rank", "model_id", "label", "vendor", "release_date", "observed_elo", "elo_ci_low", "elo_ci_high",

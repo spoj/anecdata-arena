@@ -70,6 +70,22 @@ class CommentBudget(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "noncanonical HN URL"):
                 load("llm", [dict(initial[0], url=initial[0]["url"] + "&foo=bar")])
 
+    def test_five_independent_authors_inside_the_ranked_group(self):
+        rows = []
+        for j in range(5):
+            rows += comment(str(100 + j), "1", ("a", "b", "a", "a"), author=f"u{j}")
+        for j in range(4):
+            rows += comment(str(200 + j), "2", ("a", "c", "c", "c"), author=f"u{j}")
+        # A fifth opinion about c vanishes when the sole-author leaf d is peeled.
+        rows += comment("300", "3", ("c", "d", "d", "d"), author="u4")
+        rows += comment("301", "4", ("a", "c", "a", "a"), author="u0")
+        mask = arena.supported_field(rows, IDS, min_authors=arena.LLM_MIN_AUTHORS)
+        self.assertEqual(list(mask), [True, True, False, False])
+        fit = arena.serialize_bt_fit(rows, IDS, META, B=10, field=mask, llm_comment_budget=True)
+        self.assertEqual(fit["h2h"]["a"]["c"]["n"], 5)
+        self.assertIsNone(fit["elo_by_id"]["c"])
+        self.assertEqual(fit["sample_counts"]["comments"], len(rows))
+
     def test_split_cap_ties_and_independent_solver(self):
         W, clusters, stats = arena.build_win_matrix(self.rows, IDS, llm_comment_budget=True)
         expected = [[0, 1.25, 2/3, 0], [.75, 0, 0, .25], [1/6, 0, 0, 0], [1/3, .25, 0, 0]]

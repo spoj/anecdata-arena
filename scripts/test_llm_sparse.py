@@ -23,8 +23,8 @@ class ComparableField(unittest.TestCase):
                 for e in ids}
         rows = []
         for left, right, authors, quality in [
-            ("a", "b", "xy", "a"), ("b", "c", "xy", "b"), ("c", "d", "x", "c"),
-            ("e", "f", "xy", "e"), ("a", "g", "xy", None),  # g has only cost judgments
+            ("a", "b", "vwxyz", "a"), ("b", "c", "vwxyz", "b"), ("c", "d", "x", "c"),
+            ("e", "f", "vwxyz", "e"), ("a", "g", "vwxyz", None),  # g has only cost judgments
         ]:
             for author in authors:
                 k = str(len(rows) + 1)
@@ -40,7 +40,7 @@ class ComparableField(unittest.TestCase):
             self.assertTrue(view["diagnostics"]["connected"])
             self.assertFalse(view["diagnostics"]["strongly_connected"])
             self.assertEqual({k for k, v in view["elo_by_id"].items() if v is not None}, ranked)
-            self.assertEqual(view["h2h"]["e"]["f"]["n"], 2)
+            self.assertEqual(view["h2h"]["e"]["f"]["n"], 5)
             self.assertEqual(view["h2h"]["c"]["d"]["emp"], 1)
             self.assertIsNone(view["h2h"]["c"]["d"]["bt"])
             for row in view["leaderboard"]:
@@ -56,9 +56,9 @@ class ComparableField(unittest.TestCase):
                 for other, (lo, hi) in opponents.items():
                     self.assertEqual(ranges[other][base], [-hi, -lo])
         quality = result["fits"]["quality"]
-        self.assertEqual(quality["sample_counts"]["effective_weight"], 7)
-        self.assertEqual(result["observed"]["sample_counts"]["effective_weight"], 9)
-        self.assertEqual(result["observed"]["h2h"]["a"]["g"]["n"], 2)
+        self.assertEqual(quality["sample_counts"]["effective_weight"], 16)
+        self.assertEqual(result["observed"]["sample_counts"]["effective_weight"], 21)
+        self.assertEqual(result["observed"]["h2h"]["a"]["g"]["n"], 5)
         self.assertEqual(quality["h2h"]["a"]["g"]["n"], 0)
         self.assertIsNotNone(result["fits"]["cost"]["elo_by_id"]["g"])
         self.assertEqual(set(result["scenarios"]["scores"]["price"]), set("abc"))
