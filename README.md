@@ -29,7 +29,7 @@ The [decision model explorer](https://spoj.github.io/anecdata-arena/decision/) s
 
 ## How it works
 
-A comment contributes at most two distinct pairs. In the four ranked categories, repeated judgments from the same author about the same pair are averaged into one vote per view. A tie gives half to each side. The LLM **All** ranking counts each comparison once. Its [filters](llm/data/README.md) use separate judgments for quality, choice, speed and cost. We reviewed 1,203 comparisons for all four questions and 426 for quality only.
+An LLM comment can contribute any number of distinct pairs. In each view, its eligible pairs split one unit of starting weight equally. If an author's weights for a pair sum to more than one, we scale them down proportionally to one. **All** uses one primary verdict per pair; its [filters](llm/data/README.md) use separate quality, choice, speed and cost judgments. In the other arenas a comment can contribute at most two distinct pairs, and repeat judgments from one author are combined per matchup and view. Ties split their weight equally.
 
 Bradley–Terry estimates relative strength from direct and shared opponents. The fit uses a small ridge penalty and displays scores on an Elo scale centered at 1,500. Scores are relative to their own view. The harness default also adjusts for bundled model family and gives more weight to recent comparisons.
 
@@ -37,7 +37,7 @@ For each resample, we draw authors with replacement and keep their comparisons t
 
 ## Does it predict other comments?
 
-We withheld one discussion at a time, removed its authors’ other comments from training and predicted the decisive comparisons. We compared Bradley–Terry with a simple win rate, adding one win and one loss per contender to smooth the baseline.
+For the December 19 snapshot, we withheld one discussion at a time, removed its authors’ other comments from training and predicted the decisive comparisons. We compared Bradley–Terry with a simple win rate, adding one win and one loss per contender to smooth the baseline.
 
 | Selected comparisons | Bradley–Terry | Simple win rate |
 | --- | ---: | ---: |
@@ -46,7 +46,7 @@ We withheld one discussion at a time, removed its authors’ other comments from
 | Personal agents | 70.5% | 62.7% |
 | Languages | 61.5% | 61.9% |
 
-Each author and pair split one unit of test weight across their rows. Tied predictions receive half credit. Harness training uses a 180-day half-life here. Withholding each LLM matchup in turn also predicted the majority winner for **221 of 344** pairs with a decisive majority. These checks measure agreement with other selected comments. The advantage over win rate varies by arena.
+The figures above use the snapshot's equal test weighting within each author and pair. Current LLM prediction checks use the comment shares and author-pair cap for both fitting and scoring. Tied predictions receive half credit. Harness training uses a 180-day half-life here. Withholding each LLM matchup in turn also predicted the majority winner for **221 of 344** pairs with a decisive majority. These checks measure agreement with other selected comments. The advantage over win rate varies by arena.
 
 ## Reproduce
 

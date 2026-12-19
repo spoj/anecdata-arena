@@ -28,11 +28,19 @@ def reachable(W, a, b):
     return b in seen
 
 
-def by_thread(rows, entities, lam, half_life=None):
+def by_thread(rows, entities, lam, half_life=None, *, llm_comment_budget=False):
     tests = defaultdict(list)
     for row in rows:
         tests[row["story_id"]].append(row)
-    repeats = Counter(row["dedup_group_id"] for row in rows)
+    if llm_comment_budget:
+        # Score the union of held-out rows with the full view's capped weights.
+        # Ties and inaccessible matchups do not donate their shares to others.
+        test_weights = {}
+        for group, shares, total in arena.weighted_pair_groups(rows, llm_comment_budget=True):
+            scale = total / sum(shares)
+            test_weights.update((r["pair_id"], w * scale) for r, w in zip(group, shares))
+    else:
+        repeats = Counter(row["dedup_group_id"] for row in rows)
     index = {e: i for i, e in enumerate(entities)}
     hit = np.zeros(2)
     weight = 0.0
@@ -40,7 +48,7 @@ def by_thread(rows, entities, lam, half_life=None):
     for story, held in tests.items():
         excluded = {r["author_cluster_id"] for r in held}
         train = [r for r in rows if r["story_id"] != story and r["author_cluster_id"] not in excluded]
-        W, _, _ = arena.build_win_matrix(train, entities, half_life)
+        W, _, _ = arena.build_win_matrix(train, entities, half_life, llm_comment_budget=llm_comment_budget)
         scores = arena.fit_bt_fast(W, lam)
         # One win and one loss of smoothing for the simple baseline.
         baseline = (1 + W.sum(axis=1)) / (2 + W.sum(axis=1) + W.sum(axis=0))
@@ -52,7 +60,7 @@ def by_thread(rows, entities, lam, half_life=None):
                 skipped += 1
                 continue
             decisive += 1
-            w = 1 / repeats[r["dedup_group_id"]]
+            w = test_weights[r["pair_id"]] if llm_comment_budget else 1 / repeats[r["dedup_group_id"]]
             weight += w
             for k, predictions in enumerate((scores, baseline)):
                 diff = predictions[i] - predictions[j]
@@ -67,19 +75,19 @@ def by_thread(rows, entities, lam, half_life=None):
 
 
 def by_pair(rows, entities):
-    """Predict which model wins a direct majority from all other matchups."""
-    groups = defaultdict(list)
-    for r in rows:
-        groups[tuple(r["sorted_pair"])].append(r)
+    """Predict the LLM view's weighted majority from all other matchups."""
+    direct, _, _ = arena.build_win_matrix(rows, entities, llm_comment_budget=True)
+    groups = dict.fromkeys(tuple(r["sorted_pair"]) for r in rows)
     hits = decisive = disconnected = 0
-    for pair, held in groups.items():
+    for pair in groups:
         i, j = map(entities.index, pair)
         train = [r for r in rows if tuple(r["sorted_pair"]) != pair]
-        W, _, _ = arena.build_win_matrix(train, entities)
+        # Reallocate training shares without the withheld matchup. The target
+        # is the direct margin under the original full-view weights.
+        W, _, _ = arena.build_win_matrix(train, entities, llm_comment_budget=True)
         if not reachable(W, i, j):
             disconnected += 1
             continue
-        direct, _, _ = arena.build_win_matrix(held, entities)
         margin = direct[i, j] - direct[j, i]
         if abs(margin) <= 1e-10:
             continue
@@ -98,13 +106,18 @@ def evaluate():
     ):
         folder = arena.REPO_ROOT / name / "data"
         rows = arena.load_hn_pairs(folder / "pairs_hn.jsonl", entities)
-        results[name] = by_thread(rows, entities, arena.PRIMARY_LAMBDA, 180 if name == "harness" else None)
+        results[name] = by_thread(
+            rows, entities, arena.PRIMARY_LAMBDA, 180 if name == "harness" else None,
+            llm_comment_budget=name == "llm",
+        )
         if name == "llm":
             results["llm_unseen_pair"] = by_pair(rows, entities)
             arena.attach_judgments(rows, folder / "judgments.jsonl")
             for key in arena.LLM_CRITERIA:
                 lam = arena.QUALITY_LAMBDA if key == "quality" else arena.SUBSET_LAMBDA
-                results[f"llm_{key}"] = by_thread(arena.llm_criterion(rows, key), entities, lam)
+                results[f"llm_{key}"] = by_thread(
+                    arena.llm_criterion(rows, key), entities, lam, llm_comment_budget=True,
+                )
     return results
 
 

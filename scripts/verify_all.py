@@ -161,42 +161,57 @@ def indep_bt_bfgs(W: np.ndarray, lam: float) -> np.ndarray:
     return res.x - np.mean(res.x)
 
 
-def scipy_difference(
-    arena: str, pairs: list[dict[str, Any]], fit_blk: dict[str, Any], lam: float, hl: float | None,
-    entities: list[str] | None = None,
-) -> float:
+def independent_win_matrix(arena, pairs, entities, hl):
     """Reconstruct the win matrix from raw rows without the production functions."""
-    if entities is None:
-        entities = ARENA_SPECS[arena]["entities"]
     M = len(entities)
     idx_map = {e: i for i, e in enumerate(entities)}
-    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    grouped = defaultdict(list)
     seen_up = set()
+    comments = Counter()
+    anonymous = {"", "[deleted]", "deleted", "[removed]", "removed", "anonymous", "anon",
+                 "unknown", "none", "null", "n/a"}
     for r in pairs:
         m1, m2 = sorted((r["model_a"], r["model_b"]))
         ukey = (r["url"].strip(), m1, m2)
         if ukey in seen_up:
             continue
         seen_up.add(ukey)
-        ak = r["author"].strip().lower().lstrip("@")
-        grouped[f"hn:{ak}:{m1}__vs__{m2}"].append(r)
+        comments[ukey[0]] += 1
+        ak = (r.get("author") or "").strip().lower().lstrip("@")
+        author = ("anonymous", ukey[0]) if arena == "llm" and ak in anonymous else ("named", ak)
+        grouped[author, m1, m2].append(r)
 
     t_ref = PERSONAL_T_REF_TS if arena == "personal" else T_REF_TS
     W = np.zeros((M, M), dtype=np.float64)
     for rows in grouped.values():
         m1, m2 = sorted((rows[0]["model_a"], rows[0]["model_b"]))
         i, j = idx_map[m1], idx_map[m2]
-        ws = [1.0 if hl is None else 2.0 ** (-max(0.0, (t_ref - parse_ts(r["created_at"])) / 86400.0) / hl) for r in rows]
         ys = [float(r["outcome"]) if r["model_a"] == m1 else (1.0 - float(r["outcome"])) for r in rows]
-        gw = max(ws)
-        ybar = sum(w * y for w, y in zip(ws, ys)) / sum(ws)
-        W[i, j] += gw * ybar
-        W[j, i] += gw * (1.0 - ybar)
+        if arena == "llm":
+            shares = [1.0 / comments[r["url"].strip()] for r in rows]
+            scale = max(1.0, sum(shares))
+            W[i, j] += sum(w * y for w, y in zip(shares, ys)) / scale
+            W[j, i] += sum(w * (1.0 - y) for w, y in zip(shares, ys)) / scale
+        else:
+            ws = [1.0 if hl is None else 2.0 ** (-max(0.0, (t_ref - parse_ts(r["created_at"])) / 86400.0) / hl) for r in rows]
+            gw = max(ws)
+            ybar = sum(w * y for w, y in zip(ws, ys)) / sum(ws)
+            W[i, j] += gw * ybar
+            W[j, i] += gw * (1.0 - ybar)
+    return W
 
+
+def scipy_difference(
+    arena: str, pairs: list[dict[str, Any]], fit_blk: dict[str, Any], lam: float, hl: float | None,
+    entities: list[str] | None = None,
+) -> float:
+    if entities is None:
+        entities = ARENA_SPECS[arena]["entities"]
+    W = independent_win_matrix(arena, pairs, entities, hl)
     beta_indep = indep_bt_bfgs(W, lam=lam)
     elo_indep = ELO_BASE + ELO_SCALE * beta_indep
-    max_diff = max(abs(float(elo_indep[i]) - float(fit_blk["elo_by_id"][entities[i]])) for i in range(M)
-                   if fit_blk["elo_by_id"][entities[i]] is not None)
+    max_diff = max(abs(float(elo_indep[i]) - float(fit_blk["elo_by_id"][e]))
+                   for i, e in enumerate(entities) if fit_blk["elo_by_id"][e] is not None)
     return max_diff
 
 
@@ -283,6 +298,7 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
     ent_counts = Counter()
     url_counts: Counter[str] = Counter()
     seen_pids = set()
+    seen_llm_pairs = set()
     prov_misses = 0
 
     for idx, r in enumerate(pairs):
@@ -342,6 +358,13 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
                     errors.append(f"[{arena}] {pid} disambiguation flag {e} /{pat}/")
 
         if arena == "llm":
+            if not oid or not re.fullmatch(r"[1-9][0-9]*", oid) or r.get("url") != url_key:
+                errors.append(f"[llm] {pid} noncanonical HN URL {r.get('url')!r}")
+            if ma in ent_set and mb in ent_set:
+                key = (url_key, *sorted((ma, mb)))
+                if key in seen_llm_pairs:
+                    errors.append(f"[llm] {pid} repeated pair on {url_key}")
+                seen_llm_pairs.add(key)
             if r.get("axis") is not None and r["axis"] not in VALID_LLM_AXES:
                 errors.append(f"[llm] {pid} invalid historical axis {r['axis']!r}")
         elif arena == "harness":
@@ -358,7 +381,7 @@ def audit_arena(arena: str, report: dict[str, Any]) -> None:
                 errors.append(f"[lang] {pid} bad criterion {r.get('criterion')}")
 
     over_2_urls = {u: c for u, c in url_counts.items() if c > 2}
-    if over_2_urls:
+    if arena != "llm" and over_2_urls:
         top_over = dict(sorted(over_2_urls.items(), key=lambda kv: (-kv[1], kv[0]))[:10])
         errors.append(f"[{arena}] {len(over_2_urls)} HN comment URLs exceed max 2 pairs/URL: {top_over}")
 
@@ -562,7 +585,15 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
                     field = "comparison_scope" if name == "harness" else "criterion"
                     rows = [r for r in rows if r[field] == key]
             lam = ba.PRIMARY_LAMBDA if key == "all" else ba.QUALITY_LAMBDA if key == "quality" else ba.SUBSET_LAMBDA
-            W, _, _ = ba.build_win_matrix(rows, arena["entities"], 180.0 if name == "harness" else None)
+            W, _, _ = ba.build_win_matrix(
+                rows, arena["entities"], 180.0 if name == "harness" else None,
+                llm_comment_budget=name == "llm",
+            )
+            if name == "llm":
+                weight = arena["views"][key]["sample_counts"]["effective_weight"]
+                if (abs(float(W.sum()) - weight) > .00005001
+                        or abs(checked["llm_weights"][key] - weight) > .00005001):
+                    report["errors"].append(f"{name}/{key} effective weight differs from the saved result")
             ref[f"{name}/{key}"] = ba.fit_bt_newton(W, lam=lam)["beta"]
     W, _, _ = ba.build_win_matrix(records["personal"], ba.PERSONAL_MODELS, 90.0)
     ref["personal/all_90"] = ba.fit_bt_newton(W)["beta"]

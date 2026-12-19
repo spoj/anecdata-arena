@@ -1,6 +1,6 @@
 # Reading and labeling LLM comparisons
 
-[pairs_hn.jsonl](pairs_hn.jsonl) preserves the original comparison, quote, URL and primary verdict used by **All**. A comment can compare up to two different pairs. Its original `axis` describes the reason the editor picked for that verdict. It no longer determines which other views include the comparison.
+[pairs_hn.jsonl](pairs_hn.jsonl) preserves the original comparison, quote, URL and primary verdict used by **All**. A comment can compare any number of distinct pairs. Keep one row per unordered pair per HN comment. Its original `axis` describes the reason the editor picked for that verdict. It no longer determines which other views include the comparison.
 
 [judgments.jsonl](judgments.jsonl) has one row per `pair_id`. Read the [archived comment](../evidence/hn_raw.jsonl) at the same URL, including the surrounding discussion when needed to identify the models. The excerpt may cover only part of the comment. Answer each question separately for this pair.
 
@@ -13,9 +13,9 @@
 
 Enter the **winning model ID**, `"tie"` for explicit parity, `"mixed"` for conflicting judgments or different winners by task, and `null` for no clear comparison. Leave guesses, third-party benchmark summaries and inferences from another pair blank. Keep all four keys even when all answers are null. Do not infer missing judgments from the original verdict or from model prices.
 
-For example, [HN 50787676](https://news.ycombinator.com/item?id=50787676) credits Fable on quality and Opus on cost and choice. It contributes once to each of those views and zero times to speed. **All** still gets just one comparison. Each view independently caps a given author's influence at one vote per pair. A tie awards half a win to each side. Mixed and missing answers sit out that view.
+For example, [HN 50787676](https://news.ycombinator.com/item?id=50787676) credits Fable on quality and Opus on cost and choice. It is eligible in those views and in **All**, but not in Speed. In each view a comment's eligible pairs split one unit of starting weight equally. Mixed and missing answers get no share in that criterion. If one author's weights for a pair add up to more than one, we scale those weights down proportionally to one; unused weight is not redistributed. A tie splits its weight equally between the models. Direct tallies count comparisons before weighting.
 
-When adding a pair, use a new `pair_id` in both files. Keep one primary `outcome` for All, with 1 for model A, 0 for model B and 0.5 for an explicit tie. New rows can omit the historical `axis`. The build rejects duplicate IDs, missing judgment rows, incomplete fields and winners outside the pair.
+When adding a pair, use a new `pair_id` in both files. Keep one primary `outcome` for All, with 1 for model A, 0 for model B and 0.5 for an explicit tie. New rows can omit the historical `axis`. The build rejects duplicate IDs, repeated pairs on one comment (even in reverse order), noncanonical HN item URLs, missing judgment rows, incomplete fields and winners outside the pair.
 
 These are editorial readings of selected comments. The initial pass had access to the original labels. Quote verification checks the source text and cannot establish agreement between readers. For an agreement check, have another reader label a sample from the archive without seeing the verdicts. Include rejected candidates when auditing selection.
 
@@ -33,7 +33,7 @@ When the author of a test names the winner in a comment, their own report can id
 
 For [KradleBench](https://news.ycombinator.com/item?id=50953733), the author named Helium as the best **Google** model. We compared it with the next two Google models on the [overall scoreboard](https://www.kradle.ai/bench), Hydrogen and Neon, not with the leaders from other labs. For [DuoBench](https://news.ycombinator.com/item?id=50953739), we counted the close result against Neon as a tie because the author [agreed](https://news.ycombinator.com/item?id=50954297) when a reader described it as Neon quality.
 
-For [RMRFBench](https://news.ycombinator.com/item?id=50958794), the author identified Helium as the winner. We took the next two entries on the [published leaderboard](https://www.rmrfbench.com/index.html#impact), Neon and Hydrogen. All three ran at high effort and tied on server survival. Clean completions broke the tie. Carbon had the same result as Hydrogen but appeared next in the table. We stopped at two comparisons and did not count other effort settings separately.
+For [RMRFBench](https://news.ycombinator.com/item?id=50958794), the author identified Helium as the winner. We took the next two entries on the [published leaderboard](https://www.rmrfbench.com/index.html#impact), Neon and Hydrogen. All three ran at high effort and tied on server survival. Clean completions broke the tie. Carbon had the same result as Hydrogen but appeared next in the table. For the December 19 snapshot we stopped at two comparisons and did not count other effort settings separately.
 
 We distinguish Qwen model sizes and separate Max, Coder, Coder Next and Flash Next. The original 235B includes its July updates. Kimi K2 includes the 0905 revision. K2 Thinking is separate. K3.1 Pro includes the faster serving option. DeepSeek V3 includes 0324, R1 includes 0528, V3.1 includes Terminus, V4 Pro includes 0813 and V4 Flash includes 0731. We exclude R1 distillations, V3.2 Exp and Speciale. We track the September V4.1 Flash, October 1017 and December 1214 releases separately. The [roster](../history/models.json) links each entry to a release source.
 

@@ -78,7 +78,7 @@ function decayW(age, hl) {
   return Math.pow(2.0, -age / Number(hl));
 }
 
-function buildWinMatrixJS(pairs, entities, hl) {
+function buildWinMatrixJS(pairs, entities, hl, llmCommentBudget = false) {
   const M = entities.length;
   const idx = Object.fromEntries(entities.map((e, i) => [e, i]));
   const W = Array.from({length: M}, () => new Array(M).fill(0));
@@ -87,15 +87,17 @@ function buildWinMatrixJS(pairs, entities, hl) {
   const authors = Array.from({length: M}, () => new Set());
   const allAuthors = new Set();
   const groups = new Map();
+  const commentSizes = new Map();
   for (const r of pairs) {
+    if (llmCommentBudget) commentSizes.set(r.u, (commentSizes.get(r.u) || 0) + 1);
     if (!groups.has(r.gid)) groups.set(r.gid, []);
     groups.get(r.gid).push(r);
   }
   for (const rows of groups.values()) {
     const i = idx[rows[0].sp[0]], j = idx[rows[0].sp[1]];
-    const ws = rows.map(r => decayW(r.age, hl));
-    const gW = Math.max(...ws);
+    const ws = rows.map(r => llmCommentBudget ? 1 / commentSizes.get(r.u) : decayW(r.age, hl));
     const wSum = ws.reduce((a, b) => a + b, 0);
+    const gW = llmCommentBudget ? Math.min(1, wSum) : Math.max(...ws);
     const meanY = rows.reduce((s, r, k) => s + ws[k] * r.cy, 0) / wSum;
     W[i][j] += gW * meanY; W[j][i] += gW * (1 - meanY);
     const au = rows[0].au.toLowerCase();

@@ -26,7 +26,7 @@ A comparison between families appears in both counts and contributes one verdict
 
 ## What counts?
 
-The December 19, 2026 evening update adds 16 comparisons from 13 comments by 12 authors across four discussions to the [morning snapshot](https://github.com/spoj/anecdata-arena/blob/d3db812/llm/README.md). A comment can compare two different pairs. We count each pair once in All, then average repeated votes by the same author on the same pair. This leaves 1,602 votes.
+The December 19, 2026 evening update adds 16 comparisons from 13 comments by 12 authors across four discussions to the [morning snapshot](https://github.com/spoj/anecdata-arena/blob/d3db812/llm/README.md). The snapshot kept at most two different pairs per comment and averaged repeated votes by the same author and pair, leaving 1,602 votes. The current build allows any number of distinct pairs and weights them by comment before applying the author-pair cap.
 
 We reviewed 1,203 comparisons for all four questions, including 57 earlier comparisons we revisited. The other 426 cover quality alone. Removing 230 comparisons without a quality judgment and 26 with mixed results leaves **1,373** for Quality. Each filter uses only its own [judgments](data/README.md).
 
@@ -186,4 +186,4 @@ Billing and output length can even reverse a comparison. [One practitioner](http
 
 ## Reproducing the fits
 
-[Build and verify](../README.md#reproduce) from the [combined table](data/pairs_hn.jsonl) and [archived comments](evidence/hn_raw.jsonl). All uses a ridge penalty of 0.02, quality 0.05 and the three smaller views 0.08. Each fit applies the author cap after selecting its judgments. The original `axis` field describes why a verdict was selected. Both All and Quality include release gap counts and resampled score differences for the timeline. In the JSON, `observed` is All, `fits` holds the four questions, and `scenarios` holds the hypothetical scores.
+[Build and verify](../README.md#reproduce) from the [combined table](data/pairs_hn.jsonl) and [archived comments](evidence/hn_raw.jsonl). All uses a ridge penalty of 0.02, quality 0.05 and the three smaller views 0.08. Each fit shares one unit of starting weight equally across the eligible pairs in each comment, then proportionally caps each author's total weight for a pair at one. In the JSON, `net_votes` counts author-pair groups and `effective_weight` reports their total weight. The original `axis` field describes why a verdict was selected. Both All and Quality include release gap counts and resampled score differences for the timeline. In the JSON, `observed` is All, `fits` holds the four questions, and `scenarios` holds the hypothetical scores.

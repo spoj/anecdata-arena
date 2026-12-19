@@ -24,7 +24,7 @@ import json
 import math
 import re
 from collections import Counter, defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -179,6 +179,7 @@ def load_hn_pairs(path: Path, entities: list[str], t_ref_ts: float = T_REF_TS) -
     # Titles can change. Use the story ID on the exact archived comment.
     sources = {}
     counts = Counter()
+    llm = path.parents[1].name == "llm"
     evidence_path = path.parents[1] / "evidence" / "hn_raw.jsonl"
     with evidence_path.open(encoding="utf-8") as evidence:
         for line in evidence:
@@ -204,15 +205,18 @@ def load_hn_pairs(path: Path, entities: list[str], t_ref_ts: float = T_REF_TS) -
             m1, m2 = sorted((ma, mb))
             canon_y = outcome if ma == m1 else (1.0 - outcome)
             url = str(obj.get("url") or "").strip()
+            if llm and (obj.get("url") != url or not re.fullmatch(r"https://news\.ycombinator\.com/item\?id=[1-9][0-9]*", url)):
+                raise ValueError(f"{path}:{lineno}: noncanonical HN URL {obj.get('url')!r}")
             key = (url, m1, m2)
             if key in seen_url_pair:
-                if path.parents[1].name == "llm":
+                if llm:
                     raise ValueError(f"{path}:{lineno}: repeated pair on {url}")
                 continue
             seen_url_pair.add(key)
-            counts[url] += 1
-            if counts[url] > 2:
-                raise ValueError(f"{path}:{lineno}: more than two comparisons on {url}")
+            if not llm:
+                counts[url] += 1
+                if counts[url] > 2:
+                    raise ValueError(f"{path}:{lineno}: more than two comparisons on {url}")
             source = sources.get(url)
             if not source or not str(source.get("story_id")).isdigit():
                 raise ValueError(f"{path}:{lineno}: missing archived thread for {url}")
@@ -243,10 +247,34 @@ def decay_weight(age_days: float, half_life_days: float | None) -> float:
     return float(2.0 ** (-age_days / half_life_days))
 
 
+def weighted_pair_groups(
+    records: list[dict[str, Any]], half_life_days: float | None = None, *,
+    llm_comment_budget: bool = False,
+) -> Iterator[tuple[list[dict[str, Any]], list[float], float]]:
+    """Yield author-pair rows, their relative weights and their total fit weight."""
+    if llm_comment_budget and half_life_days is not None:
+        raise ValueError("LLM comment budgets do not use time decay")
+    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in records:
+        grouped[r["dedup_group_id"]].append(r)
+    if llm_comment_budget:
+        # The loader enforces one row per unordered pair per comment. Count
+        # only the rows eligible for this fit, after projecting any criterion.
+        comment_sizes = Counter(r["url"] for r in records)
+        for rows in grouped.values():
+            shares = [1.0 / comment_sizes[r["url"]] for r in rows]
+            yield rows, shares, min(1.0, sum(shares))
+    else:
+        for rows in grouped.values():
+            ws = [decay_weight(r["age_days"], half_life_days) for r in rows]
+            yield rows, ws, max(ws)
+
+
 def build_win_matrix(
     records: list[dict[str, Any]],
     entities: list[str],
     half_life_days: float | None = None,
+    *, llm_comment_budget: bool = False,
 ) -> tuple[np.ndarray, dict[str, np.ndarray], dict[str, Any]]:
     M = len(entities)
     idx_map = {e: i for i, e in enumerate(entities)}
@@ -257,17 +285,11 @@ def build_win_matrix(
     model_raw_n = np.zeros(M, dtype=np.int64)
     model_authors: list[set[str]] = [set() for _ in range(M)]
 
-    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for r in records:
-        grouped[r["dedup_group_id"]].append(r)
-
-    for rows in grouped.values():
+    for rows, ws, g_w in weighted_pair_groups(records, half_life_days, llm_comment_budget=llm_comment_budget):
         m1, m2 = rows[0]["sorted_pair"]
         i, j = idx_map[m1], idx_map[m2]
         cid = rows[0]["author_cluster_id"]
 
-        ws = [decay_weight(r["age_days"], half_life_days) for r in rows]
-        g_w = max(ws)
         w_sum = sum(ws)
         mean_y = sum(w * r["canonical_outcome"] for w, r in zip(ws, rows)) / w_sum if w_sum > 0 else 0.5
 
@@ -604,8 +626,12 @@ def serialize_bt_fit(
     check_unpenalized: bool = False,
     pair_intervals: bool = False,
     field: np.ndarray | None = None,
+    *, llm_comment_budget: bool = False,
 ) -> dict[str, Any]:
-    W, cluster_W, stats = build_win_matrix(records, entities, half_life_days=half_life_days)
+    def matrix_for(rows):
+        return build_win_matrix(rows, entities, half_life_days, llm_comment_budget=llm_comment_budget)
+
+    W, cluster_W, stats = matrix_for(records)
     fit = fit_bt_newton(W, lam=lam)
     unpen = fit_bt_newton(W, lam=0.0) if check_unpenalized else None
     M = len(entities)
@@ -630,7 +656,7 @@ def serialize_bt_fit(
     positions = position_summary(samples, field, rng)
 
     def refit(retained: list[dict[str, Any]]) -> tuple[np.ndarray, np.ndarray]:
-        matrix, _, _ = build_win_matrix(retained, entities, half_life_days)
+        matrix, _, _ = matrix_for(retained)
         return matrix, fit_bt_fast(matrix, lam)
 
     thread_fits, sensitivity = thread_sensitivity(records, entities, refit, field)
@@ -794,9 +820,12 @@ def run_llm_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str, 
     for r in records:
         r["age_days"] = round((last_ts - r["created_ts"]) / 86400.0, 4)
 
-    # All counts each historical verdict once. A comment may answer several
-    # questions, so projecting first and pooling the answers would overcount it.
-    observed = serialize_bt_fit(records, LLM_MODELS, LLM_META, B=B, check_unpenalized=True, pair_intervals=True)
+    # All uses one primary verdict per distinct pair, not a pool of answers
+    # from different criteria. Each projected view shares its own comment budget.
+    observed = serialize_bt_fit(
+        records, LLM_MODELS, LLM_META, B=B, check_unpenalized=True, pair_intervals=True,
+        llm_comment_budget=True,
+    )
     observed["gaps"] = llm_history.release_gaps(LLM_META, records)
     backfill = sum(bool(r.get("quality_only")) for r in records)
     observed["sample_counts"]["quality_only"] = backfill
@@ -810,7 +839,7 @@ def run_llm_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str, 
             sub, LLM_MODELS, LLM_META, B=B if quality else 10 * B,
             seed=BOOTSTRAP_SEED if quality else BOOTSTRAP_SEED + i,
             lam=QUALITY_LAMBDA if quality else SUBSET_LAMBDA, pair_intervals=quality,
-            field=None if quality else supported_field(sub, LLM_MODELS),
+            field=None if quality else supported_field(sub, LLM_MODELS), llm_comment_budget=True,
         )
         if quality:
             fits[key]["gaps"] = llm_history.release_gaps(LLM_META, sub)

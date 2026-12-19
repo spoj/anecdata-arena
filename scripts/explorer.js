@@ -196,7 +196,7 @@ function rankingRows(fit) {
 function methodText(fit) {
   const stats = fit.sample_counts;
   const specific = {
-    llm: "All counts each pair in a comment once. A comment can compare up to two pairs and answer several questions. Mixed or missing answers sit out the corresponding filter. Selecting a family shows its releases in date order with their ranks against the full field.",
+    llm: "All uses one primary verdict per distinct pair. Each view shares one unit of starting weight equally across the eligible pairs in a comment. Mixed or missing answers sit out the corresponding filter. Selecting a family shows its releases in date order with their ranks against the full field.",
     harness: "Recent comparisons count more. A vote loses half its weight every 180 days. The adjusted view estimates a separate effect for the model family in bundled comparisons. Same model and Interface use distinct sets of comments.",
     personal: "All includes both managed and self-hosted agents. Each narrower view uses only comparisons tagged for that topic.",
     lang: "All includes general preferences. Each narrower view uses only comparisons tagged for that topic.",
@@ -204,8 +204,11 @@ function methodText(fit) {
   const draws = fit.bootstrap_B.toLocaleString("en-US");
   const kept = fit.bootstrap_kept === fit.bootstrap_B ? "" :
     ` We could rank the same field in ${fit.bootstrap_kept.toLocaleString("en-US")} of those resamples. Only those runs count here.`;
+  const weighting = state.arena === "llm" ?
+    `If an author's weights for a pair add to more than one, we scale those weights down proportionally to one. Ties split their weight between the models.` :
+    `We average repeat judgments from one author about the same pair, leaving ${count(stats.net_votes, "vote")}. Ties split a vote.`;
   return `<p>${specific[state.arena]}</p>
-    <p>${count(stats.unique_authors, "author")} wrote ${count(stats.comments, "comment")} across ${count(stats.threads, "thread")}, yielding ${count(stats.raw_quotes, "comparison")}. We average repeat judgments from one author about the same pair, leaving ${count(stats.net_votes, "vote")}. Ties split a vote.</p>
+    <p>${count(stats.unique_authors, "author")} wrote ${count(stats.comments, "comment")} across ${count(stats.threads, "thread")}, yielding ${count(stats.raw_quotes, "comparison")}. ${weighting}</p>
     <p>Bradley–Terry gives more credit for beating a strong opponent. A small penalty keeps extreme scores in check. Elo is relative to this group. A model can rank above another through shared opponents, even when nobody compared them directly.</p>
     <p>We sampled authors with replacement ${draws} times, keeping each author’s comparisons together.${kept} The range shows the middle 95% of those ranks. The first-place share measures how often the leader stayed first in these samples.</p>
     <p>We also remove one discussion at a time and fit again. The table flags contenders whose comparisons mostly come from one thread. These checks measure stability within the selected comments. The selection and our reading of each comment can still affect the result.</p>`;
@@ -247,7 +250,7 @@ function renderRanking() {
   let scopeNote = choices[state.key][1];
   if (state.arena === "llm") {
     if (state.key === "all") {
-      scopeNote = `All counts each comparison once. We reviewed ${(stats.raw_quotes - stats.quality_only).toLocaleString("en-US")} for all four criteria and ${stats.quality_only} for quality only.`;
+      scopeNote = `All uses one primary verdict per comparison. We reviewed ${(stats.raw_quotes - stats.quality_only).toLocaleString("en-US")} for all four criteria and ${stats.quality_only} for quality only.`;
     } else if (state.key === "quality") {
       scopeNote += ` We leave out ${stats.unreported} comparisons without a quality judgment and ${stats.mixed} with mixed results.`;
     } else {
