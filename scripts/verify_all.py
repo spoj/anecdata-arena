@@ -676,6 +676,10 @@ def audit_html_and_js_parity(report: dict[str, Any]) -> None:
     data = ba.explorer_data(*(part for name in ARENA_SPECS for part in (saved[name], records[name])))
     if parsed_data != data or ba.render_editorial_html(data) != txt:
         report["errors"].append("Generated HTML differs from current source, labels or results")
+    for mid, meta in RELEASES.items():
+        for field in ("family", "family_label"):
+            if parsed_data["llm"]["meta"][mid].get(field) != meta.get(field):
+                report["errors"].append(f"Explorer {field} differs from release catalogue for {mid}")
     # This category has direct tallies, no fitted scores. Node independently
     # counts judgments from displayed reports for every pair in both orders.
     decisions = data["decision"]

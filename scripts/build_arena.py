@@ -1731,6 +1731,10 @@ def explorer_data(
         models["meta"][mid].update(
             launch=meta["launch"], story=meta.get("launch_thread"), announcement=meta["announcement"],
         )
+        # A variant's publisher prefix need not be its model family.
+        for key in ("family", "family_label"):
+            if key in meta:
+                models["meta"][mid][key] = meta[key]
     # A saved excerpt may describe just one of the judgments. Make its full
     # source available on demand, once per comment, including when offline.
     excerpts = {r["url"]: r["quote"] for r in llm_rows}

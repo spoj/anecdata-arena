@@ -2597,6 +2597,7 @@
     "announcement": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
     "launch_thread": null,
     "sub": "SC117",
+    "family": "qwen",
     "short": "SC117 Qwen4-35B-A3B Abliterated UD GGUF"
   },
   "muse-ember-1.1": {
