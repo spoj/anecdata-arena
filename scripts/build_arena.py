@@ -1766,6 +1766,7 @@ def render_editorial_html(data: dict[str, Any], initial_arena: str = "llm") -> s
     return (
         (folder / "explorer.html").read_text(encoding="utf-8")
         .replace("@@INITIAL@@", initial_arena)
+        .replace("@@HN_STOP@@", llm_history.HN_STOP.strftime("%Y-%m-%d %H:%M UTC"))
         .replace("@@STYLE@@", (folder / "explorer.css").read_text(encoding="utf-8").rstrip())
         .replace("@@HISTORY@@", (folder / "history.js").read_text(encoding="utf-8").rstrip())
         .replace("@@DECISION@@", (folder / "decision.js").read_text(encoding="utf-8").rstrip())

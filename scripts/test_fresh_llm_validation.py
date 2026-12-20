@@ -110,6 +110,11 @@ class FreshProvenance(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing exact"):
             history.validate_fresh_row(row, dict(item, objectID="101"), models())
 
+    def test_explorer_shows_exclusive_cutoff(self):
+        with patch.object(history, "HN_STOP", history.HN_START):
+            page = build.render_editorial_html({})
+        self.assertIn("before 2025-01-01 00:00 UTC", page)
+
     def test_utc_window_and_availability(self):
         row, item = fresh()
         for stamp, valid in (("2024-12-31T23:59:59Z", False), ("2025-01-01T00:00:00Z", True),
