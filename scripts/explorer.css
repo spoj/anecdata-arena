@@ -71,7 +71,7 @@ tbody tr:hover, tbody tr:focus-within, .selected { background: var(--tint) }
 .interval { display: flex; align-items: center; gap: 8px }
 .extent { width: 3.2em; flex: none; white-space: nowrap }
 #ranking:has(.released) .extent { width: calc(6ch + .7em) }
-#ranking:has(.released) .rank { width: max(5%, 3ch + 6px) }
+#ranking:has(.released) .rank { width: 3rem }
 .track {
   display: block; flex: 1; background: #dce2e9; height: 1px; position: relative; margin: 0 5px;
 }
@@ -155,6 +155,7 @@ footer { padding-top: 16px; border-top: 1px solid #b7c0cb; color: var(--muted); 
   .interval { justify-content: flex-end }
   .range { width: 22%; padding-right: 4px }
   .rank { width: 6% }
+  #ranking:has(.released) .rank { width: 2rem }
   .count { width: 14% }
   .score { width: 14% }
   th, td { padding: 10px 4px }
@@ -190,13 +191,36 @@ footer { padding-top: 16px; border-top: 1px solid #b7c0cb; color: var(--muted); 
   tr { break-inside: avoid }
 }
 
-/* The LLM timeline uses the scores in the ranking above it. */
+/* The LLM timeline always uses estimated Elo, independent of table order. */
 #ranking-links { display: flex; gap: 22px; margin-top: 2px }
 #family-filter {
-  display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px;
   color: var(--muted); font-size: 13px;
 }
 #family { flex: none }
+#family-count:empty { display: none }
+#rank-order {
+  display: flex; margin-left: auto; background: #eff2f4; border-radius: 7px; padding: 3px;
+}
+#rank-order button { font-weight: 600; padding: 6px 12px; border-radius: 5px; color: var(--muted) }
+#rank-order button:enabled:hover { color: var(--blue) }
+#rank-order button[aria-pressed="true"] { background: white; color: var(--blue); box-shadow: 0 1px 3px #17253e30 }
+#rank-order button:disabled { cursor: default; opacity: .55 }
+#order-note { flex-basis: 100% }
+#rank-table[data-order="conservative"] .range { width: 13%; padding-right: 10px }
+#rank-table .penalty { width: 12%; color: var(--muted) }
+#rank-table .range strong { display: inline-block; min-width: 4ch }
+@media (max-width: 740px) {
+  #rank-table .penalty { display: none }
+  #rank-table[data-order="conservative"] .range { width: 18%; padding-right: 5px }
+  #rank-order { margin-left: 0 }
+  #family-count { order: 1; flex-basis: 100% }
+  #order-note { order: 2 }
+}
+@media (max-width: 500px) {
+  #rank-order { order: -1; width: 100% }
+  #rank-order button { flex: 1; padding: 8px 0 }
+}
 #missing .text-button { font-size: inherit }
 #timeline { margin-top: 36px; border-top: 1px solid var(--rule); padding-top: 20px; scroll-margin-top: 74px }
 #timeline:focus, #releases:focus { outline: none }
@@ -326,7 +350,7 @@ footer { padding-top: 16px; border-top: 1px solid #b7c0cb; color: var(--muted); 
 }
 @media (max-width: 415px) {
   #ranking:has(.released) .score { display: table-cell; width: 14% }
-  #ranking:has(.released) .range { width: max(20%, 6ch + 16px) }
+  #ranking:has(.released) .range { width: 4.5rem }
   .released { font-size: 11px }
   #ranking-links { gap: 16px }
   #ranking-links button { font-size: 13px }

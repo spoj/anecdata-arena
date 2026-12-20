@@ -1698,6 +1698,8 @@ def _explorer_group(
     # Only include visible views. Complete fits, scenarios and diagnostics
     # remain in the data downloads and do not need a second fit in a browser.
     fields = ("rank", "id", "elo", "raw_n", "authors_n", *STABILITY_FIELDS)
+    if results["arena"] == "llm":
+        fields += ("elo_se_fisher",)
     views = {}
     for key, fit in fits.items():
         views[key] = {

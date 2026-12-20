@@ -49,6 +49,11 @@
       <div id="family-filter" hidden>
         <select id="family" aria-label="Show a model family"></select>
         <span id="family-count" aria-live="polite"></span>
+        <div id="rank-order" role="group" aria-label="Ranking order" aria-describedby="order-note">
+          <button type="button" id="conservative">Conservative</button>
+          <button type="button" id="estimated">Estimated</button>
+        </div>
+        <p id="order-note"></p>
       </div>
       <table id="decision-table" hidden aria-describedby="question key">
         <thead id="decision-head"></thead>
@@ -62,7 +67,8 @@
             <th scope="col" class="count" aria-label="Comparisons"><span class="wide">Comparisons</span><span class="narrow">Count</span></th>
             <th scope="col" class="authors">Authors</th>
             <th scope="col" class="score">Elo</th>
-            <th scope="col" class="range">Rank range</th>
+            <th scope="col" class="penalty" id="penalty" hidden>Penalty</th>
+            <th scope="col" class="range" id="rank-metric">Rank range</th>
           </tr>
         </thead>
         <tbody id="leaders"></tbody>

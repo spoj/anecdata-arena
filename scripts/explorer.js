@@ -157,7 +157,8 @@ el("family").innerHTML = '<option value="">All model families</option>' +
 const involvesFamily = row => modelFamily(row.a) === state.family || modelFamily(row.b) === state.family;
 
 function readRoute() {
-  const [category, requested, a, b, gapId] = window.location.hash.slice(1).split("/");
+  const [route, option] = window.location.hash.slice(1).split("?");
+  const [category, requested, a, b, gapId] = route.split("/");
   const arena = Object.hasOwn(DATA, category) ? category : start;
   const data = DATA[arena];
   // Earlier History links referred to the quality-only sample.
@@ -173,7 +174,8 @@ function readRoute() {
   const candidate = a === "gap" ? b : gapId;
   const gap = analysis && validGap(candidate, fit.gaps) ? candidate : "";
   const family = arena === "llm" && a === "family" && families.has(b) ? b : "";
-  return {arena, key, family, first, second, page: 0, search: "", gap, base, quarter: "", timeline};
+  const estimated = arena === "llm" && option === "sort=estimated";
+  return {arena, key, family, first, second, page: 0, search: "", gap, base, quarter: "", timeline, estimated};
 }
 
 let state = readRoute();
@@ -181,6 +183,8 @@ const group = () => DATA[state.arena];
 const current = () => group().views[state.key];
 const short = id => escapeHTML(group().meta[id].short);
 const label = id => escapeHTML(group().meta[id].label);
+
+const sortSuffix = () => state.estimated ? "?sort=estimated" : "";
 
 function saveRoute(timeline = false) {
   state.timeline = timeline;
@@ -196,7 +200,7 @@ function saveRoute(timeline = false) {
   } else if (state.gap) parts.push("gap", state.gap);
   else if (state.family) parts.push("family", state.family);
   try {
-    history.replaceState(null, "", "#" + parts.join("/"));
+    history.replaceState(null, "", "#" + parts.join("/") + sortSuffix());
   } catch {
     // Some local file viewers restrict history changes. Filtering still works.
   }
@@ -216,7 +220,24 @@ function rankInterval(row, size) {
   </span>`;
 }
 
-function concentration(row) {
+// Only the display order changes. The original ranks, intervals and thread
+// omissions all describe estimated Elo, as do the timeline and matchups.
+function displayOrder(fit) {
+  const rows = rankedRows(fit);
+  const available = state.arena === "llm" && rows.length > 0 &&
+    rows.every(r => Number.isFinite(r.elo_se_fisher) && r.elo_se_fisher >= 0);
+  if (!available || state.estimated) return {rows, available, conservative: false};
+  const adjusted = rows.map(r => {
+    const penalty = 1.96 * r.elo_se_fisher;
+    // Both inputs have two decimal places. Break exact ties by estimated rank.
+    const score = Math.round((r.elo - penalty) * 1e4) / 1e4;
+    return {...r, penalty, score};
+  }).sort((a, b) => b.score - a.score || a.rank - b.rank);
+  adjusted.forEach((row, i) => { row.rank = i + 1; });
+  return {rows: adjusted, available, conservative: true};
+}
+
+function concentration(row, conservative) {
   const n = row.largest_thread_n;
   if (n <= row.raw_n / 2) return "";
   const link = hnLink(row.largest_thread_id, "one thread");
@@ -224,14 +245,13 @@ function concentration(row) {
     return `<span class="caution">${count(n, "comparison")} from ${link}</span>`;
   }
   const without = row.rank_without_largest_thread;
-  const note = without == null || without === row.rank ? "" : ` · #${without} without it`;
+  const note = conservative || without == null || without === row.rank ? "" : ` · #${without} without it`;
   return `<span class="caution">${n} of ${row.raw_n} from ${link}${note}</span>`;
 }
 
 const inFamily = row => !state.family || modelFamily(row.id) === state.family;
 
-function rankingRows(fit) {
-  const ranked = rankedRows(fit);
+function rankingRows({rows: ranked, conservative}) {
   const rows = ranked.filter(inFamily);
   if (state.family) {
     const {meta} = group();
@@ -246,12 +266,15 @@ function rankingRows(fit) {
       <td class="rank">${row.rank}</td>
       <th scope="row" class="name">
         <button type="button" class="read" data-id="${escapeHTML(row.id)}" aria-label="Read comparisons for ${label(row.id)}">${label(row.id)}</button>
-        ${date}${sparse}${concentration(row)}
+        ${date}${sparse}${concentration(row, conservative)}
       </th>
       <td class="count">${row.raw_n}</td>
       <td class="authors">${row.authors_n}</td>
       <td class="score">${Math.round(row.elo)}</td>
-      <td class="range">${rankInterval(row, ranked.length)}</td>
+      ${conservative ?
+        `<td class="penalty" title="Model standard error: ${row.elo_se_fisher.toFixed(2)}">${Math.round(row.penalty)}</td>
+         <td class="range" title="${row.elo.toFixed(2)} − 1.96 × ${row.elo_se_fisher.toFixed(2)}"><strong>${Math.round(row.score)}</strong></td>` :
+        `<td class="range">${rankInterval(row, ranked.length)}</td>`}
     </tr>`;
   }).join("");
 }
@@ -273,7 +296,9 @@ function methodText(fit) {
   const uncertainty = fit.bootstrap_kept ?
     "Where available, ranges show the middle 95% of ranks. The first-place share measures how often the leader stayed first in these samples." :
     "Rank ranges and first-place shares are unavailable.";
-  return `<p>${specific[state.arena]}</p>
+  const ordering = state.arena === "llm" ?
+    "<p>Conservative subtracts 1.96 times the fitted model’s standard error from estimated Elo. This rewards more precise estimates. It’s a sorting rule, not a guaranteed confidence bound. We sort before rounding and break ties by estimated rank. The timeline, rank ranges, first-place shares and discussion checks always use estimated Elo.</p>" : "";
+  return `<p>${specific[state.arena]}</p>${ordering}
     <p>${count(stats.unique_authors, "author")} wrote ${count(stats.comments, "comment")} across ${count(stats.threads, "thread")}, yielding ${count(stats.raw_quotes, "comparison")}. ${weighting}</p>
     <p>Bradley–Terry gives more credit for beating a strong opponent. A small penalty keeps extreme scores in check. Elo is relative to the ranked group in this view. A model can rank above another through shared opponents, even when nobody compared them directly. Comparisons with unranked models are still available to read.</p>
     <p>We sampled authors with replacement ${draws} times, keeping each author’s comparisons together.${kept} ${uncertainty}</p>
@@ -297,22 +322,25 @@ function renderRanking() {
   if (hasTimeline()) renderTimeline();
   const fit = current();
   const stats = fit.sample_counts;
-  const first = fit.leaderboard.find(row => row.rank === 1 && isRanked(row));
+  const order = displayOrder(fit);
+  const first = order.rows[0];
   const choices = views[state.arena];
   const partial = fit.bootstrap_kept < fit.bootstrap_B;
   const scope = partial ? "of comparable author resamples" : "of the time when we resampled authors";
   document.title = `${families.get(state.family) || group().title} · ${choices[state.key][0]} · Anecdata Arena`;
-  const ranked = rankedRows(fit).length;
+  const ranked = order.rows.length;
   el("sample").textContent = state.arena === "llm" ? [
     count(stats.raw_quotes, "comparison"), count(stats.comments, "comment"), `${count(ranked, "model")} ranked`,
   ].join(" · ") : [
     count(stats.raw_quotes, "comparison"), count(stats.unique_authors, "author"), count(stats.threads, "thread"),
   ].join(" · ");
-  el("headline").innerHTML = first && fit.bootstrap_kept && Number.isFinite(first.prob_rank_1) ?
+  el("headline").innerHTML = order.conservative ?
+    `${label(first.id)} leads with a conservative score of <strong>${Math.round(first.score)}</strong>.` :
+    first && fit.bootstrap_kept && Number.isFinite(first.prob_rank_1) ?
     `${label(first.id)} came first ${partial ? "in " : ""}<strong>${escapeHTML(percentage(first.prob_rank_1))}</strong> ${scope}.` :
     first ? `${label(first.id)} ranks first. Too few comparable resamples for a first-place share.` :
     "Too few linked comparisons for a ranking.";
-  const usable = partial ?
+  const usable = partial && !order.conservative ?
     ` We could rank the same group in ${fit.bootstrap_kept.toLocaleString("en-US")} of ${count(fit.bootstrap_B, "resample")}.` : "";
   let scopeNote = choices[state.key][1];
   if (state.arena === "llm") {
@@ -326,7 +354,7 @@ function renderRanking() {
     let leader = first;
     if (state.family) {
       const family = families.get(state.family);
-      const releases = rankedRows(fit).filter(inFamily);
+      const releases = order.rows.filter(inFamily);
       leader = releases[0];
       const pairs = viewPairs("llm", state.key).filter(involvesFamily);
       const within = pairs.filter(r => modelFamily(r.a) === modelFamily(r.b)).length;
@@ -344,15 +372,16 @@ function renderRanking() {
   }
   el("question").textContent = scopeNote + usable;
   el("column").textContent = names[state.arena];
-  renderTable();
+  renderTable(order);
   const source = partial ? "those resamples" : count(fit.bootstrap_kept, "resample");
   const intervals = fit.leaderboard.some(row => isRanked(row) && hasRankInterval(row.rank_low, row.rank_high));
-  el("key").textContent = (intervals ? `Where available, ranges show the middle 95% of ranks across ${source}.` :
+  el("key").textContent = (order.conservative ? "Scores use unrounded values. Switch to Estimated for rank ranges." :
+    intervals ? `Where available, ranges show the middle 95% of ranks across ${source}.` :
     "Rank ranges are unavailable in this view.") + " Select a name to read comments.";
   el("method").innerHTML = methodText(fit);
 }
 
-function renderTable() {
+function renderTable(order) {
   const fit = current();
   const rows = fit.leaderboard.filter(inFamily);
   if (state.arena === "llm") {
@@ -361,12 +390,22 @@ function renderTable() {
       if (!scores.has(id) && inFamily({id})) rows.push({id, raw_n: models.get(id)?.length ?? 0});
     }
   }
-  const ranked = rankedRows(fit).length;
+  const ranked = order.rows.length;
   el("family-filter").hidden = state.arena !== "llm";
+  el("conservative").disabled = !order.available;
+  el("conservative").setAttribute("aria-pressed", String(order.conservative));
+  el("estimated").setAttribute("aria-pressed", String(!order.conservative));
+  el("rank-table").dataset.order = order.conservative ? "conservative" : "estimated";
+  el("rank-metric").textContent = order.conservative ? "Score" : "Rank range";
+  el("penalty").hidden = !order.conservative;
+  el("order-note").textContent = order.conservative ?
+    "Score = Elo − 1.96 × model standard error. Less certain estimates get a larger penalty." :
+    order.available ? "Ranked by estimated Elo, without an uncertainty penalty." :
+    "Conservative ranking needs a standard error for every ranked model.";
   el("family").value = state.family;
   el("family-count").textContent = state.family ?
     `${rows.filter(isRanked).length} ranked · Newest first · Ranks out of ${ranked}` : "";
-  el("leaders").innerHTML = rankingRows(fit);
+  el("leaders").innerHTML = rankingRows(order);
   const missing = rows.filter(r => !r.raw_n).map(r => label(r.id));
   const unranked = rows.filter(r => r.raw_n && !isRanked(r));
   el("missing").hidden = !missing.length && !unranked.length;
@@ -430,14 +469,14 @@ function matchup(pairs) {
     const threads = row?.threads_n;
     const note = [];
     if (!isRanked(row)) note.push("No rank or Elo in this view.");
-    if (isRanked(row) && fit.bootstrap_kept && Number.isFinite(row.prob_rank_1)) note.push(`First in ${escapeHTML(percentage(row.prob_rank_1))} of ${count(fit.bootstrap_kept, "comparable resample")}.`);
+    if (isRanked(row) && fit.bootstrap_kept && Number.isFinite(row.prob_rank_1)) note.push(`${state.arena === "llm" ? "Estimated Elo ranked first" : "First"} in ${escapeHTML(percentage(row.prob_rank_1))} of ${count(fit.bootstrap_kept, "comparable resample")}.`);
     if (state.arena === "llm" && threads === 1) {
       note.push("Leaving out this thread removes every comparison for this model.");
     } else if (isRanked(row) && hasRankInterval(row.thread_rank_low, row.thread_rank_high)) {
       const place = range(row.thread_rank_low, row.thread_rank_high);
       const total = fit.sample_counts.threads;
       const runs = fit.thread_fits === total ? "" : ` (${fit.thread_fits} of ${total} runs kept the same contenders)`;
-      note.push(`Rank ${place} when we left out one thread at a time${runs}.`);
+      note.push(`${state.arena === "llm" ? "Estimated rank" : "Rank"} ${place} when we left out one thread at a time${runs}.`);
     }
     return `<p><strong>${label(state.first)}</strong> · ${count(authors, "author")}${threads == null ? "" : ` · ${count(threads, "thread")}`}</p>` +
       (note.length ? `<p>${note.join(" ")}</p>` : "");
@@ -588,7 +627,7 @@ function selectPair(first = "", second = "") {
   saveRoute();
   renderFilters();
   if (state.arena === "decision") renderDecisionTable();
-  else el("leaders").innerHTML = rankingRows(current());
+  else el("leaders").innerHTML = rankingRows(displayOrder(current()));
   renderEvidence();
 }
 
@@ -641,6 +680,15 @@ el("views").addEventListener("click", event => {
   else if (inTime && hasTimeline()) showTimeline();
   else window.scrollTo(0, 0);
 });
+for (const mode of ["conservative", "estimated"]) {
+  el(mode).addEventListener("click", () => {
+    if (state.arena !== "llm" || el(mode).disabled) return;
+    state.estimated = mode === "estimated";
+    saveRoute(state.timeline);
+    renderRanking();
+    renderEvidence();
+  });
+}
 el("family").addEventListener("change", event => {
   state.family = families.has(event.target.value) ? event.target.value : "";
   state.gap = el("gap").value = "";

@@ -159,9 +159,19 @@ function auditDecisions(arena) {
   assert.equal(api.selectedPairs().length, rows.length);
 }
 
+const readRanking = () => [...ids.leaders.innerHTML.matchAll(/class="rank">(\d+)[\s\S]*?data-id="([^"]+)"/g)]
+  .map(([, rank, id]) => [Number(rank), id]);
+function conservativeRows(fit) {
+  // Compare integer ten-thousandths, independently of the displayed rounding.
+  const score = r => 100 * Math.round(r.elo * 100) - 196 * Math.round(r.elo_se_fisher * 100);
+  return Array.from(fit.leaderboard).filter(ranked)
+    .sort((a, b) => score(b) - score(a) || a.rank - b.rank);
+}
+
 for (const [name, arena] of Object.entries(DATA)) {
   assert.equal(loadPage(name, {live: useSource}).payload, page.payload);
   go("#" + name);
+  assert.equal(ids["family-filter"].hidden, name !== "llm");
   if (name === "decision") {
     auditDecisions(arena);
     continue;
@@ -185,6 +195,27 @@ for (const [name, arena] of Object.entries(DATA)) {
     assert.equal((table.match(/<tr /g) || []).length, fit.leaderboard.filter(ranked).length);
     assert.doesNotMatch(table, noInvalidValues);
     const leader = fit.leaderboard.find(r => ranked(r) && r.rank === 1);
+    if (name === "llm") {
+      const expected = conservativeRows(fit);
+      assert.ok(expected.every(r => Number.isFinite(r.elo_se_fisher) && r.elo_se_fisher >= 0));
+      assert.deepEqual(readRanking(), expected.map((r, i) => [i + 1, r.id]));
+      assert.equal(ids.conservative.attrs["aria-pressed"], "true");
+      assert.equal(ids["rank-metric"].textContent, "Score");
+      assert.equal(ids.penalty.hidden, false);
+      assert.match(ids["order-note"].textContent, /1\.96/);
+      assert.ok(ids.headline.innerHTML.includes(arena.meta[expected[0].id].label));
+      assert.doesNotMatch(ids.headline.innerHTML, /%|resample/);
+      assert.doesNotMatch(table, /class="extent"|#\d+ without it/);
+      const scores = [...table.matchAll(/class="range"[^>]*><strong>(-?\d+)<\/strong>/g)];
+      assert.deepEqual(scores.map(m => +m[1]), expected.map(r =>
+        Math.round((100 * Math.round(r.elo * 100) - 196 * Math.round(r.elo_se_fisher * 100)) / 10000)));
+      ids.estimated.fire("click");
+      assert.equal(ids.estimated.attrs["aria-pressed"], "true");
+      assert.equal(ids["rank-metric"].textContent, "Rank range");
+      assert.equal(ids.penalty.hidden, true);
+      assert.deepEqual(readRanking(), Array.from(fit.leaderboard).filter(ranked).map(r => [r.rank, r.id]));
+      assert.equal(api.selectedPairs().length, size.raw_quotes);
+    }
     assert.ok(ids.headline.innerHTML.includes(leader && leader.prob_rank_1 != null && fit.bootstrap_kept ? "%" : "Too few"));
     if (name === "llm" && leader?.threads_n === 1) {
       assert.ok(ids.headline.innerHTML.includes(`item?id=${leader.largest_thread_id}`));
@@ -193,6 +224,10 @@ for (const [name, arena] of Object.entries(DATA)) {
     if (fit.bootstrap_kept < fit.bootstrap_B) {
       assert.ok(ids.question.textContent.includes(fit.bootstrap_kept.toLocaleString("en-US")));
       assert.ok(ids.question.textContent.includes(fit.bootstrap_B.toLocaleString("en-US")));
+    }
+    if (name === "llm") {
+      ids.conservative.fire("click");
+      assert.equal(ids.leaders.innerHTML, table);
     }
     const byPair = new Map(), rawCounts = new Map(), neighbors = new Map(entities.map(id => [id, new Set()]));
     for (const row of rows) {
@@ -313,7 +348,11 @@ for (const family of sample(familyOptions, 10)) {
   assert.equal(api.selectedPairs().length, matches.length);
   const n = matches.length;
   assert.ok(ids.question.textContent.includes(`${n.toLocaleString("en-US")} comparison${n === 1 ? "" : "s"}`));
-  const expected = h.views.all.leaderboard.filter(r => ranked(r) && member(r.id));
+  const expected = conservativeRows(h.views.all).map((r, i) => ({...r, rank: i + 1})).filter(r => member(r.id));
+  if (expected.length) {
+    assert.ok(ids.headline.innerHTML.includes(h.meta[expected[0].id].label));
+    assert.ok(ids.headline.innerHTML.includes("#" + expected[0].rank + " of "));
+  }
   const rows = [...ids.leaders.innerHTML.matchAll(/class="rank">(\d+)[\s\S]*?data-id="([^"]+)"/g)];
   assert.equal(rows.length, expected.length);
   if (expected.length <= 1) assert.doesNotMatch(ids.headline.innerHTML, /highest/);
@@ -334,6 +373,18 @@ for (const family of sample(familyOptions, 10)) {
   assert.equal(window.location.hash, "#llm/quality");
   assert.equal((ids.leaders.innerHTML.match(/<tr /g) || []).length, qualified.length);
 }
+// Estimated ordering survives shareable routes and switching questions.
+go("#llm/all?sort=estimated");
+assert.equal(ids.estimated.attrs["aria-pressed"], "true");
+choose("quality");
+assert.equal(ids.estimated.attrs["aria-pressed"], "true");
+assert.ok(window.location.hash.endsWith("?sort=estimated"));
+select("family", familyOptions[0]);
+assert.ok(window.location.hash.endsWith("/family/" + familyOptions[0] + "?sort=estimated"));
+ids.conservative.fire("click");
+assert.equal(window.location.hash, "#llm/quality/family/" + familyOptions[0]);
+go("#llm/all?sort=unknown");
+assert.equal(ids.conservative.attrs["aria-pressed"], "true");
 go("#llm/all/family/__proto__");
 assert.equal(ids.family.value, "");
 select("family", familyOptions[0]);
@@ -514,6 +565,8 @@ function auditSparseExplorer() {
     },
   }};
   const p = loadPage("llm", {live: true, data}), e = p.ids;
+  assert.equal(e.conservative.disabled, true);
+  assert.equal(e.estimated.attrs["aria-pressed"], "true");
   assert.equal((e.plot.innerHTML.match(/class="point/g) || []).length, 3);
   assert.doesNotMatch(e.leaders.innerHTML, /class="extent"/);
   assert.match(e["chart-key"].innerHTML, /GPT-4o/);
@@ -572,6 +625,33 @@ function auditSparseExplorer() {
   p.go(`#llm/all/${latest}/${first}`);
   assert.match(e.matchup.innerHTML, /Elo gap unavailable/);
   assert.match(e.comments.innerHTML, /Comparison 4/);
+
+  // A missing error never becomes an implicit zero. Exact score ties use
+  // estimated rank. Sorting must not mutate a single rating or pair.
+  const top = data.llm.views.all.leaderboard;
+  top[0].elo_se_fisher = 25;
+  top[1].elo_se_fisher = 0;
+  top[2].elo_se_fisher = null;
+  const partial = loadPage("llm", {live: true, data});
+  assert.equal(partial.ids.conservative.disabled, true);
+  assert.equal(partial.ids.estimated.attrs["aria-pressed"], "true");
+  top[0].elo = top[1].elo + 49;
+  top[2].elo_se_fisher = 12;
+  const tie = loadPage("llm", {live: true, data});
+  assert.equal(tie.ids.conservative.disabled, false);
+  assert.ok(tie.ids.leaders.innerHTML.indexOf(first) < tie.ids.leaders.innerHTML.indexOf(base));
+  const before = JSON.stringify(tie.api.DATA);
+  tie.select("first", first);
+  tie.select("second", second);
+  tie.ids.search.value = "Comparison 1";
+  tie.ids.search.fire("input");
+  const matched = tie.ids.comments.innerHTML;
+  tie.ids.estimated.fire("click");
+  assert.equal(tie.ids.comments.innerHTML, matched);
+  assert.equal(tie.ids.search.value, "Comparison 1");
+  assert.equal(tie.window.location.hash, `#llm/all/${first}/${second}?sort=estimated`);
+  tie.ids.conservative.fire("click");
+  assert.equal(JSON.stringify(tie.api.DATA), before);
 
   data.llm.views.quality = fit("quality", [], {}, {difference_ranges: null});
   data.llm.views.quality.leaderboard = data.llm.views.quality.leaderboard.filter(r => r.id !== peer);

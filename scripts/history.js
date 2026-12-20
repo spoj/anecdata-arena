@@ -100,7 +100,7 @@ function renderTimeline() {
   const uncertainty = fit.bootstrap_kept ?
     `Where available, the middle 95% uses score differences from the ${count(fit.bootstrap_kept, "comparable author resample")}.` :
     "Elo intervals are unavailable: no comparable author resamples.";
-  el("history-explanation").innerHTML = `<p>${scope} The chart shows Elo differences between ranked models only. Direct counts include comparisons with unranked models, before weighting.</p>
+  el("history-explanation").innerHTML = `<p>${scope} The chart always compares estimated Elo between ranked models. Changing the ranking order does not change these differences. Direct counts include comparisons with unranked models, before weighting.</p>
     <p>${uncertainty} A 100 Elo lead corresponds to about a 64% chance of winning under the model.</p>
     <p>Dates mark the first documented availability used for each named model. Releases before the first year of the comment window are grouped by year; later releases by quarter. The same search rules apply throughout, but people, tasks and models change. See posting months below to check when the evidence was written.</p>`;
 }
@@ -128,7 +128,7 @@ function renderPlot() {
     }
   }
   el("chart-key").innerHTML = base ?
-    `Each dot shows a ranked model’s Elo relative to <strong>${label(base)}</strong> (<span class="diamond">◆</span>). Higher is better.` :
+    `Each dot shows a ranked model’s estimated Elo relative to <strong>${label(base)}</strong> (<span class="diamond">◆</span>). Higher is better.` :
     "No ranked baseline in this view. Elo gaps are unavailable; you can still browse releases and read comparisons.";
   el("plot").innerHTML = lines + [...periods].map(([q, ids]) => {
     const ranked = ids.filter(id => gaps.has(id));
@@ -167,7 +167,7 @@ function renderReleases() {
     const gap = diff(other);
     const support = n ? count(n, "direct comparison") : gap === null ? "No direct comparison" : "Indirect estimate only";
     const estimate = gap === null ? "Elo gap unavailable" : `${signed(gap)} Elo${intervalLabel(limits(other))}`;
-    el("latest").innerHTML = `<a href="#llm/${state.key}/${escapeHTML(other)}/${escapeHTML(base)}">${label(other)} vs ${label(base)}</a> · ${estimate}. ${support}.`;
+    el("latest").innerHTML = `<a href="#llm/${state.key}/${escapeHTML(other)}/${escapeHTML(base)}${sortSuffix()}">${label(other)} vs ${label(base)}</a> · ${estimate}. ${support}.`;
   }
   el("releases").hidden = !state.quarter;
   if (!state.quarter) {
@@ -232,7 +232,7 @@ function indirectPath(first, second) {
   }
   if (!level.size) return "";
   const links = level.get(second).links.map(({a, b, n}) =>
-    `<a href="#llm/${state.key}/${escapeHTML(a)}/${escapeHTML(b)}">${label(a)} vs ${label(b)} · ${count(n, "comment")} ↗</a>`);
+    `<a href="#llm/${state.key}/${escapeHTML(a)}/${escapeHTML(b)}${sortSuffix()}">${label(a)} vs ${label(b)} · ${count(n, "comment")} ↗</a>`);
   return `<div class="path">One way the comments connect these models${links.join("")}</div>`;
 }
 
