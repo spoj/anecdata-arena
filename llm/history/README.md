@@ -1,6 +1,6 @@
 # When were these comparisons made?
 
-The [quality timeline](https://spoj.github.io/anecdata-arena/llm/#llm/quality/time) groups models by **release date**. The table below counts comments by **posting date**. These answer different questions. A 2026 comparison of two older models belongs in 2026 below.
+The [quality timeline](https://spoj.github.io/anecdata-arena/llm/#llm/quality/time) groups models by **release date**. It always uses estimated Elo, even when the leaderboard is sorted by Conservative score. The table below counts comments by **posting date**. These answer different questions. A 2026 comparison of two older models belongs in 2026 below.
 
 ## Monthly coverage
 

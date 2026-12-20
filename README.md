@@ -4,7 +4,9 @@
 
 This snapshot contains **11,320 comparisons** and 37 unscored field notes through December 19, 2026. The [LLM arena](llm/README.md) was rebuilt from comments posted in 2025 and 2026, with the same rules applied to both years.
 
-| Report | Comparisons | Authors | Threads | Leader | Rank range | Finished first |
+[Gemini 4 Neon](https://spoj.github.io/anecdata-arena/llm/#llm/all) leads the default **Conservative** LLM ranking. It subtracts a larger penalty from less certain estimates. Switch to [Estimated](https://spoj.github.io/anecdata-arena/llm/#llm/all?sort=estimated) to see the fitted Elo order and rank ranges reported below.
+
+| Report | Comparisons | Authors | Threads | Leader by estimate | Rank range | Finished first |
 | --- | ---: | ---: | ---: | --- | ---: | ---: |
 | [LLMs](llm/README.md) | 10,203 | 3,589 | 2,062 | MiniMax-M4 | 1–6 | 44.2% |
 | [Decision models](decision/README.md) | 56 | 42 | 26 | Direct results only | — | — |
@@ -16,7 +18,7 @@ This snapshot contains **11,320 comparisons** and 37 unscored field notes throug
 
 ## What changes the answer?
 
-- **The question.** [MiniMax-M4](https://spoj.github.io/anecdata-arena/llm/#llm/all/minimax-m4) leads All, with 11 comparisons from 8 authors. [Gemini 4 Neon](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gemini-4-neon) leads [Quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality). Its estimated advantage over [Gemini 4 Carbon](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gemini-4-carbon) is 9 Elo; the resampled difference ranges from −185 to +222. [Why one comment can support different winners](llm/README.md#one-comment-different-answers).
+- **The question.** [MiniMax-M4](https://spoj.github.io/anecdata-arena/llm/#llm/all/minimax-m4?sort=estimated) leads All by estimated Elo, with 11 comparisons from 8 authors. [Gemini 4 Neon](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gemini-4-neon) leads [Quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality). Its estimated advantage over [Gemini 4 Carbon](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gemini-4-carbon) is 9 Elo; the resampled difference ranges from −185 to +222. [Why one comment can support different winners](llm/README.md#one-comment-different-answers).
 - **The dates.** We found 1,964 qualifying comments in 2025 and 5,058 in 2026. Comments have no age penalty. In the explorer, open **Comments by posting month** below the filters, or see [coverage by month](llm/history/README.md). The [quality timeline](https://spoj.github.io/anecdata-arena/llm/#llm/quality/time) groups models by release date instead.
 - **The opponent.** On Quality, 11.8% of possible model pairs released less than 90 days apart have a direct comparison, versus 2.0% of those released further apart. An estimate between two models can depend entirely on shared opponents.
 - **The evidence.** The [decision explorer](https://spoj.github.io/anecdata-arena/decision/) separates 47 comparisons between decision models from nine against other tools. Its 37 [field notes](https://spoj.github.io/anecdata-arena/decision/#decision/notes) contribute no votes.

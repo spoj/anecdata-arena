@@ -2,13 +2,27 @@
 
 **7,022 comments** by 3,589 authors in 2,062 discussions give 10,203 direct comparisons. [Explore all 330 releases](https://spoj.github.io/anecdata-arena/llm/), including 121 with direct evidence but no overall rank. For progress in the work itself, use [Quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality/time), not All.
 
-| View | Comments | Comparisons | Authors | Ranked | Leader | Rank range | First | Usable draws |
+## Two ways to rank
+
+**Conservative** is the default. Its score is **estimated Elo − 1.96 × model standard error**. The standard error comes from the fitted Bradley–Terry model (`elo_se_fisher`), not from resampling authors. A less precise estimate gets a larger penalty. This is a sorting rule, not a guaranteed lower bound. We sort before rounding and break ties by estimated rank.
+
+| View | Conservative leader | Score | Estimated rank |
+| --- | --- | ---: | ---: |
+| [All](https://spoj.github.io/anecdata-arena/llm/#llm/all) | Gemini 4 Neon | 1,835 | 3 |
+| [Quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality) | Gemini 4 Neon | 2,003 | 1 |
+| [Choice](https://spoj.github.io/anecdata-arena/llm/#llm/preference) | GPT-5.6 Luna | 1,618 | 3 |
+| [Speed](https://spoj.github.io/anecdata-arena/llm/#llm/speed) | Claude Haiku 4.5 | 1,637 | 2 |
+| [Cost](https://spoj.github.io/anecdata-arena/llm/#llm/cost) | DeepSeek V4 Flash | 1,964 | 6 |
+
+**Estimated** orders models by fitted Elo, without the penalty. Both orders use exactly the same comments, weights and eligible models. The timeline, head-to-head estimates, resampled ranks, first-place shares and discussion checks always use estimated Elo. The following tables and downloaded fits report that order.
+
+| View | Comments | Comparisons | Authors | Ranked | Estimated leader | Rank range | First | Usable draws |
 | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: |
-| [All](https://spoj.github.io/anecdata-arena/llm/#llm/all) | 7,022 | 10,203 | 3,589 | 209 | MiniMax-M4 | 1–6 | 44.2% | 1,768 / 2,000 |
-| [Quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality) | 5,003 | 7,222 | 2,778 | 183 | Gemini 4 Neon | 1–7 | 21.8% | 1,767 / 2,000 |
-| [Choice](https://spoj.github.io/anecdata-arena/llm/#llm/preference) | 1,195 | 1,401 | 927 | 82 | Gemini 4 Neon | 1–7 | 64.8% | 1,914 / 2,000 |
-| [Speed](https://spoj.github.io/anecdata-arena/llm/#llm/speed) | 1,014 | 1,332 | 752 | 91 | Claude 3.5 Sonnet | 1–19 | 19.4% | 1,889 / 2,000 |
-| [Cost](https://spoj.github.io/anecdata-arena/llm/#llm/cost) | 1,694 | 2,393 | 1,100 | 115 | Gemini 1.5 Flash | 1–5 | 56.5% | 1,787 / 2,000 |
+| [All](https://spoj.github.io/anecdata-arena/llm/#llm/all?sort=estimated) | 7,022 | 10,203 | 3,589 | 209 | MiniMax-M4 | 1–6 | 44.2% | 1,768 / 2,000 |
+| [Quality](https://spoj.github.io/anecdata-arena/llm/#llm/quality?sort=estimated) | 5,003 | 7,222 | 2,778 | 183 | Gemini 4 Neon | 1–7 | 21.8% | 1,767 / 2,000 |
+| [Choice](https://spoj.github.io/anecdata-arena/llm/#llm/preference?sort=estimated) | 1,195 | 1,401 | 927 | 82 | Gemini 4 Neon | 1–7 | 64.8% | 1,914 / 2,000 |
+| [Speed](https://spoj.github.io/anecdata-arena/llm/#llm/speed?sort=estimated) | 1,014 | 1,332 | 752 | 91 | Claude 3.5 Sonnet | 1–19 | 19.4% | 1,889 / 2,000 |
+| [Cost](https://spoj.github.io/anecdata-arena/llm/#llm/cost?sort=estimated) | 1,694 | 2,393 | 1,100 | 115 | Gemini 1.5 Flash | 1–5 | 56.5% | 1,787 / 2,000 |
 
 Each row answers a different question. A comment can appear in more than one row. A model with a handful of wins can land near the top, so check its authors, discussions and range before drawing a conclusion. **First** is the share of usable author resamples in which the model finished first, not the probability it is the best model.
 
@@ -26,7 +40,7 @@ Each row answers a different question. A comment can appear in more than one row
 
 These are direct counts for GPT-5.2, before weighting. All takes an explicit choice if available, then falls back to quality, speed and cost, in that order, skipping mixed or unclear results. Across the corpus that yielded 1,401 primary verdicts on choice, 6,629 on quality, 608 on speed and 1,565 on cost. We did not import a previous winner or give any releases special treatment.
 
-## Quality
+## Quality by estimated Elo
 
 [Gemini 4 Neon](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gemini-4-neon) leads [Gemini 4 Carbon](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gemini-4-carbon) by 9 Elo. The middle 95% of resampled differences runs from −185 to +222. Their [direct tally](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gemini-4-neon/gemini-4-carbon) is 2–2–2 (wins, losses, ties for Gemini 4 Neon).
 
@@ -47,7 +61,7 @@ These are direct counts for GPT-5.2, before weighting. All takes an explicit cho
 | 11 | [Claude Fable 5.1](https://spoj.github.io/anecdata-arena/llm/#llm/quality/claude-fable-5.1) | 110 | 83 | 53 | 1,926 | 8–24 | 0.0% |
 | 12 | [GPT-6 Astra](https://spoj.github.io/anecdata-arena/llm/#llm/quality/gpt-6-astra) | 145 | 83 | 60 | 1,924 | 7–24 | 0.0% |
 
-## All
+## All by estimated Elo
 
 [MiniMax-M4](https://spoj.github.io/anecdata-arena/llm/#llm/all/minimax-m4) leads [Muse Ember 1.1](https://spoj.github.io/anecdata-arena/llm/#llm/all/muse-ember-1.1) by 79 Elo. The middle 95% of resampled differences runs from −260 to +478. Nobody in this view compared the two directly. The estimate comes from other opponents.
 
