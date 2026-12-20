@@ -1607,6 +1607,14 @@
     "sub": "Cursor",
     "short": "Cursor Composer 2"
   },
+  "lfm2.5-350m": {
+    "label": "LFM2.5-350M",
+    "launch": "2026-03-31",
+    "announcement": "https://www.liquid.ai/blog/lfm2-5-350m-no-size-left-behind",
+    "launch_thread": null,
+    "sub": "Liquid AI",
+    "short": "LFM2.5-350M"
+  },
   "qwen3.6-plus": {
     "label": "Qwen3.6-Plus",
     "launch": "2026-04-01",
@@ -2543,6 +2551,14 @@
     "sub": "Z.ai",
     "short": "GLM-5.4"
   },
+  "klm-1.6-chat": {
+    "label": "KLM-1.6 Chat",
+    "launch": "2026-11-28",
+    "announcement": "https://huggingface.co/MinimaLabs/KLM-1.6-Chat",
+    "launch_thread": null,
+    "sub": "Minima Labs",
+    "short": "KLM-1.6 Chat"
+  },
   "amazon-ergo": {
     "label": "Amazon Ergo",
     "launch": "2026-12-01",
@@ -2574,6 +2590,14 @@
     "launch_thread": 50755448,
     "sub": "Alibaba",
     "short": "Qwen4 35B-A3B"
+  },
+  "sc117-qwen4-35b-a3b-abliterated": {
+    "label": "SC117 Qwen4-35B-A3B Abliterated UD GGUF",
+    "launch": "2026-12-04",
+    "announcement": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+    "launch_thread": null,
+    "sub": "SC117",
+    "short": "SC117 Qwen4-35B-A3B Abliterated UD GGUF"
   },
   "muse-ember-1.1": {
     "label": "Muse Ember 1.1",

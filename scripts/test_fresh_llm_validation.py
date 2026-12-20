@@ -113,8 +113,8 @@ class FreshProvenance(unittest.TestCase):
     def test_utc_window_and_availability(self):
         row, item = fresh()
         for stamp, valid in (("2024-12-31T23:59:59Z", False), ("2025-01-01T00:00:00Z", True),
-                             ("2026-12-19T17:59:59.999999Z", True), ("2026-12-19T18:00:00Z", False),
-                             ("2026-12-19T19:00:00+01:00", False)):
+                             ("2026-12-19T18:00:00Z", True), ("2026-12-20T16:44:59.999999Z", True),
+                             ("2026-12-20T16:45:00Z", False), ("2026-12-20T17:45:00+01:00", False)):
             with self.subTest(stamp=stamp):
                 args = (dict(row, created_at=stamp), dict(item, created_at=stamp), models())
                 if valid:
