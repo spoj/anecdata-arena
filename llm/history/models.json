@@ -2479,6 +2479,14 @@
     "sub": "Anthropic",
     "short": "Claude Fable 5.2"
   },
+  "claude-mythos-5.2": {
+    "label": "Claude Mythos 5.2",
+    "launch": "2026-11-09",
+    "announcement": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
+    "launch_thread": 50429906,
+    "sub": "Anthropic",
+    "short": "Claude Mythos 5.2"
+  },
   "muse-ember-1.0": {
     "label": "Muse Ember 1.0",
     "launch": "2026-11-09",
