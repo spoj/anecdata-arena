@@ -1,6 +1,6 @@
 # Reading and labeling LLM comparisons
 
-This is a fresh reading of Hacker News comments from **January 1, 2025 through December 22, 2026 at 05:45 UTC** (exclusive). The [release catalogue](../history/models.json) describes which releases we could identify in accepted comparisons. It is not a shortlist for searching or a set of favorites to keep ranked.
+This is a fresh reading of Hacker News comments from **January 1, 2025 through December 22, 2026 at 17:00 UTC** (exclusive). The [release catalogue](../history/models.json) describes which releases we could identify in accepted comparisons. It is not a shortlist for searching or a set of favorites to keep ranked.
 
 ## From the archive to a vote
 
