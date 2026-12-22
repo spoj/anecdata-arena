@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Hacker News Algolia harvester for the Personal Agents Anecdata Arena (2026).
+"""Legacy seven-agent search, not the current review (see ../data/README.md).
 
 Fetches HN comments & launch/comparison story trees covering 7 personal/always-on agents:
   dots, duet, grokbot, muse, openclaw, hermes, claude-code
 
 Outputs:
-  - personal/evidence/hn_raw.jsonl        (cleaned candidate records with full provenance)
+  - personal/evidence/_candidates.jsonl (unreviewed candidates)
   - personal/evidence/_cand_shard_{1..4}.jsonl (when run with --make-shards)
 """
 
@@ -26,7 +26,7 @@ from typing import Any
 import requests
 
 PERSONAL_ROOT = Path(__file__).resolve().parents[1]
-RAW_OUT = PERSONAL_ROOT / "evidence" / "hn_raw.jsonl"
+RAW_OUT = PERSONAL_ROOT / "evidence" / "_candidates.jsonl"
 ALGOLIA_SEARCH = "https://hn.algolia.com/api/v1/search_by_date"
 ALGOLIA_SEARCH_REL = "https://hn.algolia.com/api/v1/search"
 ALGOLIA_ITEM = "https://hn.algolia.com/api/v1/items/{item_id}"

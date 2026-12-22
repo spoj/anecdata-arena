@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 .DS_Store
 *.log
+/llm/evidence/_candidates.jsonl
+/personal/evidence/_cand*.jsonl

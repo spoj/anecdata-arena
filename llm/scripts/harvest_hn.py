@@ -1,12 +1,12 @@
 """
-Hacker News harvester for the LLM Anecdata Arena project (Dec 2026).
+Legacy HN search, not the current review (see ../data/README.md).
 
 Fetches post-2026-11-01 HN items via the Algolia API:
   1. Exhaustive paginated `search_by_date` across single-model and pairwise queries.
   2. Full comment trees (`api/v1/items/<story_id>`) for major launch/comparison stories
      so comments preserve story_title and parent_text context.
 
-Writes cleaned, deduplicated candidate records to `evidence/hn_raw.jsonl` and prints
+Writes cleaned, deduplicated candidate records to `evidence/_candidates.jsonl` and prints
 candidate breakdown statistics for manual pairwise classification.
 """
 
@@ -27,7 +27,7 @@ import requests
 
 LLM_ROOT = Path(__file__).resolve().parents[1]
 BASE_DIR = LLM_ROOT
-RAW_OUT = LLM_ROOT / "evidence" / "hn_raw.jsonl"
+RAW_OUT = LLM_ROOT / "evidence" / "_candidates.jsonl"
 
 # Exact Unix timestamps (UTC)
 SEP_22_2026_TS = 1790035200
@@ -577,7 +577,7 @@ def flatten_tree(
 
 
 def run_wave2_carbon() -> None:
-    """Incrementally fetch Gemini 4 Carbon items (>=2026-10-28) and append new ones to evidence/hn_raw.jsonl."""
+    """Incrementally fetch Gemini 4 Carbon items (>=2026-10-28) and append new ones to the candidate file."""
     existing_ids: set[str] = set()
     existing_records: list[dict[str, Any]] = []
     if RAW_OUT.exists():
@@ -847,7 +847,7 @@ def main() -> None:
 
 
 def run_wave3_10model() -> None:
-    """Incrementally fetch Wave-3 models (Hydrogen, Sonnet 5.5, GPT-6 Luna, DeepSeek-V4.1-Flash-1017) and append new records to evidence/hn_raw.jsonl."""
+    """Incrementally fetch Wave-3 models (Hydrogen, Sonnet 5.5, GPT-6 Luna, DeepSeek-V4.1-Flash-1017) and append new records to the candidate file."""
     WAVE3_MODELS = {
         "gemini-4-hydrogen",
         "claude-sonnet-5.5",
