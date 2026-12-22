@@ -294,7 +294,7 @@ function methodText(fit) {
   const specific = {
     llm: shared + " Selecting a family shows its releases in date order with their ranks against the full field.",
     harness: "Recent comparisons count more. A vote loses half its weight every 180 days. The adjusted view estimates a separate effect for the model family in bundled comparisons. Same model and Interface use distinct sets of comments.",
-    personal: "All includes both managed and self-hosted agents. " + shared,
+    personal: "All includes both managed and self-hosted agents. " + shared + " A matchup’s Elo range is the middle 95% of score differences in the same author resamples.",
     lang: "All includes general preferences. Each narrower view uses only comparisons tagged for that topic.",
   };
   const draws = fit.bootstrap_B.toLocaleString("en-US");
@@ -623,7 +623,7 @@ function renderEvidence() {
   state.page = Math.max(0, Math.min(pages - 1, state.page));
   const startAt = state.page * pageSize;
   const tallyRows = state.arena === "decision" && state.search.trim() ? groups.flat() : pairs;
-  el("matchup").innerHTML = matchup(tallyRows) + (hasTimeline() ? pairEstimate() : "");
+  el("matchup").innerHTML = matchup(tallyRows) + pairEstimate();
   const matches = usesJudgmentAxes(state.arena) ? groups.reduce((total, rows) => total + rows.length, 0) : 0;
   const prefix = matches > groups.length ? count(matches, "comparison") + " in " : "";
   el("found").textContent = !pairs.length ? "" : groups.length ?

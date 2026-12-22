@@ -310,12 +310,19 @@ for (const [name, arena] of Object.entries(DATA)) {
       matchups.tested++;
       assert.doesNotMatch(ids.matchup.innerHTML, noInvalidValues);
       assert.deepEqual(Array.from(api.selectedPairs()), direct);
+      if (isPersonal) {
+        const supported = [a, b].every(id => fit.leaderboard.some(r => r.id === id && ranked(r)));
+        assert.equal(ids.matchup.innerHTML.includes("Elo gap unavailable"), !supported);
+        assert.equal(ids.matchup.innerHTML.includes("middle 95%"), supported && fit.bootstrap_kept > 0);
+        assert.doesNotMatch(ids.matchup.innerHTML, /days? apart|Both released/);
+      }
       if (!direct.length) {
         matchups.no_direct_evidence++;
         assert.match(ids.matchup.innerHTML, /No direct comparisons/);
         assert.equal(ids.comments.innerHTML, "");
-        if (fit.gaps) {
-          const links = [...ids.matchup.innerHTML.matchAll(/href="#llm\/(?:all|quality)\/([^/"]+)\/([^/"]+)"/g)];
+        if (fit.gaps || isPersonal) {
+          const route = new RegExp('href="#' + name + '/' + key + '/([^/"]+)/([^/"]+)"', "g");
+          const links = [...ids.matchup.innerHTML.matchAll(route)];
           if (component.get(a) !== component.get(b)) {
             assert.equal(links.length, 0);
           } else {
@@ -738,6 +745,7 @@ function auditPersonalExplorer() {
       sample_counts: {raw_quotes: rows.length, comments, threads: comments, net_votes: rows.length,
         unique_authors: new Set(rows.map(r => r.au)).size},
       bootstrap_B: 20, bootstrap_kept: key === "all" ? 10 : 0, thread_fits: 0,
+      difference_ranges: key === "all" ? {[b]: {[a]: [-12, 210]}} : {},
       leaderboard: [a, b, c].map((id, i) => {
         const active = rows.filter(r => r.a === id || r.b === id);
         const details = {id, raw_n: active.length, authors_n: new Set(active.map(r => r.au)).size,
@@ -780,6 +788,10 @@ function auditPersonalExplorer() {
 
   p.go(`#personal/all/${a}/${b}`);
   assert.match(e.matchup.innerHTML, /5 direct comments by 5 authors/);
+  assert.match(e.matchup.innerHTML, /\+70 Elo \(middle 95% from −12 to \+210\)/);
+  p.go(`#personal/all/${b}/${a}`);
+  assert.match(e.matchup.innerHTML, /−70 Elo \(middle 95% from −210 to \+12\)/);
+  p.go(`#personal/all/${a}/${b}`);
   assert.match(e.matchup.innerHTML, /1 tie/);
   e.estimated.fire("click");
   assert.equal(p.window.location.hash, `#personal/all/${a}/${b}?sort=estimated`);

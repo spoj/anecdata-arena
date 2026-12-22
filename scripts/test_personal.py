@@ -173,6 +173,10 @@ class PersonalArena(unittest.TestCase):
         self.assertEqual(observed["h2h"]["a"]["c"]["l"], 4)
         self.assertIsNone(observed["h2h"]["a"]["c"]["bt"])
         self.assertGreater(observed["elo_by_id"]["a"], observed["elo_by_id"]["b"])
+        ranges = observed["difference_ranges"]
+        self.assertEqual(set(ranges), {"a", "b"})
+        self.assertEqual(ranges["a"]["b"], [-x for x in reversed(ranges["b"]["a"])])
+        self.assertEqual(fits["all_polish_inf"]["difference_ranges"], {})
         # Unranked c's wins still enter the fit.
         ab_rows = [r for r in rows if r["sorted_pair"] == ["a", "b"]]
         standalone = arena.serialize_bt_fit(ab_rows, ["a", "b"], arena.PERSONAL_META,

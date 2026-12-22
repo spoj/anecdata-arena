@@ -43,7 +43,7 @@ class CommentBudget(unittest.TestCase):
             + comment("104", "4", ("a", "b", "a", "a"), author="bob")
         )
 
-    def test_loader_allows_three_distinct_pairs_only_for_llm(self):
+    def test_loader_allows_three_distinct_pairs_for_llm_but_not_lang(self):
         initial = self.rows[:3]
         with tempfile.TemporaryDirectory() as folder:
             def load(name, rows):

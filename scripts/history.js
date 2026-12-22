@@ -213,7 +213,7 @@ function renderReleases() {
 // Show one short route through actual comments when no one discussed this pair.
 // Among equally short paths, prefer the one with the most support on its weakest edge.
 function indirectPath(first, second) {
-  const edges = viewEvidence("llm", state.key).opponents;
+  const edges = viewEvidence(state.arena, state.key).opponents;
   if (!edges.has(second) || edges.get(first)?.has(second)) return "";
   const seen = new Set();
   let level = new Map([[first, {support: Infinity, links: []}]]);
@@ -232,20 +232,22 @@ function indirectPath(first, second) {
   }
   if (!level.size) return "";
   const links = level.get(second).links.map(({a, b, n}) =>
-    `<a href="#llm/${state.key}/${escapeHTML(a)}/${escapeHTML(b)}${sortSuffix()}">${label(a)} vs ${label(b)} · ${count(n, "comment")} ↗</a>`);
-  return `<div class="path">One way the comments connect these models${links.join("")}</div>`;
+    `<a href="#${state.arena}/${state.key}/${escapeHTML(a)}/${escapeHTML(b)}${sortSuffix()}">${label(a)} vs ${label(b)} · ${count(n, "comment")} ↗</a>`);
+  return `<div class="path">One way the comments connect these ${entityNoun(state.arena)}s${links.join("")}</div>`;
 }
 
 function pairEstimate() {
   const {first, second} = state;
-  if (!first || !second) return "";
+  if (!first || !second || !(hasTimeline() || state.arena === "personal")) return "";
   const h = group(), fit = current();
   const diff = eloDifference(fit, first, second);
   const names = `${label(first)} vs ${label(second)}`;
   const estimate = diff === null ? `Elo gap unavailable for ${names} in this view.` :
-    `Estimate from the full ${views.llm[state.key][0]} ranking for ${names} · ${signed(diff)} Elo${intervalLabel(differenceInterval(fit, first, second))}.`;
+    `Estimate from the full ${views[state.arena][state.key][0]} ranking for ${names} · ${signed(diff)} Elo${intervalLabel(differenceInterval(fit, first, second))}.`;
+  const comparison = `<p>${estimate}</p>` + indirectPath(first, second);
+  if (!hasTimeline()) return comparison;
   const days = releaseDistance(first, second);
   const dates = [first, second].map(id => shownDate(h.meta[id].launch));
   const gap = days ? `${dates.join(" and ")} · ${count(days, "day")} apart` : `Both released ${dates[0]}`;
-  return `<p>${gap}</p><p>${estimate}</p>` + indirectPath(first, second);
+  return `<p>${gap}</p>` + comparison;
 }

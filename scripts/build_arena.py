@@ -1508,7 +1508,7 @@ def run_personal_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[
                     lam=lam, half_life_days=hl_val, B=B if published_view else min(B, 1000),
                     seed=BOOTSTRAP_SEED + 700 + seed_i * 11,
                     check_unpenalized=(crit == "all" and hl_key == "inf"),
-                    field=field, personal_comment_budget=True,
+                    field=field, personal_comment_budget=True, pair_intervals=published_view,
                 )
                 if crit != "all":
                     fit["sample_counts"].update(judgment_counts(dep_recs, crit))
