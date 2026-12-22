@@ -8,6 +8,33 @@
     "launch_thread": null,
     "sub": "Anthropic · DIY assistant"
   },
+  "codex": {
+    "label": "Codex (DIY)",
+    "short": "Codex",
+    "launch": "2025-04-16",
+    "announcement": "https://www.youtube.com/watch?v=FUq9qRwrDrI",
+    "launch_thread": null,
+    "deployment": "self_hosted",
+    "sub": "Self-hosted or DIY"
+  },
+  "opencode": {
+    "label": "OpenCode (DIY)",
+    "short": "OpenCode",
+    "launch": "2025-05-14",
+    "announcement": "https://github.com/anomalyco/opencode/releases/tag/0.0.45",
+    "launch_thread": null,
+    "deployment": "self_hosted",
+    "sub": "Self-hosted or DIY"
+  },
+  "pi": {
+    "label": "Pi (DIY)",
+    "short": "Pi",
+    "launch": "2025-11-12",
+    "announcement": "https://registry.npmjs.org/@mariozechner%2Fpi-coding-agent",
+    "launch_thread": null,
+    "deployment": "self_hosted",
+    "sub": "Self-hosted or DIY"
+  },
   "openclaw": {
     "label": "OpenClaw",
     "short": "OpenClaw",
@@ -16,6 +43,69 @@
     "announcement": "https://github.com/openclaw/openclaw/releases/tag/v1.2.0",
     "launch_thread": 46760237,
     "sub": "Self-hosted · formerly Clawdbot and Moltbot"
+  },
+  "cowork": {
+    "label": "Claude Cowork",
+    "short": "Cowork",
+    "deployment": "managed",
+    "launch": "2026-01-12",
+    "announcement": "https://www.anthropic.com/news/introducing-anthropic-labs",
+    "launch_thread": null,
+    "sub": "Anthropic · Delegated tasks"
+  },
+  "nanobot": {
+    "label": "nanobot (HKUDS)",
+    "short": "nanobot",
+    "deployment": "self_hosted",
+    "launch": "2026-02-01",
+    "announcement": "https://github.com/HKUDS/nanobot/issues/1",
+    "launch_thread": null,
+    "sub": "Self-hosted · Python"
+  },
+  "nanoclaw": {
+    "label": "NanoClaw",
+    "short": "NanoClaw",
+    "deployment": "self_hosted",
+    "launch": "2026-02-01",
+    "announcement": "https://github.com/nanocoai/nanoclaw",
+    "launch_thread": 46850205,
+    "sub": "Self-hosted · Container isolation"
+  },
+  "ironclaw": {
+    "label": "IronClaw",
+    "short": "IronClaw",
+    "deployment": "self_hosted",
+    "launch": "2026-02-09",
+    "announcement": "https://thecoding.substack.com/p/report-ironclaw-openclaw-in-rust",
+    "launch_thread": null,
+    "sub": "NEAR AI · Local or hosted"
+  },
+  "picoclaw": {
+    "label": "PicoClaw",
+    "short": "PicoClaw",
+    "deployment": "self_hosted",
+    "launch": "2026-02-09",
+    "announcement": "https://github.com/sipeed/PicoClaw#-news",
+    "launch_thread": null,
+    "sub": "Sipeed · Self-hosted"
+  },
+  "zeroclaw": {
+    "label": "ZeroClaw",
+    "short": "ZeroClaw",
+    "deployment": "self_hosted",
+    "launch": "2026-02-14",
+    "announcement": "https://github.com/zeroclaw-labs/zeroclaw",
+    "launch_thread": null,
+    "sub": "Self-hosted · Rust"
+  },
+  "nullclaw": {
+    "label": "NullClaw",
+    "short": "NullClaw",
+    "launch": "2026-02-18",
+    "announcement": "https://github.com/nullclaw/nullclaw/issues/1",
+    "launch_thread": null,
+    "deployment": "self_hosted",
+    "sub": "Self-hosted or DIY"
   },
   "hermes": {
     "label": "Hermes Agent",
@@ -34,6 +124,15 @@
     "announcement": "https://grok.com/news/introducing-grok-bot",
     "launch_thread": 49261514,
     "sub": "xAI · Managed cloud"
+  },
+  "instinct": {
+    "label": "Instinct",
+    "short": "Instinct",
+    "deployment": "managed",
+    "launch": "2026-08-15",
+    "announcement": "https://x.com/N_Sportelli/status/2088672001716072849",
+    "launch_thread": null,
+    "sub": "Invite-only assistant"
   },
   "muse": {
     "label": "Meta Muse",
@@ -61,5 +160,14 @@
     "announcement": "https://claude.com/changelog/claude-duet-research-preview",
     "launch_thread": 50186037,
     "sub": "Anthropic · Managed cloud"
+  },
+  "gemini-agent": {
+    "label": "Gemini Agent",
+    "short": "Gemini Agent",
+    "deployment": "managed",
+    "launch": "2026-12-14",
+    "announcement": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/",
+    "launch_thread": 50893169,
+    "sub": "Google · Proactive assistant"
   }
 }
