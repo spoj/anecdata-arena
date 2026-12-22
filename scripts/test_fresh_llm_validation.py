@@ -110,10 +110,15 @@ class FreshProvenance(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing exact"):
             history.validate_fresh_row(row, dict(item, objectID="101"), models())
 
-    def test_explorer_shows_exclusive_cutoff(self):
+    def test_explorer_uses_each_reviews_exclusive_cutoff(self):
+        def group(name):
+            result = dict(arena=name, title=name, window=[], entities=[], meta={})
+            return build._explorer_group(result, [], {})
+
         with patch.object(history, "HN_STOP", history.HN_START):
-            page = build.render_editorial_html({})
-        self.assertIn("before 2025-01-01 00:00 UTC", page)
+            self.assertEqual(group("llm")["screenedBefore"], "2025-01-01 00:00 UTC")
+            self.assertEqual(group("personal")["screenedBefore"], build.PERSONAL_STOP.strftime("%Y-%m-%d %H:%M UTC"))
+            self.assertNotIn("screenedBefore", group("harness"))
 
     def test_utc_window_and_availability(self):
         row, item = fresh()

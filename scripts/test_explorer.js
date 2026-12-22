@@ -204,7 +204,11 @@ for (const [name, arena] of Object.entries(DATA)) {
     assert.equal(ids["rank-table"].hidden, isPersonal && !hasRanking);
     assert.equal(ids["rank-controls"].hidden, !usesCommentBudget || (isPersonal && !hasRanking));
     assert.equal(ids.activity.hidden, !usesCommentBudget || !rows.length);
-    if (usesCommentBudget) assert.equal(new Set(rows.map(r => r.au)).size, size.unique_authors);
+    if (usesCommentBudget) {
+      assert.equal(new Set(rows.map(r => r.au)).size, size.unique_authors);
+      assert.match(arena.screenedBefore, /^\d{4}-\d\d-\d\d \d\d:\d\d UTC$/);
+      if (rows.length) assert.equal(ids["screened-before"].textContent, arena.screenedBefore);
+    }
     if (isPersonal && key !== "all") {
       assert.deepEqual(Array.from(rows, r => [r.u, r.a, r.b, r.y]),
         Array.from(arena.pairs.filter(r => eligible(r, r.judgments[key])), r =>

@@ -1724,7 +1724,9 @@ def _explorer_group(
     # Only include visible views. Complete fits, scenarios and diagnostics
     # remain in the data downloads and do not need a second fit in a browser.
     fields = ("rank", "id", "elo", "raw_n", "authors_n", *STABILITY_FIELDS)
-    if results["arena"] in ("llm", "personal"):
+    deadlines = {"llm": llm_history.HN_STOP, "personal": PERSONAL_STOP}
+    deadline = deadlines.get(results["arena"])
+    if deadline:
         fields += ("elo_se_fisher",)
     views = {}
     for key, fit in fits.items():
@@ -1740,6 +1742,7 @@ def _explorer_group(
         "title": results["title"], "window": results["window"], "entities": results["entities"],
         "meta": {e: {k: meta[k] for k in ("short", "label")} for e, meta in results["meta"].items()},
         "views": views, "pairs": [_lean_pair(r) for r in rows],
+        **({"screenedBefore": deadline.strftime("%Y-%m-%d %H:%M UTC")} if deadline else {}),
     }
 
 
@@ -1800,7 +1803,6 @@ def render_editorial_html(data: dict[str, Any], initial_arena: str = "llm") -> s
     return (
         (folder / "explorer.html").read_text(encoding="utf-8")
         .replace("@@INITIAL@@", initial_arena)
-        .replace("@@HN_STOP@@", llm_history.HN_STOP.strftime("%Y-%m-%d %H:%M UTC"))
         .replace("@@STYLE@@", (folder / "explorer.css").read_text(encoding="utf-8").rstrip())
         .replace("@@HISTORY@@", (folder / "history.js").read_text(encoding="utf-8").rstrip())
         .replace("@@DECISION@@", (folder / "decision.js").read_text(encoding="utf-8").rstrip())

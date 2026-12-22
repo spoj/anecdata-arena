@@ -26,7 +26,7 @@ const views = {
     harness_ux: ["Interface", "Comparisons of the tools’ workflows and interfaces, across models."],
   },
   personal: {
-    all: ["All", "All uses explicit choice first, then capability, setup, and trust, skipping mixed or missing answers."],
+    all: ["All", "For each pair of always-on or DIY assistants, All takes the first clear answer: choice, capability, setup, then trust."],
     capability: ["Capability", "Which agent could handle more of the work on its own?"],
     preference: ["Choice", "Which agent did the author prefer, stick with or recommend?"],
     polish: ["Setup", "Which agent was easier to set up or smoother to use?"],
@@ -589,6 +589,7 @@ function commentCard(rows) {
 function renderActivity(pairs) {
   el("activity").hidden = !usesJudgmentAxes(state.arena) || !pairs.length;
   if (el("activity").hidden) return;
+  el("screened-before").textContent = group().screenedBefore;
   const monthly = new Map(), comments = new Set();
   for (const {u, d} of pairs) {
     if (comments.has(u)) continue;
