@@ -1,8 +1,20 @@
-rank,agent_id,label,deployment,all_elo,elo_ci_low,elo_ci_high,recent_90d_elo,tier_only_elo,capability_elo,polish_elo,trust_elo,raw_quotes_n,unique_authors_n,win_rate,rank_low,rank_high,prob_rank_1,threads_n,largest_thread_id,largest_thread_n,rank_without_largest_thread,thread_rank_low,thread_rank_high
-1,grokbot,Grok Bot,managed,1606.85,1475.38,1767.29,1604.09,1498.02,1427.44,1953.68,1051.82,25,18,0.6087,1,5,0.4815,13,50292727,5,1,1,2
-2,hermes,Hermes Agent,self_hosted,1579.79,1490.57,1682.19,1558.11,1618.09,1615.65,1589.27,1892.63,51,46,0.67,1,5,0.2035,25,50366117,10,1,1,3
-3,dots,OpenAI Dots,managed,1566.02,1440.37,1733.94,1559.45,1571.83,1516.08,1640.22,1592.5,26,19,0.6196,1,5,0.2145,9,50292727,6,3,2,4
-4,claude-code,Claude Code (DIY),self_hosted,1526.74,1415.84,1642.64,1564.67,1541.43,1493.96,1176.31,2064.16,74,65,0.6643,1,6,0.043,43,47783940,11,4,3,5
-5,muse,Meta Muse,managed,1503.42,1359.8,1652.69,1498.44,1490.11,1507.87,1849.0,1345.17,20,17,0.4861,1,6,0.0445,10,50186037,5,5,4,5
-6,duet,Claude Duet,managed,1394.49,1058.71,1570.31,1400.83,1440.05,1341.72,1175.83,1081.62,17,14,0.3,2,7,0.013,6,50292727,8,7,6,7
-7,openclaw,OpenClaw,self_hosted,1322.68,1206.46,1431.59,1314.42,1340.49,1597.29,1115.7,1472.09,85,76,0.2215,5,7,0.0,41,47783940,17,7,6,7
+rank,agent_id,label,deployment,all_elo,elo_ci_low,elo_ci_high,recent_90d_elo,tier_only_elo,capability_elo,preference_elo,polish_elo,trust_elo,raw_quotes_n,unique_authors_n,win_rate,rank_low,rank_high,prob_rank_1,threads_n,largest_thread_id,largest_thread_n,rank_without_largest_thread,thread_rank_low,thread_rank_high
+1,muse,Meta Muse,managed,1669.79,1514.31,1995.57,1671.14,1648.1,,,2168.54,,24,21,0.7434,1,5,0.382883,11,49896604,5,1,1,2
+2,instinct,Instinct,managed,1635.04,1322.34,2051.1,1657.23,1654.81,,,,,10,9,0.575,1,9,0.302803,6,49896604,3,3,1,4
+3,grokbot,Grok Bot,managed,1574.63,1373.42,1881.46,1651.68,1614.33,,,2079.91,,28,20,0.5963,1,8,0.098599,12,50292727,8,4,2,4
+4,hermes,Hermes Agent,self_hosted,1569.48,1457.08,1742.52,1581.35,1627.46,1800.54,1682.94,1715.37,,47,41,0.7567,1,7,0.046046,23,47783940,9,4,2,5
+5,dots,OpenAI Dots,managed,1536.7,1339.69,1825.33,1599.3,1639.83,1666.37,,1649.04,,27,21,0.5812,1,9,0.049049,11,49896604,6,5,4,6
+6,nanoclaw,NanoClaw,self_hosted,1493.55,1329.57,1746.14,1396.62,1480.27,,1313.06,1494.48,,17,16,0.7143,1,9,0.039039,11,46850205,4,6,5,7
+7,codex,Codex (DIY),self_hosted,1407.26,749.84,1783.59,1578.03,1314.31,,,,,10,9,0.45,1,12,0.042543,9,47783940,2,9,6,9
+8,opencode,OpenCode (DIY),self_hosted,1384.22,1064.29,1744.27,1331.62,1354.99,1451.3,,,,8,8,0.6,1,12,0.030531,7,47113731,2,6,6,9
+9,duet,Claude Duet,managed,1376.22,1063.78,1666.42,1432.15,1486.66,1435.15,,1524.22,,17,13,0.3462,4,12,0.004004,7,50292727,8,7,7,9
+10,cowork,Claude Cowork,managed,1270.4,980.05,1567.15,1448.79,,,,,,11,9,0.4722,5,12,0.004505,8,47783940,3,12,10,12
+11,openclaw,OpenClaw,self_hosted,1266.63,1133.31,1399.45,1278.71,1225.32,1567.21,764.4,1132.81,1397.33,146,125,0.3575,8,12,0.0,57,47783940,21,10,10,12
+12,claude-code,Claude Code (DIY),self_hosted,1237.61,1090.89,1377.32,1313.89,1169.18,1419.36,1208.14,940.15,1694.08,66,60,0.4379,8,12,0.0,38,47028013,7,11,11,12
+,zeroclaw,ZeroClaw,self_hosted,,,,,,,,,,3,3,1.0,,,,3,47047192,1,,,
+,nullclaw,NullClaw,self_hosted,,,,,,,,,,2,2,1.0,,,,2,47364397,1,,,
+,picoclaw,PicoClaw,self_hosted,,,,,,,,,,2,1,1.0,,,,2,48056003,1,,,
+,ironclaw,IronClaw,self_hosted,,,,,,,,,,3,3,0.9091,,,,3,47004312,1,,,
+,gemini-agent,Gemini Agent,managed,,,,,,,,,,5,4,0.25,,,,2,50893169,4,,,
+,nanobot,nanobot (HKUDS),self_hosted,,,,,,,,,,3,3,0.3333,,,,3,46897737,1,,,
+,pi,Pi (DIY),self_hosted,,,,,,,,,,3,3,0.3333,,,,2,49505310,2,,,
