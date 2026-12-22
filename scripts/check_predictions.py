@@ -28,16 +28,19 @@ def reachable(W, a, b):
     return b in seen
 
 
-def by_thread(rows, entities, lam, half_life=None, *, llm_comment_budget=False):
+def by_thread(rows, entities, lam, half_life=None, *, llm_comment_budget=False, personal_comment_budget=False):
     tests = defaultdict(list)
     for row in rows:
         tests[row["story_id"]].append(row)
-    if llm_comment_budget:
+    budget = dict(llm_comment_budget=llm_comment_budget, personal_comment_budget=personal_comment_budget)
+    split_comments = llm_comment_budget or personal_comment_budget
+    if split_comments:
         # Score the union of held-out rows with the full view's capped weights.
         # Ties and inaccessible matchups do not donate their shares to others.
         test_weights = {}
-        for group, shares, total in arena.weighted_pair_groups(rows, llm_comment_budget=True):
-            scale = total / sum(shares)
+        for group, shares, total in arena.weighted_pair_groups(rows, half_life, **budget):
+            uncapped = sum(shares)
+            scale = total / uncapped if uncapped else 0.0
             test_weights.update((r["pair_id"], w * scale) for r, w in zip(group, shares))
     else:
         repeats = Counter(row["dedup_group_id"] for row in rows)
@@ -48,7 +51,7 @@ def by_thread(rows, entities, lam, half_life=None, *, llm_comment_budget=False):
     for story, held in tests.items():
         excluded = {r["author_cluster_id"] for r in held}
         train = [r for r in rows if r["story_id"] != story and r["author_cluster_id"] not in excluded]
-        W, _, _ = arena.build_win_matrix(train, entities, half_life, llm_comment_budget=llm_comment_budget)
+        W, _, _ = arena.build_win_matrix(train, entities, half_life, **budget)
         scores = arena.fit_bt_fast(W, lam)
         # One win and one loss of smoothing for the simple baseline.
         baseline = (1 + W.sum(axis=1)) / (2 + W.sum(axis=1) + W.sum(axis=0))
@@ -60,7 +63,7 @@ def by_thread(rows, entities, lam, half_life=None, *, llm_comment_budget=False):
                 skipped += 1
                 continue
             decisive += 1
-            w = test_weights[r["pair_id"]] if llm_comment_budget else 1 / repeats[r["dedup_group_id"]]
+            w = test_weights[r["pair_id"]] if split_comments else 1 / repeats[r["dedup_group_id"]]
             weight += w
             for k, predictions in enumerate((scores, baseline)):
                 diff = predictions[i] - predictions[j]
@@ -105,10 +108,10 @@ def evaluate():
         ("personal", arena.PERSONAL_MODELS), ("lang", arena.LANG_MODELS),
     ):
         folder = arena.REPO_ROOT / name / "data"
-        rows = arena.load_hn_pairs(folder / "pairs_hn.jsonl", entities)
+        rows = arena.load_personal_rows() if name == "personal" else arena.load_hn_pairs(folder / "pairs_hn.jsonl", entities)
         results[name] = by_thread(
             rows, entities, arena.PRIMARY_LAMBDA, 180 if name == "harness" else None,
-            llm_comment_budget=name == "llm",
+            llm_comment_budget=name == "llm", personal_comment_budget=name == "personal",
         )
         if name == "llm":
             results["llm_unseen_pair"] = by_pair(rows, entities)
@@ -117,6 +120,11 @@ def evaluate():
                 lam = arena.QUALITY_LAMBDA if key == "quality" else arena.SUBSET_LAMBDA
                 results[f"llm_{key}"] = by_thread(
                     arena.llm_criterion(rows, key), entities, lam, llm_comment_budget=True,
+                )
+        elif name == "personal":
+            for key in arena.PERSONAL_CRITERIA:
+                results[f"personal_{key}"] = by_thread(
+                    arena.criterion_rows(rows, key), entities, arena.SUBSET_LAMBDA, personal_comment_budget=True,
                 )
     return results
 

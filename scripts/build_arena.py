@@ -4,7 +4,7 @@
 Builds four rankings and a direct comparison explorer from Hacker News:
   1. llm/      — LLMs: pooled comparisons plus independent quality, speed, cost and preference fits
   2. harness/  — 10 Coding Agent Harnesses: Exponential Time Decay + Model-Halo Conditional Logit
-  3. personal/ — 7 Personal / Always-On Agents: Criterion Slicing + Recency Decay + Deployment Views
+  3. personal/ — Personal / Always-On Agents: independent judgments, deployment views and recency sensitivity
   4. lang/     — 10 Programming Languages: Bradley-Terry + Criterion Slicing & Recency Decay
   5. decision/ — decision models: direct results by question and separate field notes
 
@@ -48,13 +48,15 @@ QUALITY_LAMBDA = 0.05
 MODEL_HALO_LAMBDA = 0.25
 BOOTSTRAP_B = 2000
 LLM_MIN_AUTHORS = 5  # independent authors within the ranked component, per view
+PERSONAL_MIN_AUTHORS = 5
 BOOTSTRAP_SEED = 20261208
 
-# Reference date for exponential time decay (2026-12-08 end of UTC day for original 3 arenas; 2026-12-11 for Personal Agents)
+# Reference dates for recency fits. Personal sensitivity uses its review cutoff.
 T_REF_ISO = "2026-12-08T23:59:59Z"
 T_REF_TS = datetime(2026, 12, 8, 23, 59, 59, tzinfo=timezone.utc).timestamp()
-PERSONAL_T_REF_ISO = "2026-12-11T23:59:59Z"
-PERSONAL_T_REF_TS = datetime(2026, 12, 11, 23, 59, 59, tzinfo=timezone.utc).timestamp()
+PERSONAL_T_REF_ISO = "2026-12-22T17:00:00Z"
+PERSONAL_STOP = datetime.fromisoformat(PERSONAL_T_REF_ISO.replace("Z", "+00:00"))
+PERSONAL_T_REF_TS = PERSONAL_STOP.timestamp()
 
 ANON_AUTHORS = {
     "", "[deleted]", "deleted", "[removed]", "removed",
@@ -130,19 +132,6 @@ LANG_META: dict[str, dict[str, Any]] = {
     "kotlin": {"label": "Kotlin", "short": "Kotlin", "sub": "JVM/Multiplatform · Static · GC"},
 }
 
-PERSONAL_MODELS = [
-    "dots",
-    "duet",
-    "grokbot",
-    "muse",
-    "openclaw",
-    "hermes",
-    "claude-code",
-]
-
-PERSONAL_MANAGED = ["dots", "duet", "grokbot", "muse"]
-PERSONAL_SELF_HOSTED = ["openclaw", "hermes", "claude-code"]
-
 PERSONAL_META: dict[str, dict[str, Any]] = {
     "dots": {"label": "OpenAI Dots", "short": "Dots", "sub": "OpenAI · Managed Cloud · Always-on VM", "deployment": "managed", "launch": "2026-09-29"},
     "duet": {"label": "Claude Duet", "short": "Duet", "sub": "Anthropic · Managed Cloud · Proactive", "deployment": "managed", "launch": "2026-10-21"},
@@ -153,7 +142,13 @@ PERSONAL_META: dict[str, dict[str, Any]] = {
     "claude-code": {"label": "Claude Code (DIY)", "short": "Claude Code", "sub": "Anthropic · DIY CLI · Cron / MCP", "deployment": "self_hosted", "launch": "2026-01-01"},
 }
 
+PERSONAL_MODELS = list(PERSONAL_META)
+PERSONAL_MANAGED = [aid for aid, m in PERSONAL_META.items() if m["deployment"] == "managed"]
+PERSONAL_SELF_HOSTED = [aid for aid, m in PERSONAL_META.items() if m["deployment"] == "self_hosted"]
+
 LLM_CRITERIA = ("quality", "speed", "cost", "preference")
+PERSONAL_CRITERIA = ("capability", "preference", "polish", "trust")
+PERSONAL_PRIMARY_AXES = ("preference", "capability", "polish", "trust")
 
 # ---------------------------------------------------------------------------
 # Helpers & General Bradley-Terry Math
@@ -183,14 +178,16 @@ def load_hn_pairs(path: Path, entities: list[str], t_ref_ts: float = T_REF_TS) -
     # Titles can change. Use the story ID on the exact archived comment.
     sources = {}
     counts = Counter()
-    llm = path.parents[1].name == "llm"
+    arena = path.parents[1].name
+    fresh = arena in ("llm", "personal")
+    strict_json = llm_history.unique_json_object if fresh else None
     evidence_path = path.parents[1] / "evidence" / "hn_raw.jsonl"
     with evidence_path.open(encoding="utf-8") as evidence:
         for line in evidence:
             if line.strip():
-                item = json.loads(line, object_pairs_hook=llm_history.unique_json_object if llm else None)
-                if llm and item["url"] in sources:
-                    raise ValueError(f"Duplicate LLM evidence for {item['url']}")
+                item = json.loads(line, object_pairs_hook=strict_json)
+                if fresh and item["url"] in sources:
+                    raise ValueError(f"{path}: duplicate archived evidence for {item['url']}")
                 sources[item["url"]] = item
     ent_set = set(entities)
     rows: list[dict[str, Any]] = []
@@ -200,7 +197,7 @@ def load_hn_pairs(path: Path, entities: list[str], t_ref_ts: float = T_REF_TS) -
             s = line.strip()
             if not s:
                 continue
-            obj = json.loads(s, object_pairs_hook=llm_history.unique_json_object if llm else None)
+            obj = json.loads(s, object_pairs_hook=strict_json)
             if obj.get("platform") != "hn":
                 raise ValueError(f"{path}:{lineno}: non-HN platform {obj.get('platform')!r}")
             ma, mb = obj["model_a"], obj["model_b"]
@@ -211,29 +208,33 @@ def load_hn_pairs(path: Path, entities: list[str], t_ref_ts: float = T_REF_TS) -
             m1, m2 = sorted((ma, mb))
             canon_y = outcome if ma == m1 else (1.0 - outcome)
             url = str(obj.get("url") or "").strip()
-            if llm and (obj.get("url") != url or not re.fullmatch(r"https://news\.ycombinator\.com/item\?id=[1-9][0-9]*", url)):
+            if fresh and (obj.get("url") != url or llm_history.comment_id(url) is None):
                 raise ValueError(f"{path}:{lineno}: noncanonical HN URL {obj.get('url')!r}")
             key = (url, m1, m2)
             if key in seen_url_pair:
-                if llm:
+                if fresh:
                     raise ValueError(f"{path}:{lineno}: repeated pair on {url}")
                 continue
             seen_url_pair.add(key)
-            if not llm:
+            if not fresh:
                 counts[url] += 1
                 if counts[url] > 2:
                     raise ValueError(f"{path}:{lineno}: more than two comparisons on {url}")
             source = sources.get(url)
             if not source or not str(source.get("story_id")).isdigit():
                 raise ValueError(f"{path}:{lineno}: missing archived thread for {url}")
-            if llm:
+            if arena == "llm":
                 llm_history.validate_fresh_row(obj, source, LLM_META)
+            elif arena == "personal":
+                llm_history.validate_fresh_row(
+                    obj, source, PERSONAL_META, axes=PERSONAL_PRIMARY_AXES, stop=PERSONAL_STOP,
+                )
             elif obj.get("report_url") and not llm_history.report_in_source(obj["report_url"], source):
                 raise ValueError(f"{path}:{lineno}: report not linked in the archived comment or story")
 
             ts = parse_iso_ts(obj["created_at"])
             age_days = max(0.0, (t_ref_ts - ts) / 86400.0)
-            ak = obj["author"] if llm else normalize_author(str(obj.get("author") or ""), url)
+            ak = obj["author"] if fresh else normalize_author(str(obj.get("author") or ""), url)
             rec = dict(obj)
             rec["story_id"] = str(source["story_id"])
             rec["outcome"] = outcome
@@ -255,20 +256,25 @@ def decay_weight(age_days: float, half_life_days: float | None) -> float:
 
 def weighted_pair_groups(
     records: list[dict[str, Any]], half_life_days: float | None = None, *,
-    llm_comment_budget: bool = False,
+    llm_comment_budget: bool = False, personal_comment_budget: bool = False,
 ) -> Iterator[tuple[list[dict[str, Any]], list[float], float]]:
     """Yield author-pair rows, their relative weights and their total fit weight."""
     if llm_comment_budget and half_life_days is not None:
         raise ValueError("LLM comment budgets do not use time decay")
+    if llm_comment_budget and personal_comment_budget:
+        raise ValueError("Select just one comment budget")
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for r in records:
         grouped[r["dedup_group_id"]].append(r)
-    if llm_comment_budget:
-        # The loader enforces one row per unordered pair per comment. Count
-        # only the rows eligible for this fit, after projecting any criterion.
+    if llm_comment_budget or personal_comment_budget:
+        # Count only pairs eligible in this fit. Decay (personal sensitivity
+        # only) applies to shares before any proportional author-pair cap.
         comment_sizes = Counter(r["url"] for r in records)
         for rows in grouped.values():
-            shares = [1.0 / comment_sizes[r["url"]] for r in rows]
+            if half_life_days is None:
+                shares = [1.0 / comment_sizes[r["url"]] for r in rows]
+            else:
+                shares = [decay_weight(r["age_days"], half_life_days) / comment_sizes[r["url"]] for r in rows]
             yield rows, shares, min(1.0, sum(shares))
     else:
         for rows in grouped.values():
@@ -303,7 +309,7 @@ def build_win_matrix(
     records: list[dict[str, Any]],
     entities: list[str],
     half_life_days: float | None = None,
-    *, llm_comment_budget: bool = False,
+    *, llm_comment_budget: bool = False, personal_comment_budget: bool = False,
 ) -> tuple[np.ndarray, Mapping[str, np.ndarray], dict[str, Any]]:
     M = len(entities)
     idx_map = {e: i for i, e in enumerate(entities)}
@@ -314,7 +320,10 @@ def build_win_matrix(
     model_raw_n = np.zeros(M, dtype=np.int64)
     model_authors: list[set[str]] = [set() for _ in range(M)]
 
-    for rows, ws, g_w in weighted_pair_groups(records, half_life_days, llm_comment_budget=llm_comment_budget):
+    for rows, ws, g_w in weighted_pair_groups(
+        records, half_life_days, llm_comment_budget=llm_comment_budget,
+        personal_comment_budget=personal_comment_budget,
+    ):
         m1, m2 = rows[0]["sorted_pair"]
         i, j = idx_map[m1], idx_map[m2]
         cid = rows[0]["author_cluster_id"]
@@ -368,6 +377,8 @@ def build_win_matrix(
 
 def is_strongly_connected(W: np.ndarray, eps: float = 1e-12) -> bool:
     n = W.shape[0]
+    if n == 0:
+        return False
     for rev in (False, True):
         vis = [False] * n
         q = [0]
@@ -387,7 +398,7 @@ def is_strongly_connected(W: np.ndarray, eps: float = 1e-12) -> bool:
 
 
 def helmert_basis(n: int) -> np.ndarray:
-    Q = np.zeros((n, n - 1), dtype=np.float64)
+    Q = np.zeros((n, max(0, n - 1)), dtype=np.float64)
     for k in range(n - 1):
         norm = math.sqrt((k + 1) * (k + 2))
         Q[: k + 1, k] = 1.0 / norm
@@ -422,7 +433,7 @@ def fit_bt_newton(W: np.ndarray, lam: float = PRIMARY_LAMBDA, tol: float = 1e-12
     for it in range(1, max_iter + 1):
         iters = it
         ll, grad, H = bt_eval(beta, W, lam)
-        if float(np.max(np.abs(grad))) < tol:
+        if float(np.max(np.abs(grad), initial=0.0)) < tol:
             converged = True
             break
         H_sys = H if lam > 0.0 else (H + ones_mat)
@@ -449,10 +460,11 @@ def fit_bt_newton(W: np.ndarray, lam: float = PRIMARY_LAMBDA, tol: float = 1e-12
         else:
             beta = beta + alpha * step
 
-    beta -= np.mean(beta)
+    if n:
+        beta -= np.mean(beta)
     ll_pen, grad, H = bt_eval(beta, W, lam)
     ll_data, _, _ = bt_eval(beta, W, 0.0)
-    g_norm = float(np.max(np.abs(grad)))
+    g_norm = float(np.max(np.abs(grad), initial=0.0))
     if g_norm < max(tol, 1e-10):
         converged = True
 
@@ -548,7 +560,7 @@ def supported_field(
         active -= component
         if len(component) > len(largest):
             largest = component
-    return np.array([e in largest for e in entities])
+    return np.array([e in largest for e in entities], dtype=bool)
 
 
 def connected_draws(matrices: np.ndarray, field: np.ndarray) -> np.ndarray:
@@ -825,10 +837,11 @@ def serialize_bt_fit(
     check_unpenalized: bool = False,
     pair_intervals: bool = False,
     field: np.ndarray | None = None,
-    *, llm_comment_budget: bool = False,
+    *, llm_comment_budget: bool = False, personal_comment_budget: bool = False,
 ) -> dict[str, Any]:
     def matrix_for(rows):
-        return build_win_matrix(rows, entities, half_life_days, llm_comment_budget=llm_comment_budget)
+        return build_win_matrix(rows, entities, half_life_days, llm_comment_budget=llm_comment_budget,
+                                personal_comment_budget=personal_comment_budget)
 
     W, cluster_W, stats = matrix_for(records)
     fit = fit_bt_newton(W, lam=lam)
@@ -841,7 +854,9 @@ def serialize_bt_fit(
     observed = stats["model_raw_n"] > 0
     if field is None:
         field = observed
-        if llm_comment_budget and not connected_draws(W[None, :, :], observed)[0]:
+        if personal_comment_budget:
+            field = supported_field(records, entities, min_authors=PERSONAL_MIN_AUTHORS)
+        elif llm_comment_budget and not connected_draws(W[None, :, :], observed)[0]:
             # Generic callers can omit a field. Production LLM views always
             # pass an explicit five-author core, independent of outcomes.
             field = supported_field(records, entities)
@@ -959,12 +974,14 @@ def serialize_bt_fit(
 # ---------------------------------------------------------------------------
 
 
-def attach_judgments(records: list[dict[str, Any]], path: Path) -> None:
+def attach_judgments(
+    records: list[dict[str, Any]], path: Path, *, axes: tuple[str, ...] = llm_history.PRIMARY_AXES,
+) -> None:
     """Validate a one-to-one join. Never fall back to the primary verdict."""
     pairs = {r["pair_id"]: r for r in records}
     if len(pairs) != len(records):
-        raise ValueError("Duplicate LLM pair ID")
-    expected = {"pair_id", *LLM_CRITERIA}
+        raise ValueError(f"{path}: duplicate pair ID in comparisons")
+    expected = {"pair_id", *axes}
     with path.open(encoding="utf-8") as file:
         for line_no, line in enumerate(file, 1):
             if not line.strip():
@@ -978,13 +995,13 @@ def attach_judgments(records: list[dict[str, Any]], path: Path) -> None:
             row = pairs.pop(pid)
             if row.get("fresh_review") is not True or llm_history.LEGACY_FLAGS.intersection(row):
                 raise ValueError(f"{pid} not a fresh four-axis comparison")
-            llm_history.validate_primary(row, obj)
+            llm_history.validate_primary(row, obj, axes=axes)
             row["judgments"] = obj
     if pairs:
         raise ValueError(f"Missing judgments for {len(pairs)} pairs including {next(iter(pairs))}")
 
 
-def llm_criterion(records: list[dict[str, Any]], criterion: str) -> list[dict[str, Any]]:
+def criterion_rows(records: list[dict[str, Any]], criterion: str) -> list[dict[str, Any]]:
     """Orient a single question in both original and canonical pair order."""
     rows = []
     for row in records:
@@ -997,6 +1014,14 @@ def llm_criterion(records: list[dict[str, Any]], criterion: str) -> list[dict[st
             "canonical_outcome": 0.5 if decision == "tie" else float(decision == row["sorted_pair"][0]),
         })
     return rows
+
+
+llm_criterion = criterion_rows
+
+
+def judgment_counts(records: list[dict[str, Any]], criterion: str) -> dict[str, int]:
+    counts = Counter(r["judgments"][criterion] for r in records)
+    return {"ties": counts["tie"], "mixed": counts["mixed"], "unreported": counts[None]}
 
 
 def llm_scenarios(quality: dict[str, Any]) -> dict[str, Any]:
@@ -1047,10 +1072,7 @@ def run_llm_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str, 
         )
         if quality:
             fits[key]["gaps"] = llm_history.release_gaps(LLM_META, sub)
-        answers = Counter(r["judgments"][key] for r in records)
-        fits[key]["sample_counts"].update({
-            "ties": answers["tie"], "mixed": answers["mixed"], "unreported": answers[None],
-        })
+        fits[key]["sample_counts"].update(judgment_counts(records, key))
 
     dates = sorted(str(r["created_at"])[:10] for r in records)
     return {
@@ -1453,9 +1475,16 @@ def run_lang_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str,
 # ---------------------------------------------------------------------------
 
 
+def load_personal_rows() -> list[dict[str, Any]]:
+    folder = REPO_ROOT / "personal" / "data"
+    records = load_hn_pairs(folder / "pairs_hn.jsonl", PERSONAL_MODELS, t_ref_ts=PERSONAL_T_REF_TS)
+    attach_judgments(records, folder / "judgments.jsonl", axes=PERSONAL_PRIMARY_AXES)
+    return records
+
+
 def run_personal_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    records = load_hn_pairs(REPO_ROOT / "personal" / "data" / "pairs_hn.jsonl", PERSONAL_MODELS, t_ref_ts=PERSONAL_T_REF_TS)
-    crit_counts = Counter(r.get("criterion", "overall") for r in records)
+    records = load_personal_rows()
+    primary_counts = Counter(r["axis"] for r in records)
 
     managed_set = set(PERSONAL_MANAGED)
     self_set = set(PERSONAL_SELF_HOSTED)
@@ -1469,30 +1498,33 @@ def run_personal_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[
         ("self_hosted", PERSONAL_SELF_HOSTED, self_recs),
     ]
     hl_specs: list[tuple[str, float | None]] = [("inf", None), ("90", 90.0)]
-    crit_specs = ("all", "capability", "polish", "trust")
-
     fits: dict[str, Any] = {}
     seed_i = 0
     for dep_key, dep_ents, dep_recs in dep_specs:
-        for crit in crit_specs:
-            sub = dep_recs if crit == "all" else [r for r in dep_recs if r.get("criterion") == crit]
+        for crit in ("all", *PERSONAL_CRITERIA):
+            sub = dep_recs if crit == "all" else criterion_rows(dep_recs, crit)
+            field = supported_field(sub, dep_ents, min_authors=PERSONAL_MIN_AUTHORS)
             lam = PRIMARY_LAMBDA if crit == "all" else SUBSET_LAMBDA
             for hl_key, hl_val in hl_specs:
                 seed_i += 1
-                is_primary = (dep_key == "all" and crit == "all" and hl_key == "inf")
-                b_runs = B if is_primary else min(B, 1000)
-                fits[f"{dep_key}_{crit}_{hl_key}"] = serialize_bt_fit(
+                published_view = dep_key == "all" and hl_key == "inf"
+                fit = serialize_bt_fit(
                     sub, dep_ents, PERSONAL_META,
-                    lam=lam, half_life_days=hl_val, B=b_runs,
+                    lam=lam, half_life_days=hl_val, B=B if published_view else min(B, 1000),
                     seed=BOOTSTRAP_SEED + 700 + seed_i * 11,
                     check_unpenalized=(crit == "all" and hl_key == "inf"),
+                    field=field, personal_comment_budget=True,
                 )
+                if crit != "all":
+                    fit["sample_counts"].update(judgment_counts(dep_recs, crit))
+                fits[f"{dep_key}_{crit}_{hl_key}"] = fit
 
     dates = sorted(str(r["created_at"])[:10] for r in records)
     res = {
         "arena": "personal",
         "title": "Personal Agents",
-        "window": [dates[0], dates[-1]],
+        "rank_min_authors": PERSONAL_MIN_AUTHORS,
+        "window": [dates[0], dates[-1]] if dates else [None, None],
         "t_ref": PERSONAL_T_REF_ISO,
         "entities": PERSONAL_MODELS,
         "deployments": {
@@ -1505,7 +1537,7 @@ def run_personal_arena(B: int = BOOTSTRAP_B) -> tuple[dict[str, Any], list[dict[
             "cross_tier": cross_n,
         },
         "meta": PERSONAL_META,
-        "criterion_counts": dict(sorted(crit_counts.items())),
+        "primary_counts": {key: primary_counts[key] for key in PERSONAL_PRIMARY_AXES},
         "fits": fits,
     }
     return res, records
@@ -1610,7 +1642,7 @@ def write_arena_outputs(
     with (per_out / "arena_leaderboard.csv").open("w", encoding="utf-8", newline="") as fh:
         cols = [
             "rank", "agent_id", "label", "deployment", "all_elo", "elo_ci_low", "elo_ci_high",
-            "recent_90d_elo", "tier_only_elo", "capability_elo", "polish_elo", "trust_elo",
+            "recent_90d_elo", "tier_only_elo", *(f"{key}_elo" for key in PERSONAL_CRITERIA),
             "raw_quotes_n", "unique_authors_n", "win_rate", *STABILITY_FIELDS,
         ]
         w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
@@ -1624,9 +1656,8 @@ def write_arena_outputs(
                 "all_elo": r["elo"], "elo_ci_low": r["elo_ci_low"], "elo_ci_high": r["elo_ci_high"],
                 "recent_90d_elo": personal_res["fits"]["all_all_90"]["elo_by_id"][aid],
                 "tier_only_elo": personal_res["fits"][f"{dep}_all_inf"]["elo_by_id"][aid],
-                "capability_elo": personal_res["fits"]["all_capability_inf"]["elo_by_id"][aid],
-                "polish_elo": personal_res["fits"]["all_polish_inf"]["elo_by_id"][aid],
-                "trust_elo": personal_res["fits"]["all_trust_inf"]["elo_by_id"][aid],
+                **{f"{key}_elo": personal_res["fits"][f"all_{key}_inf"]["elo_by_id"][aid]
+                   for key in PERSONAL_CRITERIA},
                 **{field: r[field] for field in STABILITY_FIELDS},
                 "raw_quotes_n": r["raw_n"], "unique_authors_n": r["authors_n"], "win_rate": r["win_rate"],
             })
@@ -1698,7 +1729,7 @@ def _explorer_group(
     # Only include visible views. Complete fits, scenarios and diagnostics
     # remain in the data downloads and do not need a second fit in a browser.
     fields = ("rank", "id", "elo", "raw_n", "authors_n", *STABILITY_FIELDS)
-    if results["arena"] == "llm":
+    if results["arena"] in ("llm", "personal"):
         fields += ("elo_se_fisher",)
     views = {}
     for key, fit in fits.items():
@@ -1715,6 +1746,20 @@ def _explorer_group(
         "meta": {e: {k: meta[k] for k in ("short", "label")} for e, meta in results["meta"].items()},
         "views": views, "pairs": [_lean_pair(r) for r in rows],
     }
+
+
+def _explorer_context(arena: str, rows: list[dict[str, Any]]) -> dict[str, str]:
+    # Excerpts may describe just one judgment, or differ across pairs from
+    # the same comment. Embed the full source once for on-demand/offline use.
+    excerpts = defaultdict(set)
+    for r in rows:
+        excerpts[r["url"]].add(r["quote"].strip())
+    with (REPO_ROOT / arena / "evidence" / "hn_raw.jsonl").open(encoding="utf-8") as file:
+        return {
+            item["url"]: item["text"].strip()
+            for item in map(json.loads, file) if item["url"] in excerpts
+            and excerpts[item["url"]] != {item["text"].strip()}
+        }
 
 
 def explorer_data(
@@ -1735,15 +1780,11 @@ def explorer_data(
         for key in ("family", "family_label"):
             if key in meta:
                 models["meta"][mid][key] = meta[key]
-    # A saved excerpt may describe just one of the judgments. Make its full
-    # source available on demand, once per comment, including when offline.
-    excerpts = {r["url"]: r["quote"] for r in llm_rows}
-    with (REPO_ROOT / "llm" / "evidence" / "hn_raw.jsonl").open(encoding="utf-8") as file:
-        models["context"] = {
-            item["url"]: item["text"].strip()
-            for item in map(json.loads, file) if item["url"] in excerpts
-            and item["text"].strip() != excerpts[item["url"]].strip()
-        }
+    models["context"] = _explorer_context("llm", llm_rows)
+    agents = _explorer_group(personal, personal_rows, {
+        key: personal["fits"][f"all_{key}_inf"] for key in ("all", *PERSONAL_CRITERIA)
+    })
+    agents["context"] = _explorer_context("personal", personal_rows)
     return {
         "llm": models,
         "decision": decision.build(REPO_ROOT / "decision"),
@@ -1752,9 +1793,7 @@ def explorer_data(
             "all": harness["fits"]["raw_bundled"]["180"],
             **harness["scope_fits_180"],
         }),
-        "personal": _explorer_group(personal, personal_rows, {
-            key: personal["fits"][f"all_{key}_inf"] for key in ("all", "capability", "polish", "trust")
-        }),
+        "personal": agents,
         "lang": _explorer_group(lang, lang_rows, {
             key: lang["fits"][f"{key}_inf"] for key in ("all", "velocity", "performance", "safety")
         }),
@@ -1795,9 +1834,9 @@ def main() -> None:
     print(f"  Harnesses: {len(harness_rows)} HN quotes, scopes={harness_res['scope_counts']}, "
           f"180d halo={ {k: v['elo'] for k, v in adj180['model_halo'].items()} }")
 
-    print("[3/5] Fitting Personal Agents Arena (HN-only, Criterion Slicing + Recency + Deployment)...")
+    print("[3/5] Fitting Personal Agents Arena (HN-only, independent judgments + deployment and recency sensitivity)...")
     personal_res, personal_rows = run_personal_arena(B=args.bootstrap_b)
-    print(f"  Personal Agents: {len(personal_rows)} HN quotes, criteria={personal_res['criterion_counts']}, "
+    print(f"  Personal Agents: {len(personal_rows)} HN quotes, primary={personal_res['primary_counts']}, "
           f"deployments={personal_res['deployment_counts']}")
 
     print("[4/5] Fitting Programming Languages Arena (HN-only, Criterion Slicing + Recency)...")
