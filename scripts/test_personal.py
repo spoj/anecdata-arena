@@ -10,6 +10,7 @@ import numpy as np
 
 import build_arena as arena
 import check_predictions
+import verify_all
 
 
 def dump(path, rows):
@@ -130,6 +131,20 @@ class PersonalArena(unittest.TestCase):
         self.assertEqual(result["fits"]["all_trust_inf"]["sample_counts"]["mixed"], 1)
         with self.assertRaisesRegex(ValueError, "do not use time decay"):
             arena.build_win_matrix(rows, ids, 90, llm_comment_budget=True)
+
+    def test_audit_recomputes_sparse_views_and_sensitivity(self):
+        self.budget_fixture()
+        result, _ = arena.run_personal_arena(B=0)
+        with patch.multiple(verify_all, REPO_ROOT=self.root, AGENTS=arena.PERSONAL_META):
+            errors, report = [], {}
+            verify_all.audit_personal(self.pairs, result, errors, report)
+            self.assertEqual(errors, [])
+            self.assertEqual(len(report["personal_judgments"]), 30)
+            result["fits"]["managed_capability_90"]["sample_counts"]["effective_weight"] = 10
+            result["fits"]["all_trust_inf"]["sample_counts"]["mixed"] = 0
+            verify_all.audit_personal(self.pairs, result, errors, report)
+            self.assertTrue(any("managed_capability_90" in e and "weight" in e for e in errors))
+            self.assertTrue(any("all_trust_inf" in e and "counts" in e for e in errors))
 
     def test_prediction_uses_capped_test_targets_and_excludes_exact_authors(self):
         rows = self.budget_fixture()

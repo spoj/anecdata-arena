@@ -1,0 +1,65 @@
+{
+  "claude-code": {
+    "label": "Claude Code (DIY)",
+    "short": "Claude Code",
+    "deployment": "self_hosted",
+    "launch": "2025-02-24",
+    "announcement": "https://www.anthropic.com/news/claude-3-7-sonnet",
+    "launch_thread": null,
+    "sub": "Anthropic · DIY assistant"
+  },
+  "openclaw": {
+    "label": "OpenClaw",
+    "short": "OpenClaw",
+    "deployment": "self_hosted",
+    "launch": "2025-11-27",
+    "announcement": "https://github.com/openclaw/openclaw/releases/tag/v1.2.0",
+    "launch_thread": 46760237,
+    "sub": "Self-hosted · formerly Clawdbot and Moltbot"
+  },
+  "hermes": {
+    "label": "Hermes Agent",
+    "short": "Hermes",
+    "deployment": "self_hosted",
+    "launch": "2026-02-25",
+    "announcement": "https://nousresearch.com/releases",
+    "launch_thread": null,
+    "sub": "Nous Research · Self-hosted"
+  },
+  "grokbot": {
+    "label": "Grok Bot",
+    "short": "Grok Bot",
+    "deployment": "managed",
+    "launch": "2026-08-11",
+    "announcement": "https://grok.com/news/introducing-grok-bot",
+    "launch_thread": 49261514,
+    "sub": "xAI · Managed cloud"
+  },
+  "muse": {
+    "label": "Meta Muse",
+    "short": "Muse",
+    "deployment": "managed",
+    "launch": "2026-09-08",
+    "announcement": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/",
+    "launch_thread": 49615537,
+    "sub": "Meta · Managed cloud"
+  },
+  "dots": {
+    "label": "OpenAI Dots",
+    "short": "Dots",
+    "deployment": "managed",
+    "launch": "2026-09-29",
+    "announcement": "https://openai.com/index/introducing-dots/",
+    "launch_thread": 49896604,
+    "sub": "OpenAI · Managed cloud"
+  },
+  "duet": {
+    "label": "Claude Duet",
+    "short": "Duet",
+    "deployment": "managed",
+    "launch": "2026-10-21",
+    "announcement": "https://claude.com/changelog/claude-duet-research-preview",
+    "launch_thread": 50186037,
+    "sub": "Anthropic · Managed cloud"
+  }
+}

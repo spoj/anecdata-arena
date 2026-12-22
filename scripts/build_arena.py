@@ -132,16 +132,10 @@ LANG_META: dict[str, dict[str, Any]] = {
     "kotlin": {"label": "Kotlin", "short": "Kotlin", "sub": "JVM/Multiplatform · Static · GC"},
 }
 
-PERSONAL_META: dict[str, dict[str, Any]] = {
-    "dots": {"label": "OpenAI Dots", "short": "Dots", "sub": "OpenAI · Managed Cloud · Always-on VM", "deployment": "managed", "launch": "2026-09-29"},
-    "duet": {"label": "Claude Duet", "short": "Duet", "sub": "Anthropic · Managed Cloud · Proactive", "deployment": "managed", "launch": "2026-10-21"},
-    "grokbot": {"label": "Grok Bot", "short": "Grok Bot", "sub": "xAI · Managed Cloud · Multi-bot VM", "deployment": "managed", "launch": "2026-08-11"},
-    "muse": {"label": "Meta Muse", "short": "Muse", "sub": "Meta · Managed Cloud · Consumer VM", "deployment": "managed", "launch": "2026-09-08"},
-    "openclaw": {"label": "OpenClaw", "short": "OpenClaw", "sub": "OSS · Self-Hosted · BYOK (ex-Clawdbot)", "deployment": "self_hosted", "launch": "2026-01-25"},
-    "hermes": {"label": "Hermes Agent", "short": "Hermes", "sub": "Nous Research · Self-Hosted OSS · BYOK", "deployment": "self_hosted", "launch": "2026-02-25"},
-    "claude-code": {"label": "Claude Code (DIY)", "short": "Claude Code", "sub": "Anthropic · DIY CLI · Cron / MCP", "deployment": "self_hosted", "launch": "2026-01-01"},
-}
-
+PERSONAL_META = llm_history.read_models(REPO_ROOT / "personal" / "data" / "agents.json")
+for aid, agent in PERSONAL_META.items():
+    if agent.get("deployment") not in {"managed", "self_hosted"} or not agent.get("short"):
+        raise ValueError(f"Invalid agent metadata for {aid}")
 PERSONAL_MODELS = list(PERSONAL_META)
 PERSONAL_MANAGED = [aid for aid, m in PERSONAL_META.items() if m["deployment"] == "managed"]
 PERSONAL_SELF_HOSTED = [aid for aid, m in PERSONAL_META.items() if m["deployment"] == "self_hosted"]
@@ -227,7 +221,8 @@ def load_hn_pairs(path: Path, entities: list[str], t_ref_ts: float = T_REF_TS) -
                 llm_history.validate_fresh_row(obj, source, LLM_META)
             elif arena == "personal":
                 llm_history.validate_fresh_row(
-                    obj, source, PERSONAL_META, axes=PERSONAL_PRIMARY_AXES, stop=PERSONAL_STOP,
+                    obj, source, PERSONAL_META, axes=PERSONAL_PRIMARY_AXES,
+                    start=datetime(2026, 1, 1, tzinfo=timezone.utc), stop=PERSONAL_STOP,
                 )
             elif obj.get("report_url") and not llm_history.report_in_source(obj["report_url"], source):
                 raise ValueError(f"{path}:{lineno}: report not linked in the archived comment or story")

@@ -184,12 +184,12 @@ class PrimaryJudgments(unittest.TestCase):
         row, _ = fresh()
         answers = labels(quality=row["model_a"])
         label = dict(answers, pair_id=row["pair_id"])
-        self.assertIsNotNone(verify.read_llm_judgments([row], [label], []))
+        self.assertIsNotNone(verify.read_judgments([row], [label], []))
         for sidecar in ([], [label, label], [dict(label, pair_id="unknown")], [dict(label, cost="stranger")],
                         [{k: v for k, v in label.items() if k != "speed"}], [dict(label, price=None)]):
             with self.subTest(sidecar=sidecar):
                 errors = []
-                self.assertIsNone(verify.read_llm_judgments([row], sidecar, errors))
+                self.assertIsNone(verify.read_judgments([row], sidecar, errors))
                 self.assertTrue(errors)
 
 
