@@ -26,10 +26,11 @@ const views = {
     harness_ux: ["Interface", "Comparisons of the tools’ workflows and interfaces, across models."],
   },
   personal: {
-    all: ["All", "All agent comparisons, including managed and self-hosted setups."],
+    all: ["All", "All uses explicit choice first, then capability, setup, and trust, skipping mixed or missing answers."],
     capability: ["Capability", "Which agent could handle more of the work on its own?"],
-    polish: ["Setup", "Which agent was easier to set up and use?"],
-    trust: ["Trust", "Which agent did people trust with their data and accounts?"],
+    preference: ["Choice", "Which agent did the author prefer, stick with or recommend?"],
+    polish: ["Setup", "Which agent was easier to set up or smoother to use?"],
+    trust: ["Trust", "Which agent did the author trust more with data, accounts or unattended work?"],
   },
   lang: {
     all: ["All", "All comparisons, including general preferences and specific tradeoffs."],
@@ -38,6 +39,12 @@ const views = {
     safety: ["Safety", "Which helped prevent mistakes and keep code maintainable?"],
   },
 };
+const judgmentAxes = {
+  llm: ["quality", "preference", "speed", "cost"],
+  personal: ["capability", "preference", "polish", "trust"],
+};
+const usesJudgmentAxes = arena => Object.hasOwn(judgmentAxes, arena);
+const entityNoun = arena => names[arena].toLowerCase();
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, c => ({
@@ -69,10 +76,10 @@ function hnLink(id, label) {
 function projectPairs(arena, key) {
   const pairs = DATA[arena].pairs;
   if (key === "all" || key === "adjusted") return pairs;
-  if (arena !== "llm") return pairs.filter(r => r.tag === key);
+  if (!usesJudgmentAxes(arena)) return pairs.filter(r => r.tag === key);
   const active = [];
   for (const r of pairs) {
-    const answer = r.judgments[key];
+    const answer = r.judgments?.[key];
     if (answer === "tie" || answer === r.a || answer === r.b) {
       active.push({...r, y: answer === "tie" ? .5 : Number(answer === r.a)});
     }
@@ -80,7 +87,7 @@ function projectPairs(arena, key) {
   return active;
 }
 
-// All evidence stays in the index, whether or not either model has an Elo.
+// All evidence stays in the index, whether or not either contender has an Elo.
 // Build once per visited view rather than scanning the corpus for each matchup.
 const evidenceIndex = new WeakMap();
 function viewEvidence(arena, key) {
@@ -174,7 +181,7 @@ function readRoute() {
   const candidate = a === "gap" ? b : gapId;
   const gap = analysis && validGap(candidate, fit.gaps) ? candidate : "";
   const family = arena === "llm" && a === "family" && families.has(b) ? b : "";
-  const estimated = arena === "llm" && option === "sort=estimated";
+  const estimated = usesJudgmentAxes(arena) && option === "sort=estimated";
   return {arena, key, family, first, second, page: 0, search: "", gap, base, quarter: "", timeline, estimated};
 }
 
@@ -224,7 +231,7 @@ function rankInterval(row, size) {
 // omissions all describe estimated Elo, as do the timeline and matchups.
 function displayOrder(fit) {
   const rows = rankedRows(fit);
-  const available = state.arena === "llm" && rows.length > 0 &&
+  const available = usesJudgmentAxes(state.arena) && rows.length > 0 &&
     rows.every(r => Number.isFinite(r.elo_se_fisher) && r.elo_se_fisher >= 0);
   if (!available || state.estimated) return {rows, available, conservative: false};
   const adjusted = rows.map(r => {
@@ -260,8 +267,8 @@ function rankingRows({rows: ranked, conservative}) {
   return rows.map(row => {
     const selected = row.id === state.first || row.id === state.second;
     const model = group().meta[row.id];
-    const date = model.launch ? `<span class="released">${releaseLink(model)}</span>` : "";
-    const sparse = state.arena === "llm" && row.raw_n < 15 ? '<span class="caution">Limited evidence</span>' : "";
+    const date = state.arena === "llm" && model.launch ? `<span class="released">${releaseLink(model)}</span>` : "";
+    const sparse = usesJudgmentAxes(state.arena) && row.raw_n < 15 ? '<span class="caution">Limited evidence</span>' : "";
     return `<tr class="${selected ? "selected" : ""}">
       <td class="rank">${row.rank}</td>
       <th scope="row" class="name">
@@ -281,45 +288,55 @@ function rankingRows({rows: ranked, conservative}) {
 
 function methodText(fit) {
   const stats = fit.sample_counts;
+  const axisView = usesJudgmentAxes(state.arena);
+  const noun = state.arena === "personal" ? "agent" : "model";
+  const shared = `All uses one primary verdict per distinct pair. Each view shares one unit of starting weight equally across the eligible pairs in a comment. Mixed or missing answers sit out the corresponding filter. Every eligible comparison enters the fit. We rank the largest connected group where each ${noun} has comparisons from at least five authors within the group.`;
   const specific = {
-    llm: "All uses one primary verdict per distinct pair. Each view shares one unit of starting weight equally across the eligible pairs in a comment. Mixed or missing answers sit out the corresponding filter. Every eligible comparison enters the fit. We rank the largest connected group where each model has comparisons from at least five authors within the group. Selecting a family shows its releases in date order with their ranks against the full field.",
+    llm: shared + " Selecting a family shows its releases in date order with their ranks against the full field.",
     harness: "Recent comparisons count more. A vote loses half its weight every 180 days. The adjusted view estimates a separate effect for the model family in bundled comparisons. Same model and Interface use distinct sets of comments.",
-    personal: "All includes both managed and self-hosted agents. Each narrower view uses only comparisons tagged for that topic.",
+    personal: "All includes both managed and self-hosted agents. " + shared,
     lang: "All includes general preferences. Each narrower view uses only comparisons tagged for that topic.",
   };
   const draws = fit.bootstrap_B.toLocaleString("en-US");
   const kept = fit.bootstrap_kept === fit.bootstrap_B ? "" :
     ` We could rank the same field in ${fit.bootstrap_kept.toLocaleString("en-US")} of those resamples. Only those runs count here.`;
-  const weighting = state.arena === "llm" ?
-    `If an author's weights for a pair add to more than one, we scale those weights down proportionally to one. Ties split their weight between the models.` :
+  const weighting = axisView ?
+    "If an author's weights for a pair add to more than one, we scale those weights down proportionally to one. Ties split their weight between the two contenders." :
     `We average repeat judgments from one author about the same pair, leaving ${count(stats.net_votes, "vote")}. Ties split a vote.`;
   const uncertainty = fit.bootstrap_kept ?
     "Where available, ranges show the middle 95% of ranks. The first-place share measures how often the leader stayed first in these samples." :
     "Rank ranges and first-place shares are unavailable.";
-  const ordering = state.arena === "llm" ?
-    "<p>Conservative subtracts 1.96 times the fitted model’s standard error from estimated Elo. This rewards more precise estimates. It’s a sorting rule, not a guaranteed confidence bound. We sort before rounding and break ties by estimated rank. The timeline, rank ranges, first-place shares and discussion checks always use estimated Elo.</p>" : "";
+  const ordering = axisView ? `<p>Conservative subtracts 1.96 times the fitted model’s standard error from estimated Elo. This rewards more precise estimates. It’s a sorting rule, not a guaranteed confidence bound. We sort before rounding and break ties by estimated rank. ${state.arena === "llm" ? "The timeline, rank ranges" : "Rank ranges"}, first-place shares and discussion checks always use estimated Elo.</p>` : "";
+  const resampling = state.arena === "personal" && !fit.leaderboard.some(isRanked) ?
+    "No rank ranges or first-place shares without a ranking." :
+    `We sampled authors with replacement ${draws} times, keeping each author’s comparisons together.${kept} ${uncertainty}`;
   return `<p>${specific[state.arena]}</p>${ordering}
     <p>${count(stats.unique_authors, "author")} wrote ${count(stats.comments, "comment")} across ${count(stats.threads, "thread")}, yielding ${count(stats.raw_quotes, "comparison")}. ${weighting}</p>
-    <p>Bradley–Terry gives more credit for beating a strong opponent. A small penalty keeps extreme scores in check. Elo is relative to the ranked group in this view. A model can rank above another through shared opponents, even when nobody compared them directly. Comparisons with unranked models are still available to read.</p>
-    <p>We sampled authors with replacement ${draws} times, keeping each author’s comparisons together.${kept} ${uncertainty}</p>
+    <p>Bradley–Terry gives more credit for beating a strong opponent. A small penalty keeps extreme scores in check. Elo is relative to the comparison field in this view. Shared opponents can separate two ${noun}s, even when nobody compared them directly. Comparisons with unranked ${noun}s are still available to read.</p>
+    <p>${resampling}</p>
     <p>We also remove one discussion at a time and fit again. The table flags contenders whose comparisons mostly come from one thread. These checks measure stability within the selected comments. The selection and our reading of each comment can still affect the result.</p>`;
 }
 
 function renderRanking() {
   const decisions = state.arena === "decision";
+  const personal = state.arena === "personal";
+  const timeline = hasTimeline();
   el("decision-table").hidden = !decisions;
   el("rank-table").hidden = decisions;
+  el("rank-controls").hidden = !usesJudgmentAxes(state.arena);
+  el("family-filter").hidden = state.arena !== "llm";
   el("decision-links").hidden = !decisions || state.key !== "all";
   el("comments-title").textContent = decisions ? "Read the reports" : "Read the comparisons";
   el("top").textContent = decisions ? "↑ Overview" : "↑ Rankings";
-  el("timeline").hidden = !hasTimeline();
-  el("gap-filter").hidden = !hasTimeline();
-  el("ranking-links").hidden = !hasTimeline();
+  el("timeline").hidden = !timeline;
+  el("gap-filter").hidden = !timeline;
+  el("ranking-links").hidden = !timeline && !personal;
+  el("jump-time").hidden = !timeline;
   for (const button of el("views").querySelectorAll("button")) {
     button.setAttribute("aria-pressed", String(button.dataset.view === state.key));
   }
   if (decisions) return renderDecisions();
-  if (hasTimeline()) renderTimeline();
+  if (timeline) renderTimeline();
   const fit = current();
   const stats = fit.sample_counts;
   const order = displayOrder(fit);
@@ -329,8 +346,8 @@ function renderRanking() {
   const scope = partial ? "of comparable author resamples" : "of the time when we resampled authors";
   document.title = `${families.get(state.family) || group().title} · ${choices[state.key][0]} · Anecdata Arena`;
   const ranked = order.rows.length;
-  el("sample").textContent = state.arena === "llm" ? [
-    count(stats.raw_quotes, "comparison"), count(stats.comments, "comment"), `${count(ranked, "model")} ranked`,
+  el("sample").textContent = usesJudgmentAxes(state.arena) ? [
+    count(stats.raw_quotes, "comparison"), count(stats.comments, "comment"), `${count(ranked, entityNoun(state.arena))} ranked`,
   ].join(" · ") : [
     count(stats.raw_quotes, "comparison"), count(stats.unique_authors, "author"), count(stats.threads, "thread"),
   ].join(" · ");
@@ -340,9 +357,13 @@ function renderRanking() {
     `${label(first.id)} came first ${partial ? "in " : ""}<strong>${escapeHTML(percentage(first.prob_rank_1))}</strong> ${scope}.` :
     first ? `${label(first.id)} ranks first. Too few comparable resamples for a first-place share.` :
     "Too few linked comparisons for a ranking.";
-  const usable = partial && !order.conservative ?
+  const usable = partial && !order.conservative && (!personal || first) ?
     ` We could rank the same group in ${fit.bootstrap_kept.toLocaleString("en-US")} of ${count(fit.bootstrap_B, "resample")}.` : "";
   let scopeNote = choices[state.key][1];
+  if (personal && !ranked && stats.raw_quotes) {
+    scopeNote += " A ranking needs a connected group with at least five authors per agent. The direct comments are available below.";
+  }
+  let leader = first;
   if (state.arena === "llm") {
     if (state.key === "all") {
       scopeNote = "We reviewed all four criteria for every pair. All uses explicit choice first, then quality, speed and cost, skipping mixed or missing answers.";
@@ -351,7 +372,6 @@ function renderRanking() {
     } else {
       scopeNote += " Models without Elo can still have direct comparisons in this view.";
     }
-    let leader = first;
     if (state.family) {
       const family = families.get(state.family);
       const releases = order.rows.filter(inFamily);
@@ -366,32 +386,35 @@ function renderRanking() {
       scopeNote = `${family} appears in ${count(pairs.length, "comparison")}${internal}. ` +
         (hasTimeline() ? "The ranking and timeline use the full field." : scopeNote);
     }
-    if (leader?.threads_n === 1) {
-      el("headline").innerHTML += ` Evidence: ${count(leader.raw_n, "comparison")} from ${hnLink(leader.largest_thread_id, "one thread")}.`;
-    }
+  }
+  if (usesJudgmentAxes(state.arena) && leader?.threads_n === 1) {
+    el("headline").innerHTML += ` Evidence: ${count(leader.raw_n, "comparison")} from ${hnLink(leader.largest_thread_id, "one thread")}.`;
   }
   el("question").textContent = scopeNote + usable;
   el("column").textContent = names[state.arena];
   renderTable(order);
   const source = partial ? "those resamples" : count(fit.bootstrap_kept, "resample");
   const intervals = fit.leaderboard.some(row => isRanked(row) && hasRankInterval(row.rank_low, row.rank_high));
-  el("key").textContent = (order.conservative ? "Scores use unrounded values. Switch to Estimated for rank ranges." :
-    intervals ? `Where available, ranges show the middle 95% of ranks across ${source}.` :
-    "Rank ranges are unavailable in this view.") + " Select a name to read comments.";
+  el("key").textContent = personal && !ranked ? "" :
+    (order.conservative ? "Scores use unrounded values. Switch to Estimated for rank ranges." :
+      intervals ? `Where available, ranges show the middle 95% of ranks across ${source}.` :
+      "Rank ranges are unavailable in this view.") + " Select a name to read comments.";
   el("method").innerHTML = methodText(fit);
 }
 
 function renderTable(order) {
   const fit = current();
   const rows = fit.leaderboard.filter(inFamily);
-  if (state.arena === "llm") {
-    const scores = ratings(fit), {models} = viewEvidence("llm", state.key);
+  if (usesJudgmentAxes(state.arena)) {
+    const scores = ratings(fit), {models} = viewEvidence(state.arena, state.key);
     for (const id of group().entities) {
       if (!scores.has(id) && inFamily({id})) rows.push({id, raw_n: models.get(id)?.length ?? 0});
     }
   }
   const ranked = order.rows.length;
-  el("family-filter").hidden = state.arena !== "llm";
+  if (state.arena === "personal" && !ranked) {
+    el("rank-controls").hidden = el("rank-table").hidden = true;
+  }
   el("conservative").disabled = !order.available;
   el("conservative").setAttribute("aria-pressed", String(order.conservative));
   el("estimated").setAttribute("aria-pressed", String(!order.conservative));
@@ -401,25 +424,28 @@ function renderTable(order) {
   el("order-note").textContent = order.conservative ?
     "Score = Elo − 1.96 × model standard error. Less certain estimates get a larger penalty." :
     order.available ? "Ranked by estimated Elo, without an uncertainty penalty." :
-    "Conservative ranking needs a standard error for every ranked model.";
+    `Conservative ranking needs a standard error for every ranked ${entityNoun(state.arena)}.`;
   el("family").value = state.family;
   el("family-count").textContent = state.family ?
     `${rows.filter(isRanked).length} ranked · Newest first · Ranks out of ${ranked}` : "";
   el("leaders").innerHTML = rankingRows(order);
   const missing = rows.filter(r => !r.raw_n).map(r => label(r.id));
   const unranked = rows.filter(r => r.raw_n && !isRanked(r));
+  const plain = state.arena === "personal" && !ranked;
+  const noun = state.arena === "personal" ? "agent" : "model";
   el("missing").hidden = !missing.length && !unranked.length;
   el("missing").innerHTML = missing.length > 8 ?
-    `<details><summary>${count(missing.length, "model")} without comparisons in this view</summary>${missing.join(", ")}</details>` :
+    `<details><summary>${count(missing.length, noun)} without comparisons in this view</summary>${missing.join(", ")}</details>` :
     missing.length ? `No comparisons in this view for ${missing.join(", ")}.` : "";
   if (unranked.length) {
     const links = unranked.map(r => `<button type="button" class="text-button" data-id="${escapeHTML(r.id)}">${label(r.id)} (${r.raw_n})</button>`);
-    el("missing").innerHTML += `<details${state.family ? " open" : ""}><summary>${count(links.length, "model")} with comments outside the ranked group</summary>${links.join(", ")}</details>`;
+    const scope = plain ? "with comments" : "with comments outside the ranked group";
+    el("missing").innerHTML += `<details${state.family || plain ? " open" : ""}><summary>${count(links.length, noun)} ${scope}</summary>${links.join(", ")}</details>`;
   }
 }
 
 function renderFilters() {
-  const noun = state.family && !state.gap ? escapeHTML(families.get(state.family)) + " model" : names[state.arena].toLowerCase();
+  const noun = state.family && !state.gap ? escapeHTML(families.get(state.family)) + " model" : entityNoun(state.arena);
   const option = id => `<option value="${escapeHTML(id)}">${label(id)}</option>`;
   const entities = [...group().entities].sort((a, b) => group().meta[a].label.localeCompare(group().meta[b].label, "en"));
   if (state.arena === "decision") return decisionFilters(entities, option);
@@ -442,7 +468,8 @@ function selectedPairs() {
 }
 
 function authorCount(pairs) {
-  return new Set(pairs.map(p => state.arena === "llm" ? p.au : p.au.toLowerCase())).size;
+  const exact = usesJudgmentAxes(state.arena);
+  return new Set(pairs.map(p => exact ? p.au : p.au.toLowerCase())).size;
 }
 
 function matchup(pairs) {
@@ -469,14 +496,15 @@ function matchup(pairs) {
     const threads = row?.threads_n;
     const note = [];
     if (!isRanked(row)) note.push("No rank or Elo in this view.");
-    if (isRanked(row) && fit.bootstrap_kept && Number.isFinite(row.prob_rank_1)) note.push(`${state.arena === "llm" ? "Estimated Elo ranked first" : "First"} in ${escapeHTML(percentage(row.prob_rank_1))} of ${count(fit.bootstrap_kept, "comparable resample")}.`);
-    if (state.arena === "llm" && threads === 1) {
-      note.push("Leaving out this thread removes every comparison for this model.");
+    const axisView = usesJudgmentAxes(state.arena);
+    if (isRanked(row) && fit.bootstrap_kept && Number.isFinite(row.prob_rank_1)) note.push(`${axisView ? "Estimated Elo ranked first" : "First"} in ${escapeHTML(percentage(row.prob_rank_1))} of ${count(fit.bootstrap_kept, "comparable resample")}.`);
+    if (axisView && threads === 1) {
+      note.push(`Leaving out this thread removes every comparison for this ${entityNoun(state.arena)}.`);
     } else if (isRanked(row) && hasRankInterval(row.thread_rank_low, row.thread_rank_high)) {
       const place = range(row.thread_rank_low, row.thread_rank_high);
       const total = fit.sample_counts.threads;
       const runs = fit.thread_fits === total ? "" : ` (${fit.thread_fits} of ${total} runs kept the same contenders)`;
-      note.push(`${state.arena === "llm" ? "Estimated rank" : "Rank"} ${place} when we left out one thread at a time${runs}.`);
+      note.push(`${axisView ? "Estimated rank" : "Rank"} ${place} when we left out one thread at a time${runs}.`);
     }
     return `<p><strong>${label(state.first)}</strong> · ${count(authors, "author")}${threads == null ? "" : ` · ${count(threads, "thread")}`}</p>` +
       (note.length ? `<p>${note.join(" ")}</p>` : "");
@@ -504,7 +532,7 @@ function commentGroups(pairs) {
   return [...groups.values()].filter(rows => {
     if (!term) return true;
     const r = rows[0];
-    if (state.arena === "llm" && /^\d{4}-\d\d(?:-\d\d)?$/.test(term)) return r.d.startsWith(term);
+    if (usesJudgmentAxes(state.arena) && /^\d{4}-\d\d(?:-\d\d)?$/.test(term)) return r.d.startsWith(term);
     const text = [r.au, r.u, r.st, group().context?.[r.u]];
     for (const p of rows) {
       text.push(p.q, p.note, p.task, group().meta[p.a].label, group().meta[p.b]?.label);
@@ -523,11 +551,11 @@ function verdict(r) {
     parts.push(r.gap === 0 ? "Same release day" : count(r.gap, "day") + " apart");
   }
   if (r.judgments) {
-    for (const key of ["quality", "preference", "speed", "cost"]) {
+    for (const key of judgmentAxes[state.arena]) {
       const answer = r.judgments[key];
       if (answer == null) continue;
       if (state.key !== "all" && answer === primary) continue;
-      const name = views.llm[key][0];
+      const name = views[state.arena][key][0];
       const decision = (answer === "tie" || answer === "mixed") ? answer : short(answer);
       parts.push(answer === primary ? name : `${name} → ${decision}`);
     }
@@ -559,7 +587,7 @@ function commentCard(rows) {
 }
 
 function renderActivity(pairs) {
-  el("activity").hidden = state.arena !== "llm" || !pairs.length;
+  el("activity").hidden = !usesJudgmentAxes(state.arena) || !pairs.length;
   if (el("activity").hidden) return;
   const monthly = new Map(), comments = new Set();
   for (const {u, d} of pairs) {
@@ -595,7 +623,7 @@ function renderEvidence() {
   const startAt = state.page * pageSize;
   const tallyRows = state.arena === "decision" && state.search.trim() ? groups.flat() : pairs;
   el("matchup").innerHTML = matchup(tallyRows) + (hasTimeline() ? pairEstimate() : "");
-  const matches = hasTimeline() ? groups.reduce((total, group) => total + group.length, 0) : 0;
+  const matches = usesJudgmentAxes(state.arena) ? groups.reduce((total, rows) => total + rows.length, 0) : 0;
   const prefix = matches > groups.length ? count(matches, "comparison") + " in " : "";
   el("found").textContent = !pairs.length ? "" : groups.length ?
     prefix + count(groups.length, "comment") + (state.search.trim() ? " matching your search" : " · newest first") :
@@ -682,7 +710,7 @@ el("views").addEventListener("click", event => {
 });
 for (const mode of ["conservative", "estimated"]) {
   el(mode).addEventListener("click", () => {
-    if (state.arena !== "llm" || el(mode).disabled) return;
+    if (el("rank-controls").hidden || el(mode).disabled) return;
     state.estimated = mode === "estimated";
     saveRoute(state.timeline);
     renderRanking();

@@ -82,6 +82,7 @@ function auditDecisions(arena) {
   assert.equal(ids["decision-table"].hidden, false);
   assert.equal(ids.timeline.hidden, true);
   assert.equal(ids["family-filter"].hidden, true);
+  assert.equal(ids["rank-controls"].hidden, true);
   const distinct = (a, key) => new Set(a.map(r => String(r[key]).toLowerCase())).size;
   for (const [key, view] of Object.entries(arena.views)) {
     choose(key);
@@ -159,7 +160,7 @@ function auditDecisions(arena) {
   assert.equal(api.selectedPairs().length, rows.length);
 }
 
-const readRanking = () => [...ids.leaders.innerHTML.matchAll(/class="rank">(\d+)[\s\S]*?data-id="([^"]+)"/g)]
+const readRanking = (table = ids.leaders) => [...table.innerHTML.matchAll(/class="rank">(\d+)[\s\S]*?data-id="([^"]+)"/g)]
   .map(([, rank, id]) => [Number(rank), id]);
 function conservativeRows(fit) {
   // Compare integer ten-thousandths, independently of the displayed rounding.
@@ -168,15 +169,30 @@ function conservativeRows(fit) {
     .sort((a, b) => score(b) - score(a) || a.rank - b.rank);
 }
 
+const personalAxes = ["capability", "preference", "polish", "trust"];
+const primaryPersonal = ["preference", "capability", "polish", "trust"];
+const answerOutcome = (row, answer) => answer === "tie" ? .5 : Number(answer === row.a);
+const eligible = (row, answer) => [row.a, row.b, "tie"].includes(answer);
 for (const [name, arena] of Object.entries(DATA)) {
   assert.equal(loadPage(name, {live: useSource}).payload, page.payload);
   go("#" + name);
+  const isPersonal = name === "personal";
+  const usesCommentBudget = name === "llm" || isPersonal;
   assert.equal(ids["family-filter"].hidden, name !== "llm");
+  if (isPersonal) {
+    assert.deepEqual(Object.keys(arena.views), ["all", ...personalAxes]);
+    for (const row of arena.pairs) {
+      assert.ok(!Object.hasOwn(row, "tag"));
+      assert.deepEqual(Object.keys(row.judgments).sort(), [...personalAxes].sort());
+      const answer = primaryPersonal.map(key => row.judgments[key]).find(v => eligible(row, v));
+      assert.ok(answer);
+      assert.equal(row.y, answerOutcome(row, answer));
+    }
+  }
   if (name === "decision") {
     auditDecisions(arena);
     continue;
   }
-  assert.equal(ids["rank-table"].hidden, false);
   assert.equal(ids["decision-table"].hidden, true);
   for (const [key, fit] of Object.entries(arena.views)) {
     choose(key);
@@ -184,18 +200,28 @@ for (const [name, arena] of Object.entries(DATA)) {
     const rows = viewPairs(name, key);
     const groups = api.commentGroups(rows);
     const size = fit.sample_counts;
+    const hasRanking = fit.leaderboard.some(ranked);
+    assert.equal(ids["rank-table"].hidden, isPersonal && !hasRanking);
+    assert.equal(ids["rank-controls"].hidden, !usesCommentBudget || (isPersonal && !hasRanking));
+    assert.equal(ids.activity.hidden, !usesCommentBudget || !rows.length);
+    if (usesCommentBudget) assert.equal(new Set(rows.map(r => r.au)).size, size.unique_authors);
+    if (isPersonal && key !== "all") {
+      assert.deepEqual(Array.from(rows, r => [r.u, r.a, r.b, r.y]),
+        Array.from(arena.pairs.filter(r => eligible(r, r.judgments[key])), r =>
+          [r.u, r.a, r.b, answerOutcome(r, r.judgments[key])]));
+    }
     assert.equal(rows.length, size.raw_quotes);
     assert.equal(groups.length, size.comments);
     assert.equal(new Set(rows.map(r => r.gid)).size, size.net_votes);
     const table = ids.leaders.innerHTML;
-    if (fit.gaps) {
+    if (usesCommentBudget) {
       const sparse = fit.leaderboard.filter(r => ranked(r) && r.raw_n < 15).length;
       assert.equal((table.match(/Limited evidence/g) || []).length, sparse);
     }
     assert.equal((table.match(/<tr /g) || []).length, fit.leaderboard.filter(ranked).length);
     assert.doesNotMatch(table, noInvalidValues);
     const leader = fit.leaderboard.find(r => ranked(r) && r.rank === 1);
-    if (name === "llm") {
+    if (usesCommentBudget && hasRanking) {
       const expected = conservativeRows(fit);
       assert.ok(expected.every(r => Number.isFinite(r.elo_se_fisher) && r.elo_se_fisher >= 0));
       assert.deepEqual(readRanking(), expected.map((r, i) => [i + 1, r.id]));
@@ -217,15 +243,15 @@ for (const [name, arena] of Object.entries(DATA)) {
       assert.equal(api.selectedPairs().length, size.raw_quotes);
     }
     assert.ok(ids.headline.innerHTML.includes(leader && leader.prob_rank_1 != null && fit.bootstrap_kept ? "%" : "Too few"));
-    if (name === "llm" && leader?.threads_n === 1) {
+    if (usesCommentBudget && leader?.threads_n === 1) {
       assert.ok(ids.headline.innerHTML.includes(`item?id=${leader.largest_thread_id}`));
       assert.match(ids.headline.innerHTML, /one thread/);
     }
-    if (fit.bootstrap_kept < fit.bootstrap_B) {
+    if (fit.bootstrap_kept < fit.bootstrap_B && (!isPersonal || hasRanking)) {
       assert.ok(ids.question.textContent.includes(fit.bootstrap_kept.toLocaleString("en-US")));
       assert.ok(ids.question.textContent.includes(fit.bootstrap_B.toLocaleString("en-US")));
     }
-    if (name === "llm") {
+    if (usesCommentBudget && hasRanking) {
       ids.conservative.fire("click");
       assert.equal(ids.leaders.innerHTML, table);
     }
@@ -306,6 +332,10 @@ for (const [name, arena] of Object.entries(DATA)) {
       assert.deepEqual(tally, [a, b].map(id => winners.filter(w => w === id).length));
       const nTies = winners.filter(w => !w).length;
       if (nTies) assert.ok(ids.matchup.innerHTML.includes(nTies + " tie"));
+      if (usesCommentBudget) {
+        const authors = new Set(direct.map(r => r.au)).size;
+        assert.match(ids.matchup.innerHTML, new RegExp(`by ${authors.toLocaleString("en-US")} author`));
+      }
       assert.equal((ids.comments.innerHTML.match(/<article>/g) || []).length, Math.min(new Set(direct.map(r => r.u)).size, 8));
     };
     for (const bin of bins) for (const [a, b] of sample(bin, 24)) {
@@ -680,6 +710,96 @@ function auditSparseExplorer() {
 }
 auditSparseExplorer();
 
+function auditPersonalExplorer() {
+  const [a, b, c] = ["a-agent", "b-agent", "c-agent"];
+  const meta = Object.fromEntries([[a, "A Agent"], [b, "B Agent"], [c, "C Agent"]]
+    .map(([id, label]) => [id, {label, short: label}]));
+  const url = id => `https://news.ycombinator.com/item?id=${id}`;
+  const row = (id, au, d, opponent, y, answers, q) => ({
+    a, b: opponent, y, au, d, u: url(id), gid: `${au}/${a}/${opponent}`, st: "Fixture", q,
+    judgments: Object.fromEntries(personalAxes.map((key, i) => [key, answers[i]])),
+  });
+  const pairs = [
+    row(100, "Pat", "2025-12-15", b, 0, [a, b, "mixed", "tie"], "More capable but I prefer B."),
+    row(100, "Pat", "2025-12-15", c, 1, [null, null, a, c], "A is easier to use than C."),
+    row(101, "pat", "2026-01-01", b, 1, ["mixed", null, a, null], "A was easier to set up."),
+    row(102, "Kim", "2026-01-05", b, .5, [null, "tie", null, b], "I use both but trust B more."),
+    row(103, "Lee", "2026-01-07", b, 0, [null, b, null, null], "I prefer B."),
+    row(104, "Val", "2026-02-03", b, 1, [null, null, null, a], "I trust A more."),
+  ];
+  const fit = key => {
+    const rows = key === "all" ? pairs : pairs.filter(r => eligible(r, r.judgments[key]));
+    const comments = new Set(rows.map(r => r.u)).size;
+    return {
+      sample_counts: {raw_quotes: rows.length, comments, threads: comments, net_votes: rows.length,
+        unique_authors: new Set(rows.map(r => r.au)).size},
+      bootstrap_B: 20, bootstrap_kept: key === "all" ? 10 : 0, thread_fits: 0,
+      leaderboard: [a, b, c].map((id, i) => {
+        const active = rows.filter(r => r.a === id || r.b === id);
+        const details = {id, raw_n: active.length, authors_n: new Set(active.map(r => r.au)).size,
+          threads_n: new Set(active.map(r => r.u)).size, largest_thread_n: active.length ? 1 : 0, largest_thread_id: "100"};
+        return {...details, ...(key === "all" && i < 2 ? {
+          rank: i + 1, elo: i === 0 ? 1535 : 1465, elo_se_fisher: i === 0 ? 130 : 90,
+          rank_low: 1, rank_high: 2, prob_rank_1: i === 0 ? .6 : .4,
+        } : {rank: null, elo: null})};
+      }),
+    };
+  };
+  const data = {llm: {pairs: [], entities: []}, personal: {
+    title: "Personal agents", window: ["2025-12-15", "2026-02-03"], meta, entities: [a, b, c], pairs,
+    context: {[url(100)]: "More capable but I prefer B. A is easier to use than C. Full context <here>."},
+    views: Object.fromEntries(["all", ...personalAxes].map(key => [key, fit(key)])),
+  }};
+  const p = loadPage("personal", {live: true, data}), e = p.ids;
+  assert.equal(e["rank-controls"].hidden, false);
+  assert.equal(e["family-filter"].hidden, true);
+  assert.equal(e.timeline.hidden, true);
+  assert.equal(e["jump-time"].hidden, true);
+  assert.equal(e["gap-filter"].hidden, true);
+  assert.match(e.method.innerHTML, /at least five authors/);
+  assert.doesNotMatch(e.method.innerHTML, /timeline|release|family/);
+  assert.deepEqual(readRanking(e.leaders), [[1, b], [2, a]]);
+  assert.match(e.sample.textContent, /2 agents ranked/);
+  assert.match(e.found.textContent, /6 comparisons in 5 comments/);
+  assert.match(e["activity-label"].textContent, /2025: 1 · 2026: 4/);
+  assert.match(e.months.innerHTML, /Jan 2026: 3 comments/);
+  e.months.fire("click", {dataset: {month: "2025-12"}});
+  assert.match(e.found.textContent, /2 comparisons in 1 comment matching/);
+  assert.match(e.comments.innerHTML, /Full comment/);
+  assert.match(e.comments.innerHTML, /Full context &lt;here&gt;/);
+  assert.match(e.comments.innerHTML, /B Agent over A Agent.*Capability → A Agent.*Choice.*Setup → mixed.*Trust → tie/);
+  e.search.fire("input", {value: "full context"});
+  assert.match(e.found.textContent, /2 comparisons in 1 comment matching/);
+  e.search.fire("input", {value: "2026-01-01"});
+  assert.match(e.found.textContent, /^1 comment matching/);
+  assert.match(e.comments.innerHTML, /A was easier to set up/);
+
+  p.go(`#personal/all/${a}/${b}`);
+  assert.match(e.matchup.innerHTML, /5 direct comments by 5 authors/);
+  assert.match(e.matchup.innerHTML, /1 tie/);
+  e.estimated.fire("click");
+  assert.equal(p.window.location.hash, `#personal/all/${a}/${b}?sort=estimated`);
+  assert.deepEqual(readRanking(e.leaders), [[1, a], [2, b]]);
+  assert.match(e.leaders.innerHTML, /class="extent">1–2/);
+  p.choose("capability");
+  assert.equal(p.window.location.hash, `#personal/capability/${a}/${b}?sort=estimated`);
+  assert.equal(e["rank-table"].hidden, true);
+  assert.equal(e["rank-controls"].hidden, true);
+  assert.match(e.headline.innerHTML, /Too few linked comparisons/);
+  assert.match(e.missing.innerHTML, /<details open><summary>2 agents with comments/);
+  assert.match(e.matchup.innerHTML, /<strong>1<\/strong> for A Agent/);
+  assert.match(e.comments.innerHTML, /A Agent over B Agent.*Choice → B Agent/);
+  p.go(`#personal/polish/${a}`);
+  assert.match(e.matchup.innerHTML, /No rank or Elo/);
+  p.choose("trust");
+  assert.match(e.comments.innerHTML, /A Agent and B Agent tied.*Choice → B Agent/);
+  p.choose("preference");
+  assert.match(e.comments.innerHTML, /A Agent and B Agent tied.*Trust → B Agent/);
+  p.go(`#personal/all/${a}/${b}?sort=estimated`);
+  assert.deepEqual(readRanking(e.leaders), [[1, a], [2, b]]);
+}
+auditPersonalExplorer();
+
 // Repeat the fits in JS using exactly the comparison subsets displayed by the page.
 const solvers = vm.runInNewContext(fs.readFileSync(path.join(__dirname, "verify_solvers.js"), "utf8") +
   "\n;({buildWinMatrixJS, fitBTJS, fitHarnessJointJS})");
@@ -703,11 +823,29 @@ for (const [i, row] of fixtureMatrix.entries()) {
   for (const [j, weight] of row.entries()) assert.ok(Math.abs(weight - expected[i][j]) < 1e-12);
 }
 
-const llm_weights = {};
+// A 90-day-old three-pair comment has 1/6 weight per pair. Its newer repeat
+// caps at one, preserving the 1:6 split; Alice and alice are separate authors.
+const decayedFixture = fixture.map((r, i) => ({...r, age: i < 3 ? 90 : 0})).concat(canonical([
+  {a: "a", b: "b", gid: "Alice/ab", u: "3", y: 1, au: "Alice", age: 90},
+]));
+const decayed = solvers.buildWinMatrixJS(decayedFixture, ["a", "b", "c", "d"], 90, true);
+assert.equal(decayed.nAuthors, 2);
+assert.deepEqual(Array.from(decayed.authorsN), [2, 2, 1, 1]);
+const decayedExpected = [[0, 1/7 + .5, 1/12, 0], [6/7, 0, 0, 0], [1/12, 0, 0, 0], [1/6, 0, 0, 0]];
+for (const [i, row] of decayed.W.entries()) {
+  for (const [j, weight] of row.entries()) assert.ok(Math.abs(weight - decayedExpected[i][j]) < 1e-12);
+}
+
+const llm_weights = {}, personal_weights = {};
+const weights = {llm: llm_weights, personal: personal_weights};
 function scores(arena, key, lambda, halfLife = "inf") {
   const rows = canonical(viewPairs(arena, key));
-  const {W} = solvers.buildWinMatrixJS(rows, DATA[arena].entities, halfLife, arena === "llm");
-  if (arena === "llm") llm_weights[key] = W.reduce((s, row) => s + row.reduce((a, b) => a + b, 0), 0);
+  const usesCommentBudget = Object.hasOwn(weights, arena);
+  const {W} = solvers.buildWinMatrixJS(rows, DATA[arena].entities, halfLife, usesCommentBudget);
+  if (usesCommentBudget) {
+    const weightKey = halfLife === "inf" ? key : `${key}_${halfLife}`;
+    weights[arena][weightKey] = W.reduce((s, row) => s + row.reduce((a, b) => a + b, 0), 0);
+  }
   return solvers.fitBTJS(W, lambda, {betaOnly: true}).beta;
 }
 const betas = {};
@@ -726,4 +864,4 @@ const adjusted = solvers.fitHarnessJointJS(
 );
 betas["harness/adjusted"] = adjusted.beta;
 betas["harness/theta"] = adjusted.theta;
-console.log(JSON.stringify({checked, matchups, betas, llm_weights}));
+console.log(JSON.stringify({checked, matchups, betas, llm_weights, personal_weights}));
