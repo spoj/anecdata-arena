@@ -12,7 +12,7 @@ import numpy as np
 
 
 HN_START = datetime(2025, 1, 1, tzinfo=timezone.utc)
-HN_STOP = datetime(2026, 12, 22, 5, 45, tzinfo=timezone.utc)
+HN_STOP = datetime(2026, 12, 22, 17, 0, tzinfo=timezone.utc)
 PRIMARY_AXES = ("preference", "quality", "speed", "cost")
 LEGACY_FLAGS = {"quality_only", "reviewed_backfill", "reviewed_family"}
 HN_ITEM_URL = re.compile(r"https://news\.ycombinator\.com/item\?id=([1-9][0-9]*)")
@@ -109,8 +109,10 @@ def _source_time(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
 
 
-def validate_fresh_row(row, item, models):
-    """Validate a scored row against the exact archived public HN comment."""
+def validate_fresh_row(row, item, models, *, axes=PRIMARY_AXES, start=None, stop=None):
+    """Validate a scored row against its public HN comment and arena review window."""
+    start = HN_START if start is None else start
+    stop = HN_STOP if stop is None else stop
     pid = row.get("pair_id")
 
     def reject(reason):
@@ -119,8 +121,8 @@ def validate_fresh_row(row, item, models):
     if not isinstance(pid, str) or not pid or pid != pid.strip():
         reject("invalid pair_id")
     if row.get("fresh_review") is not True or LEGACY_FLAGS.intersection(row):
-        reject("LLM row must be freshly reviewed without legacy flags")
-    if row.get("platform") != "hn" or row.get("axis") not in PRIMARY_AXES:
+        reject("row must be freshly reviewed without legacy flags")
+    if row.get("platform") != "hn" or row.get("axis") not in axes:
         reject("invalid platform or primary axis")
     a, b = row.get("model_a"), row.get("model_b")
     if not isinstance(a, str) or not isinstance(b, str) or a == b or a not in models or b not in models:
@@ -153,8 +155,8 @@ def validate_fresh_row(row, item, models):
     if stamp != source_stamp or ("created_at_i" in item and (
             type(item["created_at_i"]) is not int or item["created_at_i"] != stamp.timestamp())):
         reject("timestamp differs from archived comment")
-    if not HN_START <= stamp < HN_STOP:
-        reject("comment outside the 2025–26 review window")
+    if not start <= stamp < stop:
+        reject("comment outside the HN review window")
     if stamp.date().isoformat() < max(models[a]["launch"], models[b]["launch"]):
         reject("comment before model availability")
 
@@ -168,15 +170,15 @@ def validate_fresh_row(row, item, models):
         reject("report is not linked in the archived comment or story")
 
 
-def validate_primary(row, judgments):
-    """Require all four answers and verify the first decisive/tied axis and outcome."""
+def validate_primary(row, judgments, *, axes=PRIMARY_AXES):
+    """Require one answer per axis and check the first decisive/tied answer."""
     pid = row["pair_id"]
-    if set(judgments) != set(PRIMARY_AXES):
-        raise ValueError(f"{pid!r}: expected exactly four explicit judgments")
+    if set(judgments) != set(axes):
+        raise ValueError(f"{pid!r}: expected one explicit judgment per axis")
     a, b = row["model_a"], row["model_b"]
     if any(answer not in (None, "mixed", "tie", a, b) for answer in judgments.values()):
         raise ValueError(f"{pid!r}: invalid judgment verdict")
-    axis = next((axis for axis in PRIMARY_AXES if judgments[axis] not in (None, "mixed")), None)
+    axis = next((axis for axis in axes if judgments[axis] not in (None, "mixed")), None)
     if axis is None:
         raise ValueError(f"{pid!r}: no primary vote; keep mixed/absent-only judgments outside the scored pairs")
     answer = judgments[axis]

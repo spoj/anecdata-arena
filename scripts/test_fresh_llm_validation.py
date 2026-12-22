@@ -118,8 +118,9 @@ class FreshProvenance(unittest.TestCase):
     def test_utc_window_and_availability(self):
         row, item = fresh()
         for stamp, valid in (("2024-12-31T23:59:59Z", False), ("2025-01-01T00:00:00Z", True),
-                             ("2026-12-20T16:45:00Z", True), ("2026-12-22T05:44:59.999999Z", True),
-                             ("2026-12-22T05:45:00Z", False), ("2026-12-22T06:45:00+01:00", False)):
+                             ("2026-12-20T16:45:00Z", True), ("2026-12-22T05:45:00Z", True),
+                             ("2026-12-22T16:59:59.999999Z", True),
+                             ("2026-12-22T17:00:00Z", False), ("2026-12-22T18:00:00+01:00", False)):
             with self.subTest(stamp=stamp):
                 args = (dict(row, created_at=stamp), dict(item, created_at=stamp), models())
                 if valid:
@@ -131,6 +132,23 @@ class FreshProvenance(unittest.TestCase):
         data[row["model_b"]]["launch"] = "2025-01-02"
         with self.assertRaisesRegex(ValueError, "before model availability"):
             history.validate_fresh_row(row, item, data)
+
+    def test_arena_specific_axes_and_window(self):
+        row, item = fresh(axis="trust", y=0)
+        axes = ("preference", "capability", "polish", "trust")
+        judgments = dict.fromkeys(axes)
+        judgments["trust"] = row["model_b"]
+        history.validate_fresh_row(row, item, models(), axes=axes)
+        history.validate_primary(row, judgments, axes=axes)
+        with self.assertRaisesRegex(ValueError, "primary axis"):
+            history.validate_fresh_row(row, item, models())
+        with self.assertRaisesRegex(ValueError, "review window"):
+            history.validate_fresh_row(row, item, models(), axes=axes, stop=history.HN_START)
+        with self.assertRaisesRegex(ValueError, "one explicit judgment per axis"):
+            history.validate_primary(row, judgments)
+        judgments["capability"] = row["model_a"]
+        with self.assertRaisesRegex(ValueError, "primary axis/outcome"):
+            history.validate_primary(row, judgments, axes=axes)
 
     def test_author_test_report_must_be_linked(self):
         row, item = fresh()
