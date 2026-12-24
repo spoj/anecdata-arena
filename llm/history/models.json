@@ -2639,7 +2639,8 @@
     "launch_thread": 51025394,
     "sub": "Sudhendra Kambhamettu",
     "short": "Infer-Climb Inkling-2-Small GSPO v4",
-    "family": "inkling"
+    "family": "inkling",
+    "family_label": "Inkling"
   },
   "deepseek-v4.1-flash-1214": {
     "label": "DeepSeek V4.1 Flash 1214",
