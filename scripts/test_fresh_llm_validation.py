@@ -124,8 +124,8 @@ class FreshProvenance(unittest.TestCase):
         row, item = fresh()
         for stamp, valid in (("2024-12-31T23:59:59Z", False), ("2025-01-01T00:00:00Z", True),
                              ("2026-12-20T16:45:00Z", True), ("2026-12-22T05:45:00Z", True),
-                             ("2026-12-22T16:59:59.999999Z", True),
-                             ("2026-12-22T17:00:00Z", False), ("2026-12-22T18:00:00+01:00", False)):
+                             ("2026-12-22T17:00:00Z", True), ("2026-12-24T13:59:59.999999Z", True),
+                             ("2026-12-24T14:00:00Z", False), ("2026-12-24T15:00:00+01:00", False)):
             with self.subTest(stamp=stamp):
                 args = (dict(row, created_at=stamp), dict(item, created_at=stamp), models())
                 if valid:

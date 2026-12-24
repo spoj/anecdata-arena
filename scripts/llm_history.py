@@ -12,7 +12,7 @@ import numpy as np
 
 
 HN_START = datetime(2025, 1, 1, tzinfo=timezone.utc)
-HN_STOP = datetime(2026, 12, 22, 17, 0, tzinfo=timezone.utc)
+HN_STOP = datetime(2026, 12, 24, 14, 0, tzinfo=timezone.utc)
 PRIMARY_AXES = ("preference", "quality", "speed", "cost")
 LEGACY_FLAGS = {"quality_only", "reviewed_backfill", "reviewed_family"}
 HN_ITEM_URL = re.compile(r"https://news\.ycombinator\.com/item\?id=([1-9][0-9]*)")
