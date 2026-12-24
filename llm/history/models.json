@@ -2632,6 +2632,15 @@
     "sub": "OpenAI",
     "short": "GPT-6.3 Astra"
   },
+  "infer-climb-inkling2s-v4-ceiling": {
+    "label": "Infer-Climb Inkling-2-Small GSPO v4",
+    "launch": "2026-12-13",
+    "announcement": "https://huggingface.co/Sudhendra/infer-climb-inkling2s-v4-ceiling",
+    "launch_thread": 51025394,
+    "sub": "Sudhendra Kambhamettu",
+    "short": "Infer-Climb Inkling-2-Small GSPO v4",
+    "family": "inkling"
+  },
   "deepseek-v4.1-flash-1214": {
     "label": "DeepSeek V4.1 Flash 1214",
     "launch": "2026-12-14",
@@ -2687,5 +2696,13 @@
     "launch_thread": 50995718,
     "sub": "Anthropic",
     "short": "Claude Sonnet 5.6"
+  },
+  "kimi-k3.2-flash": {
+    "label": "Kimi K3.2 Flash",
+    "launch": "2026-12-22",
+    "announcement": "https://www.kimi.ai/blog/kimi-k3-2-flash",
+    "launch_thread": 51000756,
+    "sub": "Moonshot AI",
+    "short": "Kimi K3.2 Flash"
   }
 }
